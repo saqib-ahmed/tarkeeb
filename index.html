@@ -818,6 +818,27 @@ function gramFor(ay, c) {
   const a = D.gram && D.gram.ayat && D.gram.ayat[ay.ref];
   return a && c && c.w != null ? a.w[String(c.w)] : null;
 }
+// swipe left/right on an ayah or worksheet page → next / previous (same links as the ‹ › buttons at the bottom)
+(() => {
+  let x0, y0, t0, ok = false;
+  const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  document.addEventListener('touchstart', e => {
+    ok = e.touches.length === 1 && !$('#sheet').classList.contains('open') && $('#bookv').style.display !== 'block' && !scrollsX(e.target) && !!document.querySelector('#app .pn');
+    if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok) return; ok = false;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 800) return;
+    const links = [...document.querySelectorAll('#app .pn')].pop().children;
+    const go = dx < 0 ? links[links.length - 1] : links[0];   // finger right→left = next, left→right = previous
+    if (go && go.tagName === 'A') {
+      const app = $('#app'); app.style.transition = 'transform .15s, opacity .15s'; app.style.transform = `translateX(${dx < 0 ? -40 : 40}px)`; app.style.opacity = '.3';
+      setTimeout(() => { location.hash = go.getAttribute('href'); app.style.transition = 'none'; app.style.transform = `translateX(${dx < 0 ? 40 : -40}px)`;
+        requestAnimationFrame(() => { app.style.transition = 'transform .18s, opacity .18s'; app.style.transform = ''; app.style.opacity = ''; }); }, 150);
+    }
+  }, { passive: true });
+})();
 // classical i'rab books stored in the app (books.json): read offline
 const OFFB = ['durr', 'nah', 'zaj', 'far', 'akh'];
 let BOOKS = null;
