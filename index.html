@@ -725,10 +725,9 @@ function viewHome() {
     <div class="card">
       <a class="para" href="#para1"><div class="num">1</div><div style="flex:1"><div class="nm">Para 1 <span class="ar">الٓمّٓ</span></div>
         <div class="sub">Al-Fatiha · Al-Baqarah 1–141 · <b>${ready}</b> of ${PARA1_TOTAL} ayat in the app</div>
-        <div class="prog"><div class="a" style="width:${pA}%"></div><div class="b" style="width:${pB}%"></div></div>
-        <div class="sub" style="margin-top:3px">${mineN} from your file · ${draftN} drafts by Claude</div></div></a>
+        <div class="prog"><div class="a" style="width:${pA}%"></div><div class="b" style="width:${pB}%"></div></div></div></a>
       ${[2, 3].map(n => { const P = PARAS[n], k = D.ayat.filter(a => a.p === n).length; return k
-        ? `<a class="para" href="#para${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · <b>${k}</b> of ${P.total} ayat in the app</div><div class="prog"><div class="b" style="width:${k / P.total * 100}%"></div></div><div class="sub" style="margin-top:3px">${k} drafts by Claude</div></div></a>`
+        ? `<a class="para" href="#para${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · <b>${k}</b> of ${P.total} ayat in the app</div><div class="prog"><div class="b" style="width:${k / P.total * 100}%"></div></div></div></a>`
         : `<div class="para" style="opacity:.55"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · later</div><div class="prog"></div></div></div>`; }).join('')}
       <div class="key"><span><i class="dot" style="background:#0b6b5d"></i>Checked by you</span><span><i class="dot" style="background:#e8c879"></i>Draft by Claude · <span class="ur" style="font-size:12px;line-height:1.6">چیک ہونا باقی</span></span></div>
     </div>
@@ -741,7 +740,7 @@ function viewHome() {
     <a class="card cpcard mt12" href="#amr"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🗣️</div><div style="flex:1"><b style="font-size:16px">Command · -ve Command</b> <span class="ur" style="font-size:15px">· امر و نہی</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Quran commands of simple verbs, with the full process</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#ws"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📝</div><div style="flex:1"><b style="font-size:16px">Solved worksheets</b> <span class="ur" style="font-size:15px">· حل شدہ ورک شیٹ</span>
-      <div class="sub" style="font-size:12.5px;color:var(--mut)">${D.ws.length} worksheets so far · drafts by Claude</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">${D.ws.length} worksheets so far</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <div class="lbl">Quick help · <span class="ur">فوری مدد</span></div>
     <div class="quick">
       <a class="card" href="#codes"><div class="e">🔤</div><b>Codes</b><span class="ur">علامات</span><div class="s">N, VP, MB, Psr…</div></a>
