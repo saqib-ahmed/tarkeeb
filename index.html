@@ -265,8 +265,8 @@ table.amtab td { text-align:center; padding:6px 8px; }
   details.gd summary::-webkit-details-marker { display: none; }
   details.gd .chev { color: var(--mut); font-size: 16px; transition: transform .15s; margin-inline-start: 4px; }
   details.gd[open] .chev { transform: rotate(180deg); }
-  details.gd .cn { direction: rtl; border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
-  details.gd .ci { font-size: 15px; line-height: 2.2; }
+  details.gd { min-width: 0; overflow: hidden; } details.gd .cn { overflow-wrap: anywhere; direction: rtl; border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+  details.gd .ci { font-size: 15px; line-height: 2.3; } details.gd .ci .ar, details.gd .gi .ur .ar, details.gd summary .ur .ar { font-size: 20px; color: var(--teal); }
   details.gd .ce { margin-top: 4px; } details.gd .ce .ar { font-size: 21px; color: var(--teal); }
   details.gd .cs { display: inline-block; direction: ltr; margin-top: 6px; font-size: 13px; color: var(--teal); text-decoration: none; }
   #bookv { position: fixed; inset: 0; z-index: 40; display: none; background: #fbf8f1; overflow: auto; }
@@ -1015,9 +1015,9 @@ function viewCodes(q) {
   const CN = D.cnotes || {};
   const NOFIND = new Set(['S|Singular','D|Dual','P|Plural','M|Male','F|Female','C|Common','Pr|Proper','R|Raf','N|Nasb','J|Jarr','yes / No|The verb asks a question (transitive) / it does not','ن|Baab Nasara','ض|Baab Daraba','س|Baab Samea','ف|Baab Fataha','ح|Baab Haseba','ک|Baab Karuma','N of لا|Noun of لائے نفی جنس','VM Majzoom|Verb Mudari, majzoom']);
   const row = r => { const n = CN[r[0] + '|' + r[1]];
-    const head = `<span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${esc(r[2])}</span>`;
+    const head = `<span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${rich(r[2])}</span>`;
     return n ? `<details class="gi gd"><summary>${head}<span class="chev">⌄</span></summary><div class="cn">
-      <div class="ur ci"><b>پہچان:</b> ${esc(n.i)}</div>${n.e ? `<div class="ce"><span class="ur">مثال:</span> <span class="ar">${esc(n.e)}</span></div>` : ''}
+      <div class="ur ci"><b>پہچان:</b> ${rich(n.i)}</div>${n.e ? `<div class="ce"><span class="ur">مثال:</span> <span class="ar">${esc(n.e)}</span></div>` : ''}
       ${NOFIND.has(r[0] + '|' + r[1]) ? '' : `<a class="cs" href="#search/${encodeURIComponent(r[0])}">Find in tables ›</a>`}</div></details>` : `<div class="gi">${head}</div>`; };
   const a = D.codesList.filter(hit).map(row).join(''), b = D.extraList.filter(hit).map(row).join('');
   return bar(`${back('#home')}<div class="ttl">Codes <span class="ur">· علامات</span></div>`) + `
@@ -1621,7 +1621,7 @@ function amrBlock(x, pl) {
   const com = pl ? x.com_p : x.com_s, neg = pl ? x.neg_p : x.neg_s, note = pl ? x.note_p : x.note_s;
   const kind = x.cls === 'mid' ? 'with علت at middle' : x.cls === 'end' ? 'with علت at end' : '(سالم)';
   const ar = w => ({ h: `<span class="ar amar">${amrW(w)}</span>` });
-  const head = [ar(o)].concat(a ? [ar(a), { h: `<span class="ur">${esc(rule)}</span>`, c: 'amrule' }] : []);
+  const head = [ar(o)].concat(a ? [ar(a), { h: `<span class="ur">${rich(rule)}</span>`, c: 'amrule' }] : []);
   let h = x.cls === 'salim' ? '' : amrTable(`VM ${kind} (${who})`, wazn, head);
   // every step with its own rule under it; the last step is the coloured answer
   // nothing is written under the final (coloured) word: its rule goes with the step before it
@@ -1632,10 +1632,10 @@ function amrBlock(x, pl) {
     return ws.flatMap((w, i) => {
     const last = i === L, n = notes[i];
     return [last ? { h: `<span class="ar amfin">${amrW(w)}</span>`, c: 'amans' } : { h: `<span class="ar amar">${amrW(w)}</span>` }]
-      .concat(n ? [{ h: `<span class="ur">${esc(n)}</span>`, c: 'amrule amstepn' }] : []);
+      .concat(n ? [{ h: `<span class="ur">${rich(n)}</span>`, c: 'amrule amstepn' }] : []);
   }); };
   let pre = '';
-  const withPre = rows => { const p = pre; pre = ''; return p ? [{ h: `<span class="ur">${esc(p)}</span>`, c: 'amrule amstepn' }].concat(rows) : rows; };
+  const withPre = rows => { const p = pre; pre = ''; return p ? [{ h: `<span class="ur">${rich(p)}</span>`, c: 'amrule amstepn' }].concat(rows) : rows; };
   h += amrTable(`COM ${kind} (${who})`, wazn, head.concat([{ h: 'Now apply command steps', c: 'amstep' }], (r => withPre(r))(steps(com, pl ? x.com_p_n : x.com_s_n))));
   h += amrTable(`-ve COM ${kind} (${who})`, wazn, head.concat([{ h: 'Now apply -ve command steps', c: 'amstep' }], (r => withPre(r))(steps(neg, pl ? x.neg_p_n : x.neg_s_n))));
   return `<div class="amcol">${h}</div>`;
@@ -1646,7 +1646,7 @@ function viewAmrOne(key) {
   const ref = r => D.byRef[r] ? `<a href="${refHash(r)}">${r}</a>` : r;
   return bar(`${back('#amr')}<div class="ttl"><span class="ar" style="font-size:22px">${esc(x.q ? x.forms[0].ar : x.gen[0])}</span> <span class="ur">· امر و نہی</span></div>`) + `
   <div class="pad"><div class="card">
-    <div class="sub amsub">Root <b>${esc(x.root)}</b> · باب <b>${esc(x.b)}</b> · ${esc(AMR_CLS[x.cls][0])} <span class="ur">(${esc(AMR_CLS[x.cls][1])})</span>${x.m ? ` · <span class="ur">${esc(x.m)}</span>` : ''}</div>
+    <div class="sub amsub">Root <b>${esc(x.root)}</b> · باب <b>${esc(x.b)}</b> · ${esc(AMR_CLS[x.cls][0])} <span class="ur">(${esc(AMR_CLS[x.cls][1])})</span>${x.m ? ` · <span class="ur">${rich(x.m)}</span>` : ''}</div>
     ${x.q ? '' : `<div class="flag mt12">This command does not come in the Quran; it is made by rule. <span class="ur">یہ امر قرآن میں نہیں آیا، قاعدے سے بنایا گیا ہے۔</span><div class="ar amq" style="margin-top:4px">${x.gen.map(esc).join('<span class="amsep"> · </span>')}</div></div>`}
     <div class="lbl mt12" ${x.q ? '' : 'style="display:none"'}>In the Quran <span class="ur">· قرآن میں</span></div>
     <div class="amforms">${x.forms.map(y => `<div class="amf"><span class="ar">${esc(y.ar)}</span><span class="amk">${y.k === 'amr' ? 'COM' : '-ve COM'} · ${esc(y.s)} · ${y.n}×</span><span class="amrefs">${y.refs.map(ref).join(', ')}${y.n > y.refs.length ? ' …' : ''}</span></div>`).join('')}</div>
