@@ -1,11 +1,14 @@
-// Tarkeeb service worker (made by scripts/build_site.py). Version 9eb17ad02db9
-const V = 'tarkeeb-9eb17ad02db9';
+// Tarkeeb service worker (made by scripts/build_site.py). Version 5296bad4eb82
+const V = 'tarkeeb-5296bad4eb82';
 const CORE = ["./", "index.html", "manifest.webmanifest", "data.json", "gardaan.json", "gram.json", "colored.json", "qgardaan.json", "qgfull.json", "amr.json", "ui-fonts.css", "quran-font.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const PV = 'tarkeeb-pdf-5ad15a7282';  // worksheet PDFs: own cache, kept across app updates
+const PDFS = ["wspdf/Worksheet-1-solved.pdf", "wspdf/Worksheet-10-solved.pdf", "wspdf/Worksheet-11-solved.pdf", "wspdf/Worksheet-12-solved.pdf", "wspdf/Worksheet-13-solved.pdf", "wspdf/Worksheet-14-solved.pdf", "wspdf/Worksheet-15-solved.pdf", "wspdf/Worksheet-16-solved.pdf", "wspdf/Worksheet-17-solved.pdf", "wspdf/Worksheet-18-solved.pdf", "wspdf/Worksheet-19-solved.pdf", "wspdf/Worksheet-2-solved.pdf", "wspdf/Worksheet-20-solved.pdf", "wspdf/Worksheet-21-solved.pdf", "wspdf/Worksheet-22-solved.pdf", "wspdf/Worksheet-23-solved.pdf", "wspdf/Worksheet-24-solved.pdf", "wspdf/Worksheet-25-solved.pdf", "wspdf/Worksheet-26-solved.pdf", "wspdf/Worksheet-26a-solved.pdf", "wspdf/Worksheet-26b-solved.pdf", "wspdf/Worksheet-26c-solved.pdf", "wspdf/Worksheet-27-solved.pdf", "wspdf/Worksheet-28-solved.pdf", "wspdf/Worksheet-29-solved.pdf", "wspdf/Worksheet-3-solved.pdf", "wspdf/Worksheet-30-solved.pdf", "wspdf/Worksheet-31-solved.pdf", "wspdf/Worksheet-32-solved.pdf", "wspdf/Worksheet-33-solved.pdf", "wspdf/Worksheet-34-solved.pdf", "wspdf/Worksheet-35-solved.pdf", "wspdf/Worksheet-36-solved.pdf", "wspdf/Worksheet-37-solved.pdf", "wspdf/Worksheet-38-solved.pdf", "wspdf/Worksheet-39-solved.pdf", "wspdf/Worksheet-4-solved.pdf", "wspdf/Worksheet-40-solved.pdf", "wspdf/Worksheet-41-solved.pdf", "wspdf/Worksheet-42-solved.pdf", "wspdf/Worksheet-5-solved.pdf", "wspdf/Worksheet-6-solved.pdf", "wspdf/Worksheet-7-solved.pdf", "wspdf/Worksheet-8-solved.pdf", "wspdf/Worksheet-9-solved.pdf"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())
+    .then(() => caches.open(PV)).then(c => Promise.all(PDFS.map(u => c.match(u).then(h => h || c.add(u).catch(() => {}))))));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== PV).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
