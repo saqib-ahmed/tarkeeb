@@ -261,6 +261,14 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .later .ur { font-size: 13px; line-height: 1.8; }
   /* sheet */
   .sheet { position: fixed; inset: 0; z-index: 20; display: none; }
+  details.gd { display: block; } details.gd summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; }
+  details.gd summary::-webkit-details-marker { display: none; }
+  details.gd .chev { color: var(--mut); font-size: 16px; transition: transform .15s; margin-inline-start: 4px; }
+  details.gd[open] .chev { transform: rotate(180deg); }
+  details.gd .cn { direction: rtl; border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+  details.gd .ci { font-size: 15px; line-height: 2.2; }
+  details.gd .ce { margin-top: 4px; } details.gd .ce .ar { font-size: 21px; color: var(--teal); }
+  details.gd .cs { display: inline-block; direction: ltr; margin-top: 6px; font-size: 13px; color: var(--teal); text-decoration: none; }
   #bookv { position: fixed; inset: 0; z-index: 40; display: none; background: #fbf8f1; overflow: auto; }
   #bookv .bvh { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--teal); color: #fff; direction: rtl; }
   #bookv .bvh .ar { font-size: 20px; } #bookv .bvh .sp { flex: 1; }
@@ -1004,7 +1012,13 @@ function viewAyah(ay, w) {
 function viewCodes(q) {
   const f = (q || '').trim().toLowerCase();
   const hit = r => !f || r.some(x => String(x).toLowerCase().includes(f));
-  const row = r => `<div class="gi"><span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${esc(r[2])}</span></div>`;
+  const CN = D.cnotes || {};
+  const NOFIND = new Set(['S|Singular','D|Dual','P|Plural','M|Male','F|Female','C|Common','Pr|Proper','R|Raf','N|Nasb','J|Jarr','yes / No|The verb asks a question (transitive) / it does not','ن|Baab Nasara','ض|Baab Daraba','س|Baab Samea','ف|Baab Fataha','ح|Baab Haseba','ک|Baab Karuma','N of لا|Noun of لائے نفی جنس','VM Majzoom|Verb Mudari, majzoom']);
+  const row = r => { const n = CN[r[0] + '|' + r[1]];
+    const head = `<span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${esc(r[2])}</span>`;
+    return n ? `<details class="gi gd"><summary>${head}<span class="chev">⌄</span></summary><div class="cn">
+      <div class="ur ci"><b>پہچان:</b> ${esc(n.i)}</div>${n.e ? `<div class="ce"><span class="ur">مثال:</span> <span class="ar">${esc(n.e)}</span></div>` : ''}
+      ${NOFIND.has(r[0] + '|' + r[1]) ? '' : `<a class="cs" href="#search/${encodeURIComponent(r[0])}">Find in tables ›</a>`}</div></details>` : `<div class="gi">${head}</div>`; };
   const a = D.codesList.filter(hit).map(row).join(''), b = D.extraList.filter(hit).map(row).join('');
   return bar(`${back('#home')}<div class="ttl">Codes <span class="ur">· علامات</span></div>`) + `
   <div class="pad">
@@ -1830,6 +1844,7 @@ function render() {
     else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
     else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
+    else if (h.startsWith('search/')) { nav = 'search'; const v = decodeURIComponent(h.slice(7)); html = viewSearch(v); after = () => { const q = $('#q'); if (q) { q.value = v; $('#res').innerHTML = searchResults(v); } }; }
     else if (h === 'qg') { nav = 'sarf'; html = viewQG(); after = qgWire; }
     else if (h === 'ws') { html = viewWorksheets(); }
     else if (h === 'amr') { nav = 'sarf'; html = viewAmr(); if (!D.amr) amrLoad(render); else if (D.amrQ) after = () => amrSearch(D.amrQ); }
@@ -1877,7 +1892,7 @@ Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gar
   (d.ws || []).forEach(w => w.items.forEach((it, k) => { if (it.cp) { it.ref = `w${w.no}-${k}`; D.colBy[it.ref] = { r: it.ref, s: it.cp.s, L: it.cp.L, ws: 1 }; } }));
   D.gram = gr;
   D.gard = g;
-  D.ws = d.ws || []; D.ayat = d.ayat; D.sarf = d.sarf; D.codesList = d.codes; D.extraList = d.extra;
+  D.ws = d.ws || []; D.ayat = d.ayat; D.sarf = d.sarf; D.codesList = d.codes; D.extraList = d.extra; D.cnotes = d.cnotes || {};
   d.ayat.forEach(a => D.byRef[a.ref] = a);
   [...d.codes, ...d.extra].forEach(([c, en, ur]) => { if (!D.code[c]) D.code[c] = [en, ur]; });
   render();
