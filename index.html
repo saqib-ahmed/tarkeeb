@@ -261,6 +261,14 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .later .ur { font-size: 13px; line-height: 1.8; }
   /* sheet */
   .sheet { position: fixed; inset: 0; z-index: 20; display: none; }
+  #bookv { position: fixed; inset: 0; z-index: 40; display: none; background: #fbf8f1; overflow: auto; }
+  #bookv .bvh { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--teal); color: #fff; direction: rtl; }
+  #bookv .bvh .ar { font-size: 20px; } #bookv .bvh .sp { flex: 1; }
+  #bookv .x { border: 0; background: rgba(255,255,255,.18); color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
+  #bookv .bvt { direction: rtl; padding: 16px 18px 60px; font-size: calc(22px * var(--pz)); line-height: 2.1; max-width: 900px; margin: 0 auto; }
+  #bookv .bvt .ur { font-size: 16px; }
+  #bookv mark { background: #ffe58a; border-radius: 4px; }
+  .gram .bkc.off { border-style: dashed; border-color: var(--teal); }
   .sheet.open { display: block; }
   .sheet .bg { position: absolute; inset: 0; background: rgba(20,25,23,.42); }
   .sheet .body { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 6px 14px 30px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
@@ -420,7 +428,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   <a href="#sarf" data-n="sarf"><b>📜</b>Sarf<span class="ur">صرف</span></a>
   <a href="#search" data-n="search"><b>🔍</b>Search<span class="ur">تلاش</span></a>
 </nav>
-<div class="sheet" id="sheet"><div class="bg" id="sheetbg"></div><div class="body" id="sheetbody"></div></div>
+<div id="bookv"></div><div class="sheet" id="sheet"><div class="bg" id="sheetbg"></div><div class="body" id="sheetbody"></div></div>
 
 <script>
 'use strict';
@@ -810,10 +818,42 @@ function gramFor(ay, c) {
   const a = D.gram && D.gram.ayat && D.gram.ayat[ay.ref];
   return a && c && c.w != null ? a.w[String(c.w)] : null;
 }
+// classical i'rab books stored in the app (books.json): read offline
+const OFFB = ['durr', 'nah', 'zaj', 'far', 'akh'];
+let BOOKS = null;
+async function loadBooks() { if (!BOOKS) BOOKS = await fetch('books.json').then(r => r.json()); return BOOKS; }
+function arRx(w) {
+  const bare = String(w).replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '');
+  if (bare.length < 2) return null;
+  const cls = ch => ({ 'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]', 'ی': '[یيى]', 'ي': '[یيى]', 'ى': '[یيىا]', 'ک': '[کك]', 'ك': '[کك]', 'ہ': '[هہة]', 'ه': '[هہة]', 'ة': '[ةهہت]', 'ۃ': '[ةهہت]' }[ch] || ch);
+  return new RegExp([...bare].map(cls).join('[\u064B-\u065F\u0670\u0640]*'), 'g');
+}
+async function openBook(b, ref, wq) {
+  const v = $('#bookv'); v.style.display = 'block';
+  v.innerHTML = `<div class="bvh"><button class="x" aria-label="Close">✕</button><span class="ur" style="font-size:15px">${esc(D.gram.books[b].full)}</span><span class="sp"></span><bdi dir="ltr">${esc(ref)}</bdi></div><div class="bvt ar">…</div>`;
+  let t;
+  try { const bk = await loadBooks(); const i = bk.b[b] && bk.b[b][ref]; t = i == null ? null : bk.t[i]; }
+  catch (e) { t = undefined; }
+  const box = v.querySelector('.bvt');
+  if (t === undefined) { box.innerHTML = '<span class="ur">کتاب ابھی محفوظ نہیں ہوئی۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔</span>'; return; }
+  if (t == null) { box.innerHTML = '<span class="ur">اس کتاب میں اس آیت پر کچھ نہیں۔</span>'; return; }
+  let h = esc(t).replace(/\n/g, '<br>');
+  const rx = wq && arRx(wq); let first = true;
+  if (rx) h = h.replace(rx, m => `<mark${first ? (first = false, ' id="bvm"') : ''}>${m}</mark>`);
+  box.innerHTML = h;
+  const m = $('#bvm'); if (m) m.scrollIntoView({ block: 'center' });
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a.bkc.off'); if (a) { ev.preventDefault(); ev.stopPropagation(); openBook(a.dataset.book, a.dataset.ref, a.dataset.wq); return; }
+  if (ev.target.closest('#bookv .x')) $('#bookv').style.display = 'none';
+}, true);
 function gramHTML(ay, c) {
   const gv = gramFor(ay, c); if (!gv) return '';
   const B = D.gram.books, [su, aa] = ay.ref.split(':');
-  const chips = bs => bs.map(b => `<a class="bkc" href="https://tafsir.app/${B[b].s}/${su}/${aa}" target="_blank" rel="noopener" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
+  const wq = esc(c.wt || (ay.cols.find(x => x.w === c.w) || {}).wt || c.ar || '');
+  const chips = bs => bs.map(b => OFFB.includes(b)
+    ? `<a class="bkc off" href="#" data-book="${b}" data-ref="${ay.ref}" data-wq="${wq}" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`
+    : `<a class="bkc" href="https://tafsir.app/${B[b].s}/${su}/${aa}" target="_blank" rel="noopener" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
   const NUM = '۱۲۳۴۵۶۷۸۹';
   const opts = (gv.o || []).map((o, k) => `<div class="go${o.t ? ' t' : ''}">
       <span class="num">${gv.o.length > 1 ? NUM[k] || k + 1 : '✓'}</span>
@@ -827,7 +867,8 @@ function gramHTML(ay, c) {
     <div class="gram">${opts}${more ? `<div class="gmore"><div class="h ur">مزید</div>${more}</div>` : ''}
     ${none ? `<div class="gnone ur">ان کتابوں میں اس آیت پر کوئی نحوی بحث نہیں ملی: ${none}</div>` : ''}
     ${D.gram.ayat[ay.ref].lubDurr ? `<div class="gnone ur">اللباب (ابن عادل) اس آیت پر زیادہ تر الدر المصون ہی کی عبارت نقل کرتا ہے: <a class="bkc" href="https://tafsir.app/lubab/${su}/${aa}" target="_blank" rel="noopener">اللباب</a></div>` : ''}
-    <div class="gnone" dir="ltr" style="text-align:right">Tap a book to open it on tafsir.app at this ayah (needs internet).</div></div>`;
+    <div class="gnone ur">پوری عبارت پڑھیں (انٹرنیٹ کے بغیر): ${chips(OFFB)}</div>
+    <div class="gnone" dir="ltr" style="text-align:right">Books with a dotted border open here, offline. The others open on tafsir.app (needs internet).</div></div>`;
 }
 function rowsHTML(ay, idx, merge) {
   const KEYS = ['t', 'n', 'g', 'd', 'c', 'r'], span = {};
@@ -935,8 +976,7 @@ function viewAyah(ay, w) {
       <div class="card notes ${ay.src === 'teacher' ? 'tl' : ''}">${notes.map((n, k) => `<div class="nt"><span class="nn">${k + 1}</span>${n.w ? `<span class="nw">${esc(n.w)}</span>` : ''}<span class="ntx">${n.html}</span></div>`).join('')}</div>` : ''}
     ${chips && D.tab !== 'sarf' ? `<div class="lbl">Sarf in this ayah · <span class="ur">اس آیت کی صرف</span></div><div class="chips">${chips}</div>` : ''}
     <div class="pn mt12">${prev ? `<a href="${refHash(prev.ref)}">‹ ${shortRef(prev.ref)}</a>` : '<span>‹</span>'}${next ? `<a href="${refHash(next.ref)}">${shortRef(next.ref)} ›</a>` : '<span>›</span>'}</div>
-    ${ay.src === 'teacher' ? `<p class="src">From your file (Para 1 Solved). Only the column words, the "R/N/J" crossing and the word roots were added by the app.</p>`
-      : `<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
+    ${`<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
   </div>`;
 }
 
@@ -1581,7 +1621,7 @@ function viewAmrOne(key) {
 }
 function viewWorksheets() {
   return bar(`${back('#home')}<div class="ttl">Worksheets <span class="ur">· ورک شیٹ</span></div>`) + `
-  <div class="pad"><div class="flag">Your empty worksheets, solved by Claude in your method (6 rows: type, number, gender, Pr/C/Psd, case, role). <span class="ur">چیک ہونا باقی</span></div>
+  <div class="pad">
   <div class="card wslist mt12">${D.ws.map(w => `<a href="#ws-${w.no}"><div class="num">${esc(w.no)}</div><div style="flex:1"><b>${esc(w.title)}</b><div class="sub">${w.items.length} items · <span class="ar" style="font-size:15px">${esc(w.items.filter(i => !i.grid).slice(0, 3).map(i => i.h).join(' · ') || w.items[0].h)}</span></div></div><button class="wspdf" onclick="wsDownload('${w.no}', event)" title="Download PDF">⬇ PDF</button><div class="go">›</div></a>`).join('')}</div>
   <div class="sub mt12">More worksheets will be added after you check these.</div></div>`;
 }
