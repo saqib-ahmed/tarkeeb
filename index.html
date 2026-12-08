@@ -154,19 +154,23 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .x { position: relative; display: inline-block; }
   .x::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 1.4px solid #111; transform: rotate(-58deg); }
   .paper { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.12); padding: 10px 8px 12px; }
+  :root { --pz: 1; }
+  @media (min-width: 900px) { :root { --pz: 1.4; } }
+  @media (min-width: 1300px) { :root { --pz: 1.6; } }
+  .wsg { --pz: 1; }
   table.pg { width: 100%; border-collapse: collapse; direction: rtl; table-layout: auto; margin-bottom: 10px; }
-  table.pg td { border: 1px solid #111; text-align: center; vertical-align: middle; font-size: 12px; height: 28px; padding: 1px 3px; cursor: pointer; line-height: 1.25; }
-  table.pg tr.hw td { border: none; font-family: 'AlQalam', serif; font-size: 20px; color: var(--teal); height: auto; padding: 2px 1px 0; line-height: 1.7; white-space: nowrap; }
+  table.pg td { border: 1px solid #111; text-align: center; vertical-align: middle; font-size: calc(12px * var(--pz)); height: calc(28px * var(--pz)); padding: 1px 3px; cursor: pointer; line-height: 1.25; }
+  table.pg tr.hw td { border: none; font-family: 'AlQalam', serif; font-size: calc(20px * var(--pz)); color: var(--teal); height: auto; padding: 2px 1px 0; line-height: 1.7; white-space: nowrap; }
   table.pg tr.hw sup { font: 800 9px 'Baloo 2', system-ui, sans-serif; color: var(--red); }
-  table.pg td.u { font-family: 'Noto Nastaliq Urdu', serif; font-size: 10.5px; line-height: 1.7; }
-  table.pg td .ar { font-size: 14px; }
-  table.pg td.arc .ar, table.g td.arc .ar { font-size: 17px; }
-  table.pg td .lc { font-size: 11.5px; }
-  table.pg tr.trr td { font-family: 'Noto Nastaliq Urdu', serif; font-size: 13.5px; line-height: 2.1; padding: 3px 8px; cursor: default; }
+  table.pg td.u { font-family: 'Noto Nastaliq Urdu', serif; font-size: calc(10.5px * var(--pz)); line-height: 1.7; }
+  table.pg td .ar { font-size: calc(14px * var(--pz)); }
+  table.pg td.arc .ar, table.g td.arc .ar { font-size: calc(17px * var(--pz)); }
+  table.pg td .lc { font-size: calc(11.5px * var(--pz)); }
+  table.pg tr.trr td { font-family: 'Noto Nastaliq Urdu', serif; font-size: calc(13.5px * var(--pz)); line-height: 2.1; padding: 3px 8px; cursor: default; }
   table.pg.tl td:not(.hwc) { direction: ltr; }
   table.pg tr.trr td, table.pg.tl tr.trr td { direction: rtl; text-align: right; }
   .tl1 + .tl1 { border-top: 1px dashed #d8d0bd; }
-  table.pg tr.trr td .ar, .trn .ar { font-size: 17px; }
+  table.pg tr.trr td .ar, .trn .ar { font-size: calc(17px * var(--pz)); }
   table.pg td.on { background: var(--hl); }
   .wsg { display: flex; flex-wrap: wrap; gap: 10px 8px; direction: rtl; align-items: flex-start; }
   .wsg table.pg { width: auto; margin: 0; }
@@ -713,7 +717,7 @@ function viewHome() {
   const mineN = D.ayat.filter(a => a.src === 'teacher' && a.s > 0).length, draftN = D.ayat.filter(a => a.src !== 'teacher' && (a.p || 1) === 1).length;
   const ready = mineN + draftN;
   const pA = mineN / PARA1_TOTAL * 100, pB = draftN / PARA1_TOTAL * 100;
-  return bar(`<span class="logo">Tarkeeb<span class="ur">· ترکیب</span></span><span class="sp"></span><span class="draft">Test version</span>`) + `
+  return bar(`<span class="logo">Tarkeeb<span class="ur">· ترکیب</span></span><span class="sp"></span>`) + `
   <div class="pad">
     <a class="card cont" href="${refHash(lastAy.ref)}">
       <div><div class="k">${last ? 'CONTINUE' : 'START'} · <span class="ur" style="font-size:12px">${last ? 'جہاں سے چھوڑا تھا' : 'یہاں سے شروع کریں'}</span></div>
