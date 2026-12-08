@@ -73,7 +73,7 @@
   .para .nm .ar { font-size: 21px; color: var(--teal); margin-left: 6px; }
   .para .sub { font-size: 13px; color: var(--mut); line-height: 1.3; }
   .prog { height: 7px; border-radius: 4px; background: #eee6d4; overflow: hidden; display: flex; margin-top: 5px; }
-  .prog .a { background: var(--teal); } .prog .b { background: #e8c879; }
+  .prog .a { background: var(--teal); } .prog .b { background: var(--teal); }
   .key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--mut); margin-top: 8px; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
   .quick { display: flex; gap: 8px; }
@@ -486,7 +486,7 @@ function recall(k) { try { return localStorage.getItem('tarkeeb.' + k); } catch 
 const refHash = (r, w) => '#a' + r.replace(':', '-') + (w != null ? '-w' + w : '');
 const refName = r => { const [s, a] = r.split(':'); return s === '0' ? "Ta'awwudh (اَعُوْذُ)" : `${SURA[s] || 'Sura ' + s} ${s}:${a}`; };
 const shortRef = r => r === '0:1' ? 'اَعُوْذُ' : r;
-const badge = ay => ay.src === 'teacher' ? '<span class="mine">Your file · <span class="ur">آپ کی فائل</span></span>' : '<span class="draft">Draft · <span class="ur">چیک ہونا باقی</span></span>';
+const badge = ay => '';
 
 /* ---------- meanings of codes, per row ---------- */
 const CASE = { R: ['Raf', 'رفع'], N: ['Nasb', 'نصب'], J: ['Jarr', 'جرّ'], _: ['No case sign (mabni)', 'مبنی'] };
@@ -729,7 +729,6 @@ function viewHome() {
       ${[2, 3].map(n => { const P = PARAS[n], k = D.ayat.filter(a => a.p === n).length; return k
         ? `<a class="para" href="#para${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · <b>${k}</b> of ${P.total} ayat in the app</div><div class="prog"><div class="b" style="width:${k / P.total * 100}%"></div></div></div></a>`
         : `<div class="para" style="opacity:.55"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · later</div><div class="prog"></div></div></div>`; }).join('')}
-      <div class="key"><span><i class="dot" style="background:#0b6b5d"></i>Checked by you</span><span><i class="dot" style="background:#e8c879"></i>Draft by Claude · <span class="ur" style="font-size:12px;line-height:1.6">چیک ہونا باقی</span></span></div>
     </div>
     <a class="card cpcard mt12" href="#colored"><div class="cpbar"><i style="background:#b7ec52"></i><i style="background:#8ed0f5"></i><i style="background:#5cbf9b"></i><i style="background:#7d3cc8"></i><i style="background:#c4c4c4"></i><i style="background:#f6aecd"></i><i style="background:#e3342f"></i><i style="background:#1d4ed8"></i><i style="background:#ffe414"></i><i style="background:#f97316"></i><i style="background:#a8642a"></i></div>
       <div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:16px">Colored Para 1</b> <span class="ur" style="font-size:15px">· رنگین پارہ</span>
@@ -746,8 +745,6 @@ function viewHome() {
       <a class="card" href="#codes"><div class="e">🔤</div><b>Codes</b><span class="ur">علامات</span><div class="s">N, VP, MB, Psr…</div></a>
       <a class="card" href="#sarf"><div class="e">📜</div><b>Sarf</b><span class="ur">صرف</span><div class="s">${D.sarf.length} roots</div></a>
     </div>
-    <div class="flag mt12"><b>This is a test version.</b> Al-Fatiha and Al-Baqarah 1–22 are from your own file. Al-Baqarah 23–141 are drafts made by Claude in your method: 23–72 were checked against 4 i'rab books on tafsir.app and the Quranic Arabic Corpus; 73–141 and all of Para 2 (142–252) so far only against the Corpus (the book check on tafsir.app is still to do).
-      <span class="ur">ڈرافٹ والی آیات ابھی آپ کا چیک کرنا باقی ہیں۔</span></div>
   </div>`;
 }
 
@@ -756,7 +753,7 @@ function viewParaN(n) {
   const L = D.ayat.filter(a => a.p === n), P = PARAS[n];
   return bar(`${back('#home')}<div class="ttl">Para ${n} <span class="ar" style="font-size:21px;color:var(--teal)">${P.ar}</span></div>`) + `
   <div class="pad">
-    <div class="lbl">Draft by Claude · <span class="ur">چیک ہونا باقی</span> · ${L.length ? refName(L[0].ref) + ' – ' + L[L.length - 1].a : ''}</div>
+    <div class="lbl">${L.length ? refName(L[0].ref) + ' – ' + L[L.length - 1].a : ''}</div>
     <div class="card al">${L.map(row).join('')}</div>
     ${L.length < P.total ? `<div class="lbl">${P.range}</div><div class="card"><div class="later">⏳ <span>${P.total - L.length} ayat still being made.</span><span class="ur">ابھی بن رہی ہیں</span></div></div>` : ''}
   </div>`;
@@ -767,9 +764,9 @@ function viewPara() {
   const lastA = draft[draft.length - 1];
   return bar(`${back('#home')}<div class="ttl">Para 1 <span class="ar" style="font-size:21px;color:var(--teal)">الٓمّٓ</span></div>`) + `
   <div class="pad">
-    <div class="lbl">Your file · <span class="ur">آپ کی فائل</span> · Al-Fatiha, Al-Baqarah 1–22</div>
+    <div class="lbl">Al-Fatiha · Al-Baqarah 1–22</div>
     <div class="card al">${mine.map(row).join('')}</div>
-    <div class="lbl">Draft by Claude · <span class="ur">چیک ہونا باقی</span> · Al-Baqarah ${draft[0].a}–${lastA.a}</div>
+    <div class="lbl">Al-Baqarah ${draft[0].a}–${lastA.a}</div>
     <div class="card al">${draft.map(row).join('')}</div>
     <div class="lbl">Al-Baqarah ${lastA.a + 1}–141</div>
     <div class="card"><div class="later">⏳ <span>Not made yet.</span><span class="ur">ابھی نہیں بنیں</span></div></div>
@@ -1380,7 +1377,7 @@ function wordSheet(ay, j) {
   const prev = j > 0 ? `<a class="ic" href="${refHash(ay.ref, j - 1)}" aria-label="Previous word">›</a>` : '';
   const next = j < ay.cols.length - 1 ? `<a class="ic" href="${refHash(ay.ref, j + 1)}" aria-label="Next word">‹</a>` : '';
   openSheet(`
-    <div class="shead"><a class="ic" href="${refHash(ay.ref)}" aria-label="Close">✕</a><span class="sp" style="flex:1"></span>${ay.src === 'teacher' ? '<span class="mine">Your file</span>' : '<span class="draft">Draft</span>'}${next}${prev}</div>
+    <div class="shead"><a class="ic" href="${refHash(ay.ref)}" aria-label="Close">✕</a><span class="sp" style="flex:1"></span>${next}${prev}</div>
     <div class="wd">${c.box ? `<span class="box">refers to: ${esc(c.box)}</span>` : ''}<div class="big ar">${esc(whole.wt)}</div>
       ${whole.idx.length > 1 ? `<div class="ref">this part: <span class="ar" style="font-size:22px;color:var(--teal)">${esc(c.ar)}</span> · ${whole.idx.indexOf(j) + 1} of ${whole.idx.length}</div>` : ''}
       <div class="ref">${refName(ay.ref)} · piece ${j + 1} of ${ay.cols.length}${c.lem ? ` · word: <span class="ar" style="font-size:16px">${esc(c.lem)}</span>` : ''}</div></div>
@@ -1640,7 +1637,7 @@ function viewWorksheet(no) {
   const k = D.ws.findIndex(w => w.no === no), w = D.ws[k];
   if (!w) return viewWorksheets();
   const prev = D.ws[k - 1], next = D.ws[k + 1];
-  return bar(`${back('#ws')}<div class="ttl">${esc(w.title)}<div><span class="draft">Solved by Claude · <span class="ur">چیک ہونا باقی</span></span></div></div>`) + `
+  return bar(`${back('#ws')}<div class="ttl">${esc(w.title)}</div>`) + `
   <div class="pad"><button class="wsdl" onclick="wsDownload('${w.no}')">⬇ Download solved worksheet (PDF) <span class="ur">حل شدہ ورک شیٹ ڈاؤن لوڈ کریں (PDF)</span></button>
   <div class="paper mt12"><div class="wsg">${w.items.map(wsItemHTML).join('')}</div></div>
   <div class="pn mt12">${prev ? `<a href="#ws-${prev.no}">‹ ${esc(prev.title)}</a>` : '<span>‹</span>'}${next ? `<a href="#ws-${next.no}">${esc(next.title)} ›</a>` : '<span>›</span>'}</div></div>`;

@@ -1,5 +1,5 @@
-// Tarkeeb service worker (made by scripts/build_site.py). Version a0fa15c30b8b
-const V = 'tarkeeb-a0fa15c30b8b';
+// Tarkeeb service worker (made by scripts/build_site.py). Version b8b13352bf08
+const V = 'tarkeeb-b8b13352bf08';
 const CORE = ["./", "index.html", "manifest.webmanifest", "data.json", "gardaan.json", "gram.json", "colored.json", "qgardaan.json", "qgfull.json", "amr.json", "ui-fonts.css", "quran-font.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
