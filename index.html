@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarkeeb · ترکیب</title>
+<meta name="theme-color" content="#0b6b5d">
+<meta name="description" content="Tarkeeb · ترکیب — Quran analysis (Nahw and Sarf) in the teacher's method">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tarkeeb">
+<link rel="stylesheet" href="ui-fonts.css">
+<link rel="stylesheet" href="quran-font.css">
+<style>
+  :root { --bg:#f6f2e8; --ink:#1d2421; --mut:#6b746f; --line:#e3dccb; --teal:#0b6b5d; --teal2:#e2f0ec; --gold:#b8862a; --gold2:#fbf1da; --red:#c9211e; --hl:#fff3cf; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #e7e1d3; }
+  body { font-family: 'Baloo 2', system-ui, sans-serif; color: var(--ink); font-size: 15px; }
+  button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  .ar { font-family: 'AlQalam', 'Amiri', serif; direction: rtl; word-spacing: .12em; font-weight: 400; }
+  .ur { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; font-weight: 400; line-height: 2; }
+  .lc { font-family: 'Baloo 2', system-ui, sans-serif; }
+  #app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 86px; box-shadow: 0 0 30px rgba(0,0,0,.08); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(246,242,232,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); min-height: 58px; }
+  .bar .ttl { font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .bar .ttl .ur { font-size: 15px; line-height: 1.6; margin-left: 4px; }
+  .bar .sp { flex: 1; }
+  .ic { width: 38px; height: 38px; border-radius: 12px; background: #fff; display: grid; place-items: center; font-size: 20px; border: 1px solid var(--line); flex: none; }
+  .logo { font-size: 23px; font-weight: 800; color: var(--teal); }
+  .logo .ur { font-size: 20px; margin-left: 6px; }
+  .pad { padding: 12px 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+  .lbl { font-size: 12.5px; font-weight: 700; color: var(--mut); letter-spacing: .03em; text-transform: uppercase; margin: 16px 2px 6px; }
+  .lbl .ur { font-size: 13px; text-transform: none; letter-spacing: 0; line-height: 1.5; }
+  .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+  .draft { display: inline-flex; gap: 6px; align-items: center; background: var(--gold2); color: #7a5600; border: 1px solid #ecd39a; border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .draft .ur { font-size: 12px; line-height: 1.9; }
+  .mine { display: inline-flex; gap: 6px; align-items: center; background: var(--teal2); color: var(--teal); border: 1px solid #b9dcd3; border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mine .ur { font-size: 12px; line-height: 1.9; }
+  .shr { font-size: 12px; color: var(--mut); margin-top: 4px; direction: ltr; text-align: left; font-family: 'Baloo 2', system-ui, sans-serif; line-height: 1.4; }
+  table.g.tl td:not(.rl) { direction: ltr; }
+  .tl .ntx, .box2.tl .tx { direction: ltr; text-align: right; display: block; }
+  .nt .ntx { flex: 1; }
+  .flag { background: var(--gold2); border: 1px solid #ecd39a; color: #6a4b00; border-radius: 14px; padding: 8px 12px; font-size: 13.5px; line-height: 1.35; }
+  .flag .ur { font-size: 14px; display: block; line-height: 1.9; }
+  .cont { background: var(--teal); color: #fff; border: none; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+  .cont .k { font-size: 12px; font-weight: 700; color: #cfe8e1; letter-spacing: .04em; }
+  .cont .big { font-size: 21px; font-weight: 800; line-height: 1.15; }
+  .cont .go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; color: var(--mut); width: 100%; }
+  .search input { border: none; outline: none; flex: 1; font: inherit; font-size: 17px; background: transparent; color: var(--ink); min-width: 0; }
+  .para { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 6px 0; }
+  .para + .para { border-top: 1px solid #f0ead9; }
+  .num { width: 46px; height: 46px; border-radius: 14px; background: var(--teal2); color: var(--teal); font-weight: 800; font-size: 20px; display: grid; place-items: center; flex: none; }
+  .para .nm { font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .para .nm .ar { font-size: 21px; color: var(--teal); margin-left: 6px; }
+  .para .sub { font-size: 13px; color: var(--mut); line-height: 1.3; }
+  .prog { height: 7px; border-radius: 4px; background: #eee6d4; overflow: hidden; display: flex; margin-top: 5px; }
+  .prog .a { background: var(--teal); } .prog .b { background: #e8c879; }
+  .key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--mut); margin-top: 8px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .quick { display: flex; gap: 8px; }
+  .quick .card { flex: 1; text-align: center; padding: 10px 6px; }
+  .quick .e { font-size: 24px; }
+  .quick b { display: block; }
+  .quick .ur { font-size: 14px; line-height: 1.7; display: block; }
+  .quick .s { font-size: 12px; color: var(--mut); }
+  @media (min-width: 561px) {
+    /* landscape phone / tablet / computer: use the wider screen, so more words fit on each line */
+    #app, nav.nav, .sheet .body { max-width: min(1200px, 100%) !important; }
+  }
+.wsdl { display:block; width:100%; border:0; border-radius:14px; padding:12px 14px; background:var(--teal); color:#fff; font-family:inherit; font-weight:600; font-size:15px; line-height:1.4; cursor:pointer; }
+.wspdf { border:0; border-radius:10px; background:var(--teal); color:#fff; font-family:inherit; font-weight:700; font-size:12.5px; padding:7px 10px; margin:0 6px; cursor:pointer; white-space:nowrap; }
+#wsmsg { position:fixed; left:50%; transform:translateX(-50%); bottom:84px; z-index:50; max-width:min(520px,92vw); background:#1d2b2a; color:#fff; border-radius:14px; padding:12px 40px 12px 14px; font-size:14px; line-height:1.5; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+#wsmsg .ur { display:block; font-size:15px; }
+#wsmsg button { position:absolute; top:6px; right:8px; border:0; background:none; color:#fff; font-size:16px; cursor:pointer; }
+.amsearch input { flex:1; border:0; outline:0; background:transparent; font:inherit; font-size:18px; min-width:0; }
+.amsearch { display:flex; align-items:center; gap:8px; }
+.amtabs { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; direction:rtl; }
+.amtabs button { border:1px solid var(--line, #ddd); background:#fff; border-radius:999px; padding:0 14px; height:40px; display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1; font-family:inherit; font-size:15px; color:var(--teal); cursor:pointer; }
+.amtabs button.on { background:var(--teal); color:#fff; }
+.amtabs button.on { background:var(--teal); color:#fff; border-color:var(--teal); }
+.amq { font-size:21px; line-height:1.9; }
+.amsep { color:#aaa; font-size:14px; }
+.amx { color:#c62828; position:relative; }
+.amx::after { content:''; position:absolute; left:50%; top:8%; bottom:8%; border-left:2.5px solid #e53935; transform:rotate(18deg); pointer-events:none; }
+.amwd { position:relative; display:inline-block; }
+.amcut { position:absolute; width:0; border-left:2.5px solid #e53935; transform:rotate(18deg); pointer-events:none; }
+.amr { color:#d32f2f; }
+.amforms { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.amf { border:1px solid #e3dccb; border-radius:12px; padding:6px 10px; background:#fffdf6; display:flex; flex-direction:column; align-items:center; min-width:90px; }
+.amf .ar { font-size:22px; line-height:1.8; }
+.amk { font-size:12px; color:var(--mut); }
+.amrefs { font-size:11.5px; color:var(--mut); direction:ltr; }
+.amgrid { display:grid; grid-template-columns:1fr; gap:14px; }
+@media (min-width: 561px) { .amgrid { grid-template-columns:1fr 1fr; } }
+.amcol { display:flex; flex-direction:column; gap:12px; }
+table.amtab { width:100%; background:#fff; }
+table.amtab td { text-align:center; padding:6px 8px; }
+.amh { background:#ecebe6; font-weight:600; direction:ltr; unicode-bidi:isolate; }
+.amsub { direction:rtl; text-align:right; }
+.amtab .amar { font-size:26px !important; line-height:1.9; }
+.amtab .amw .ar { font-size:20px !important; }
+.amtab .amfin { font-size:30px !important; line-height:1.9; color:var(--teal); font-weight:700; }
+.amans { background:#eef7f3; }
+.amrule { text-align:right !important; direction:rtl; font-size:14.5px; line-height:1.9; background:#fffbea; }
+.amstep { color:var(--mut); font-size:13.5px; }
+.amstepn { font-size:14px !important; background:#fffbea; }
+.pwacard { display:block; width:100%; text-align:start; font-family:inherit; font-size:15px; border:1px solid var(--teal); background:var(--teal2); cursor:pointer; }
+.wsdl .ur { display:block; font-size:15px; opacity:.95; }
+  nav.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; height: 70px; background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; z-index: 6; padding-bottom: env(safe-area-inset-bottom); }
+  nav.nav a { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--mut); line-height: 1.05; flex: 1; padding: 6px 0; }
+  nav.nav a b { display: block; font-size: 19px; line-height: 1.2; }
+  nav.nav a .ur { font-size: 11px; display: block; line-height: 1.8; }
+  nav.nav a.on { color: var(--teal); }
+  /* ayah */
+  .ayah { font-size: 27px; line-height: 2.05; text-align: center; padding: 8px 12px; }
+  .ayah .n { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 14px; color: var(--teal); border: 1.5px solid var(--teal); border-radius: 50%; display: inline-grid; place-items: center; width: 28px; height: 28px; vertical-align: middle; direction: ltr; }
+  .trn { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; font-size: 16px; line-height: 2.15; }
+  .tabs { display: flex; background: #ece6d8; border-radius: 12px; padding: 3px; gap: 3px; }
+  .tabs button { flex: 1; text-align: center; padding: 5px 0; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--mut); white-space: nowrap; }
+  .tabs button .ur { font-size: 13px; line-height: 1.6; }
+  .tabs button.on { background: #fff; color: var(--teal); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tw { overflow-x: auto; direction: rtl; border-radius: 12px; border: 1.5px solid #1d2421; background: #fff; -webkit-overflow-scrolling: touch; }
+  table.g { border-collapse: separate; border-spacing: 0; direction: rtl; }
+  table.g td { border-left: 1px solid #1d2421; border-bottom: 1px solid #1d2421; min-width: 66px; height: 36px; text-align: center; font-size: 13.5px; padding: 1px 4px; vertical-align: middle; cursor: pointer; white-space: nowrap; }
+  table.g tr:last-child td { border-bottom: none; }
+  table.g tr.seg td { font-family: 'AlQalam', serif; font-size: 22px; color: var(--teal); background: #f4faf8; height: auto; padding: 4px 4px 2px; line-height: 1.7; }
+  table.g tr.seg sup { font-family: 'Baloo 2', system-ui, sans-serif; color: var(--red); font-size: 10px; font-weight: 700; }
+  table.g td.rl { position: sticky; right: 0; z-index: 1; background: #f3efe5; font-size: 10.5px; color: var(--mut); min-width: 52px; font-weight: 700; line-height: 1; cursor: default; white-space: normal; }
+  table.g td.rl .ur { font-size: 9.5px; line-height: 1.7; display: block; }
+  table.g tr.seg td.rl { background: #e9f3ef; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 10.5px; color: var(--mut); }
+  table.g td.u { font-family: 'Noto Nastaliq Urdu', serif; font-size: 12.5px; line-height: 1.9; white-space: normal; min-width: 76px; }
+  table.g td .ar { font-size: 16px; }
+  table.g td.on { background: var(--hl) !important; }
+  .box { display: block; font-size: 11px; color: #777; line-height: 1.3; font-family: 'AlQalam', serif; }
+  .x { position: relative; display: inline-block; }
+  .x::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 1.4px solid #111; transform: rotate(-58deg); }
+  .paper { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.12); padding: 10px 8px 12px; }
+  table.pg { width: 100%; border-collapse: collapse; direction: rtl; table-layout: auto; margin-bottom: 10px; }
+  table.pg td { border: 1px solid #111; text-align: center; vertical-align: middle; font-size: 12px; height: 28px; padding: 1px 3px; cursor: pointer; line-height: 1.25; }
+  table.pg tr.hw td { border: none; font-family: 'AlQalam', serif; font-size: 20px; color: var(--teal); height: auto; padding: 2px 1px 0; line-height: 1.7; white-space: nowrap; }
+  table.pg tr.hw sup { font: 800 9px 'Baloo 2', system-ui, sans-serif; color: var(--red); }
+  table.pg td.u { font-family: 'Noto Nastaliq Urdu', serif; font-size: 10.5px; line-height: 1.7; }
+  table.pg td .ar { font-size: 14px; }
+  table.pg td.arc .ar, table.g td.arc .ar { font-size: 17px; }
+  table.pg td .lc { font-size: 11.5px; }
+  table.pg tr.trr td { font-family: 'Noto Nastaliq Urdu', serif; font-size: 13.5px; line-height: 2.1; padding: 3px 8px; cursor: default; }
+  table.pg.tl td:not(.hwc) { direction: ltr; }
+  table.pg tr.trr td, table.pg.tl tr.trr td { direction: rtl; text-align: right; }
+  .tl1 + .tl1 { border-top: 1px dashed #d8d0bd; }
+  table.pg tr.trr td .ar, .trn .ar { font-size: 17px; }
+  table.pg td.on { background: var(--hl); }
+  .wsg { display: flex; flex-wrap: wrap; gap: 10px 8px; direction: rtl; align-items: flex-start; }
+  .wsg table.pg { width: auto; margin: 0; }
+  .wsg table.pg td { cursor: default; }
+  .wsg table.wsgrid td { font-size: 12px; padding: 3px 4px; }
+  .wsg table.wsgrid td .ar { font-size: 17px; }
+  .wsg table.pg tr.hw td { white-space: normal; padding: 0; }
+  .cpsec.wscp { margin: 0; padding: 0 6px; border: none; background: transparent; border-radius: 0; }
+  .cpsec.wscp .cpov { border-radius: 0; }
+  .cpsec.wscp .cptx { --cfs: 24px; text-align: center; text-align-last: center; color: var(--teal); }
+  .wsg table.pg tr.trr td { font-size: 12px; line-height: 1.9; text-align: center; }
+  .qgl { display: flex; flex-wrap: wrap; gap: 5px; direction: rtl; margin-top: 10px; }
+  .qgl button { min-width: 34px; height: 34px; border-radius: 9px; background: #fff; border: 1px solid var(--line); font-family: AlQalam, serif; font-size: 19px; color: var(--teal); }
+  .qgl button.on { background: var(--teal); color: #fff; }
+  .qgc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; direction: rtl; }
+  .qgc .hd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .qgc .rt { font-family: AlQalam, serif; font-size: 22px; color: var(--teal); }
+  .qgc .bb { font-size: 13px; color: var(--ink); background: var(--teal2); border-radius: 999px; padding: 1px 9px; }
+  .qgc .ct { font-size: 12px; color: var(--mut); margin-inline-start: auto; direction: ltr; }
+  .qgc table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: fixed; }
+  .qgc th { font-size: 11.5px; color: var(--mut); font-weight: 600; padding: 2px; }
+  .qgc td { text-align: center; font-family: AlQalam, serif; font-size: 20px; padding: 2px 1px; border-top: 1px solid #eee6d4; }
+  .qgc td.q { color: #9a9a9a; }
+  .qgc .qgb { margin-top: 8px; width: 100%; border: 1px solid var(--teal); background: var(--teal2); color: var(--teal); border-radius: 10px; padding: 7px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .gc .gref { display: block; font-size: 10px; color: var(--mut); direction: ltr; font-family: system-ui, sans-serif; }
+  .ts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; direction: rtl; }
+  .ts .tt { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 1px 10px; }
+  .ts .tt.m { background: #e3ecfb; color: #2b5797; }
+  .ts .tt.l { background: #f4e7d6; color: #8a5a20; }
+  .ts .tt small { font-size: 10.5px; font-weight: 600; opacity: .75; }
+  .ts .tt.b { background: #ece4f6; color: #5b3d8a; }
+  .ts .tt.q { opacity: .7; border: 1px dashed currentColor; }
+  .ts .sl { font-size: 13.5px; color: var(--ink); }
+  .ts .sl b { font-family: AlQalam, serif; font-size: 19px; font-weight: 400; color: var(--teal); }
+  .ts .sl i { font-style: normal; font-size: 11px; color: var(--mut); }
+  .qgc table.sc td.asl { color: #6b6556; }
+  .qgc table.sc th.wz, .qgc table.sc td.wz { border-inline-start: 1px solid #e3dccb; background: #fbf8f0; }
+  .qgc table.sc td.wz.fin { color: var(--teal); }
+  .qgc .exl { font-size: 11.5px; color: var(--mut); text-align: left; margin-top: 2px; }
+  .qgc tr.st td { font-size: 15px; color: #8c8573; padding: 0 1px; border-top: 0; }
+  .qgc tr.st.a td { color: #a0743a; }
+  .qgc tr.st td.lb { font-family: inherit; font-size: 10.5px; color: var(--mut); width: 30px; }
+  .qgc th.lb, .qgc td.lb { width: 34px; font-family: inherit !important; font-size: 10.5px !important; color: var(--mut); }
+  .qgc .steps { margin-top: 6px; background: #faf7ef; border-radius: 10px; padding: 4px 8px; }
+  .qgc .steps summary { font-size: 13px; color: var(--teal); cursor: pointer; font-weight: 700; }
+  .qgc .steps .sr { padding: 4px 0; border-top: 1px solid #eee6d4; font-size: 13px; }
+  .qgc .steps .sr:first-of-type { border-top: 0; }
+  .qgc .steps .ar { font-family: AlQalam, serif; font-size: 19px; }
+  .qgc .steps .fin { color: var(--teal); }
+  .qgc .steps .rl { font-size: 12.5px; color: #6b6556; }
+  .qgc .rf { font-size: 12px; color: var(--mut); margin-top: 4px; direction: ltr; text-align: left; }
+  .wslist a { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--line, #e6e0d0); color: inherit; text-decoration: none; }
+  .wslist .num { min-width: 34px; }
+  .pnotes { border-top: 1px solid #bbb; padding-top: 2px; }
+  .pnotes .nt { color: #9c1a17; border-top: none; padding: 1px 0; font-size: 13.5px; line-height: 2; }
+  .pnotes .nt .nw { font-size: 16px; }
+  .hint { font-size: 12px; color: var(--mut); margin-top: 5px; display: flex; justify-content: space-between; gap: 8px; }
+  .hint .ur { font-size: 12px; line-height: 1.7; }
+  .wl { display: flex; flex-direction: column; gap: 6px; }
+  .wi { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px; width: 100%; text-align: left; }
+  .wi .ar { font-size: 25px; min-width: 88px; text-align: right; color: var(--teal); line-height: 1.8; }
+  .wi .mid { flex: 1; min-width: 0; }
+  .wi .rl { font-size: 13px; color: var(--mut); }
+  .wi .mk { color: var(--red); font-weight: 800; font-size: 12px; }
+  .code { display: inline-block; background: var(--teal2); color: var(--teal); border-radius: 8px; padding: 0 7px; font-weight: 800; font-size: 13.5px; line-height: 1.6; direction: ltr; unicode-bidi: isolate; }
+  .notes { direction: rtl; }
+  .nt { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid #f0ead9; font-family: 'Noto Nastaliq Urdu', serif; font-size: 14.5px; line-height: 2.1; color: #7f1715; }
+  .nt:first-child { border-top: none; }
+  .nt .nn { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 12px; color: var(--red); font-weight: 800; min-width: 14px; }
+  .nt .nw { color: var(--teal); font-size: 18px; font-family: 'AlQalam'; }
+  .nt .ar { font-size: 17px; }
+  .oo { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 12px; color: #6b4c00; background: var(--gold2); border-radius: 6px; padding: 0 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; }
+  .chip { background: #fff; border: 1px solid var(--teal); color: var(--teal); border-radius: 999px; padding: 0 12px; font-family: 'AlQalam'; font-size: 19px; line-height: 1.8; }
+  .pn { display: flex; justify-content: space-between; gap: 8px; }
+  .pn a, .pn span { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 16px; font-weight: 700; font-size: 14px; color: var(--teal); }
+  .pn span { color: #c9c3b4; }
+  .src { font-size: 12px; color: var(--mut); line-height: 1.5; }
+  .src .ar { font-size: 14px; }
+  /* list of ayat */
+  .al { display: flex; flex-direction: column; }
+  .ai { display: flex; gap: 10px; align-items: center; padding: 6px 2px; border-top: 1px solid #f0ead9; }
+  .ai:first-child { border-top: none; }
+  .ai .rf { font-weight: 800; color: var(--teal); min-width: 42px; font-size: 14px; }
+  .ai .ar { flex: 1; font-size: 19px; line-height: 1.9; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ai .w { font-size: 11.5px; color: var(--mut); min-width: 52px; text-align: right; }
+  .later { color: var(--mut); font-size: 13.5px; padding: 8px 2px; border-top: 1px solid #f0ead9; display: flex; gap: 8px; align-items: center; }
+  .later .ur { font-size: 13px; line-height: 1.8; }
+  /* sheet */
+  .sheet { position: fixed; inset: 0; z-index: 20; display: none; }
+  .sheet.open { display: block; }
+  .sheet .bg { position: absolute; inset: 0; background: rgba(20,25,23,.42); }
+  .sheet .body { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 6px 14px 30px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
+  .grab { width: 44px; height: 5px; background: #cfc8b6; border-radius: 3px; margin: 4px auto 6px; }
+  .shead { display: flex; align-items: center; gap: 8px; }
+  .wd { text-align: center; padding: 0 0 6px; }
+  .wd .big { font-size: 52px; line-height: 1.6; color: var(--ink); }
+  .wd .ref { font-size: 13px; color: var(--mut); }
+  .wd .box { font-size: 14px; }
+  .rows { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .rw { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-top: 1px solid #f0ead9; min-height: 46px; }
+  .rw:first-child { border-top: none; }
+  .rw .k { width: 82px; font-size: 12px; color: var(--mut); font-weight: 700; line-height: 1.05; flex: none; }
+  .rw .k .ur { font-size: 11.5px; display: block; line-height: 1.8; }
+  .rw .v { font-size: 16px; font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1; }
+  .rw .v .ar { font-size: 22px; }
+  .rw .v .ur { font-size: 15px; line-height: 1.9; }
+  .rw .v .m { font-family: 'Noto Nastaliq Urdu', serif; font-weight: 400; font-size: 13px; color: var(--mut); line-height: 1.9; }
+  .rw .v .en { font-weight: 400; font-size: 12.5px; color: var(--mut); }
+  .box2 { border-radius: 16px; padding: 8px 12px; direction: rtl; font-family: 'Noto Nastaliq Urdu', serif; font-size: 15px; line-height: 2.1; }
+  .box2 .ar { font-size: 19px; }
+  .box2 .h { font-family: 'Baloo 2', system-ui, sans-serif; direction: ltr; text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .box2 .h .ur { font-size: 12px; text-transform: none; letter-spacing: 0; line-height: 1.6; }
+  .info { background: #fff; border: 1px solid var(--line); }
+  .info .h { color: var(--mut); }
+  .gram { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px 8px; direction: rtl; }
+  .gram .go { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .gram .go:first-child { border-top: none; }
+  .gram .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--gold2); color: #7a5600; display: grid; place-items: center; font-weight: 800; font-size: 13px; margin-top: 4px; }
+  .gram .go.t .num { background: var(--teal); color: #fff; }
+  .gram .gb { flex: 1; min-width: 0; }
+  .gram .tx { font-size: 15px; line-height: 2.1; }
+  .gram .tt { display: inline-block; margin-inline-start: 8px; background: #e3f1ee; color: var(--teal); border-radius: 999px; padding: 0 8px; font-size: 11px; line-height: 2; vertical-align: middle; }
+  .gram .who { font-size: 12.5px; color: #7a5600; line-height: 2; }
+  .gram .nt { font-size: 12.5px; color: var(--mut); line-height: 2; }
+  .gram .bks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .gram .bkc { font-family: 'Noto Nastaliq Urdu', serif; font-size: 11.5px; line-height: 2.1; padding: 0 8px; border-radius: 999px; background: var(--paper, #f6f1e6); border: 1px solid var(--line); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .gram .gmore { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+  .gram .gmore .h { font-size: 12px; color: var(--mut); }
+  .gram .gx { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13.5px; line-height: 2.1; padding: 2px 0; }
+  .gram .ar { font-size: 1.22em; color: var(--teal); }
+  .gram .bkc, .gram .bkn { font-family: 'AlQalam', serif; font-size: 15.5px; }
+  .gram .gnone { font-size: 11.5px; color: var(--mut); margin-top: 4px; line-height: 1.9; }
+  .gdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #d39a1c; vertical-align: top; margin-inline-start: 2px; }
+  .opts { background: var(--gold2); border: 1px solid #ecd39a; color: #4f3a00; }
+  .opts .h { color: #7a5600; }
+  .opts .o { padding: 2px 0; border-top: 1px dashed #e6cf95; }
+  .opts .o:first-of-type { border-top: none; }
+  .sarf { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 8px 10px 6px; }
+  .sarf .h { display: flex; justify-content: space-between; align-items: center; direction: rtl; gap: 8px; }
+  .sarf .h .ar { font-size: 22px; font-weight: 700; }
+  .sarf .h .fr { font-size: 12px; color: var(--mut); direction: ltr; }
+  .sarf .h .sp { flex: 1; }
+  .gbtn { background: var(--teal); color: #fff; border-radius: 999px; padding: 0 14px; font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; line-height: 2.3; white-space: nowrap; }
+  .sarf .tw2 { overflow-x: auto; direction: rtl; }
+  .sarf table { width: 100%; border-collapse: collapse; direction: rtl; }
+  .sarf td { font-family: 'AlQalam', serif; font-size: 18px; text-align: center; border-bottom: 1px solid #eee6d4; height: 34px; padding: 0 3px; white-space: nowrap; }
+  .sarf tr.hd td { font-family: 'Noto Nastaliq Urdu', serif; font-size: 11px; color: var(--mut); height: 26px; line-height: 1.8; }
+  .sarf .nte { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; font-size: 13.5px; color: #555; line-height: 2; padding: 2px 4px; }
+  .sarf .nte .ar { font-size: 16px; }
+  .red { color: var(--red); }
+  .gard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 8px 8px 10px; }
+  .gard .gh { display: flex; justify-content: space-between; align-items: center; direction: rtl; padding: 0 4px 6px; }
+  .gard .gh .ar { font-size: 24px; font-weight: 700; color: var(--teal); }
+  .gard .gh .bb { font-size: 13px; color: var(--mut); }
+  .gtabs { display: flex; direction: rtl; background: #ece6d8; border-radius: 12px; padding: 3px; gap: 3px; }
+  .gtabs button { flex: 1; height: 36px; border-radius: 9px; font-family: 'Noto Nastaliq Urdu', serif; font-size: 13px; color: var(--mut); line-height: 1.6; }
+  .gtabs button.on { background: #fff; color: var(--teal); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .gp { display: none; margin-top: 8px; } .gp.on { display: block; }
+  .gp .sub { font-family: 'Noto Nastaliq Urdu', serif; font-size: 12px; color: var(--mut); text-align: right; margin: 6px 4px 2px; }
+  .gg { display: grid; grid-template-columns: 64px repeat(3, minmax(0, 1fr)); direction: rtl; gap: 5px; align-items: center; }
+  .gg .hd { font-family: 'Noto Nastaliq Urdu', serif; font-size: 11px; color: var(--mut); text-align: center; line-height: 1.6; }
+  .gg .rl { font-family: 'Noto Nastaliq Urdu', serif; font-size: 11px; color: var(--mut); text-align: right; line-height: 1.6; }
+  .gg .gc { position: relative; background: var(--bg); border-radius: 11px; text-align: center; min-height: 40px; display: grid; place-items: center; padding: 0 2px; }
+  .gg .gc .ar { font-size: 19px; line-height: 1.8; }
+  .gg .gc.f { background: var(--teal2); box-shadow: inset 0 0 0 1.5px var(--teal); }
+  .gg .gc.f .ar { color: var(--teal); }
+  .gg .gc.s { background: #fff3cf; box-shadow: inset 0 0 0 2px var(--gold); }
+  .gg .gc .cnt { position: absolute; top: -7px; left: -4px; background: var(--teal); color: #fff; border-radius: 999px; font: 800 10px 'Baloo 2', system-ui, sans-serif; padding: 0 5px; direction: ltr; }
+  .gg .none { text-align: center; color: #b9b2a2; }
+  .gnote { font-size: 11.5px; color: var(--mut); margin-top: 8px; line-height: 1.35; }
+  .gchips { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; margin-bottom: 10px; }
+  .gchips button { background: var(--teal); color: #fff; border-radius: 999px; padding: 0 12px; display: inline-flex; gap: 6px; align-items: center; }
+  .gchips button .ar { font-size: 18px; line-height: 1.8; }
+  .gchips button .u { font-family: 'Noto Nastaliq Urdu', serif; font-size: 11px; opacity: .9; }
+  .more { display: flex; align-items: center; gap: 10px; background: var(--teal2); border-radius: 14px; padding: 9px 12px; color: var(--teal); font-weight: 700; font-size: 14px; }
+  .occ { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .occ a { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; display: inline-flex; gap: 6px; align-items: center; }
+  .occ a .ar { font-size: 19px; line-height: 1.8; color: var(--teal); }
+  .occ a .r { font-size: 11.5px; color: var(--mut); font-weight: 700; }
+  /* codes */
+  .gi { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 2px 10px; margin-bottom: 5px; }
+  .gi .code { min-width: 62px; text-align: center; }
+  .gi .en { font-size: 14px; flex: 1; line-height: 1.25; }
+  .gi .ur { font-size: 15px; line-height: 2; }
+  .res { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 2px 12px; margin-bottom: 5px; width: 100%; text-align: left; }
+  .res .ar { font-size: 23px; color: var(--teal); min-width: 84px; text-align: right; line-height: 1.8; }
+  .res .mid { flex: 1; font-size: 13px; color: var(--mut); }
+  .res .rf { font-weight: 800; color: var(--ink); font-size: 13px; }
+  .empty { color: var(--mut); text-align: center; padding: 28px 10px; font-size: 14px; }
+  .empty .ur { display: block; font-size: 14px; }
+  .load { padding: 60px 20px; text-align: center; color: var(--mut); }
+
+  /* ---------- Colored Para ---------- */
+  .cpcard { display: block; }
+  .cpcard .cpbar { display: flex; gap: 3px; margin-bottom: 8px; }
+  .cpcard .cpbar i { flex: 1; height: 7px; border-radius: 4px; }
+  .cpf { position: sticky; top: 58px; z-index: 4; display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; background: rgba(246,242,232,.97); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .cpf::-webkit-scrollbar { display: none; }
+  .cpf button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 11px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .cpf button.on { border-color: var(--teal); box-shadow: inset 0 0 0 1.5px var(--teal); background: var(--teal2); color: var(--teal); }
+  .cpf button .ar { font-size: 18px; line-height: 1; }
+  .cpf button .ur { font-size: 12px; line-height: 1.5; }
+  .cpf .c { font-size: 11px; color: var(--mut); font-weight: 700; }
+  .sw { width: 20px; height: 14px; border-radius: 4px; display: inline-block; flex: none; }
+  .sw.ul { height: 4px; border-radius: 2px; margin-top: 8px; }
+  .sw.ob { background: #bfe0f5 !important; }
+  .sw.db { background: #e3f3ec !important; box-shadow: inset 0 0 0 1.5px #2e8b6b; }
+  .sw.jb { background: #e8cfae !important; }
+  .cpinfo { margin: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+  .cpdesc { font-size: 13px; color: var(--mut); line-height: 1.4; }
+  .cpdesc .ur { font-size: 13.5px; line-height: 1.9; color: var(--ink); }
+  .cprow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .cprow a, .cprow button { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; height: 30px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--teal); }
+  .cprow button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .cprow .ur { font-size: 12px; line-height: 1.6; }
+  .cpsz { display: inline-flex; gap: 4px; }
+  .cpsz button { width: 34px; height: 34px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 800; color: var(--teal); }
+  .cpsec { position: relative; margin: 12px 14px; background: #fffdf7; border: 1px solid var(--line); border-radius: 16px; padding: 8px 14px 14px; scroll-margin-top: 112px; }
+  .cpsec .hd { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mut); font-weight: 700; border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+  .cpsec .hd .ar { font-size: 20px; color: var(--teal); line-height: 1.6; }
+  .cpsec .bsm { position: relative; z-index: 1; text-align: center; font-size: calc(var(--cfs, 28px) * .9); line-height: 2.1; color: #333; }
+  .cpov { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; border-radius: 16px; }
+  .cpov i { position: absolute; display: block; }
+  .cptx { position: relative; z-index: 1; font-size: var(--cfs, 28px); line-height: 2.75; text-align: justify; text-align-last: right; color: #141414; word-spacing: .1em; }
+  .cptx .cay > span { cursor: pointer; }
+  .cptx .an { display: inline-grid; place-items: center; min-width: 1.25em; height: 1.25em; padding: 0 .12em; border: 1.5px solid #9b8a5c; border-radius: 999px; font-size: .5em; line-height: 1; margin: 0 .3em; vertical-align: .35em; color: #6b5a2e; background: #fbf5e4; cursor: default; }
+  .cptx .cay.tap > span.hit { color: var(--teal); }
+  .cpempty { margin: 24px 14px; text-align: center; color: var(--mut); }
+  .cpw .big { font-size: 46px; line-height: 1.7; text-align: center; }
+  .cpw .rows { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .cpw .row { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+  .cpw .row .t { flex: 1; min-width: 0; }
+  .cpw .row b { font-size: 13.5px; }
+  .cpw .row .ur { font-size: 13px; line-height: 1.7; color: var(--mut); }
+  .cpw .row .ar { font-size: 21px; line-height: 1.7; color: var(--teal); display: block; }
+  .cpw .row.off { opacity: .55; }
+</style>
+</head>
+<body>
+<div id="app"><div class="load">Loading…</div></div>
+<nav class="nav" id="nav">
+  <a href="#home" data-n="home"><b>⌂</b>Home<span class="ur">ہوم</span></a>
+  <a href="#para1" data-n="para1"><b>☰</b>Paras<span class="ur">پارے</span></a>
+  <a href="#codes" data-n="codes"><b>🔤</b>Codes<span class="ur">علامات</span></a>
+  <a href="#colored" data-n="colored"><b>🎨</b>Colors<span class="ur">رنگین</span></a>
+  <a href="#sarf" data-n="sarf"><b>📜</b>Sarf<span class="ur">صرف</span></a>
+  <a href="#search" data-n="search"><b>🔍</b>Search<span class="ur">تلاش</span></a>
+</nav>
+<div class="sheet" id="sheet"><div class="bg" id="sheetbg"></div><div class="body" id="sheetbody"></div></div>
+
+<script>
+'use strict';
+const D = { ayat: [], byRef: {}, sarf: [], code: {}, tab: 'page' };
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const SURA = { 0: "Ta'awwudh", 1: 'Al-Fatiha', 2: 'Al-Baqarah' };
+const PARA1_TOTAL = 7 + 141;
+const PARAS = { 1: { ar: 'الٓمّٓ', range: 'Al-Fatiha · Al-Baqarah 1–141', total: 148 }, 2: { ar: 'سَیَقُوْلُ', range: 'Al-Baqarah 142–252', total: 111 }, 3: { ar: 'تِلْكَ الرُّسُلُ', range: 'Al-Baqarah 253–286 · Aal-Imran 1–92', total: 126 } };
+
+/* ---------- small helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const HAS_AR = /[ً-ْٰ]/;          // Arabic vowel marks = Quran word
+// an Urdu word whose only mark is the izafat zer at its end (اسمِ، حرفِ، مفعولِ) stays Urdu
+const isArWord = w => { if (!HAS_AR.test(w)) return false; const b = w.replace(/[^\u0621-\u0652\u0670-\u06D3]+$/, ''); return !(b.endsWith('\u0650') && !HAS_AR.test(b.slice(0, -1)) && b.length > 3); };
+const HAS_UR = /[؀-ۿ]/;
+const HAS_LAT = /[A-Za-z]/;
+function rich(s, plain) {
+  if (!plain) {
+    const parts = String(s ?? '').split(/(\s+)/), out = [];
+    for (const p of parts) {
+      const prevLat = out.length && out[out.length - 1].lat;
+      const lat = p.trim() && (HAS_LAT.test(p) || (prevLat && /^[0-9/]+$/.test(p.trim()))) && !HAS_UR.test(p) && !HAS_AR.test(p);
+      const prev = out[out.length - 1];
+      if (lat && prev && prev.lat) { prev.t += prev.sp + p; prev.sp = ''; continue; }
+      if (!p.trim() && prev && prev.lat) { prev.sp += p; continue; }
+      if (prev && prev.lat && prev.sp) { out.push({ t: prev.sp }); prev.sp = ''; }
+      out.push(lat ? { t: p, lat: true, sp: '' } : { t: p });
+    }
+    return out.map(o => o.lat ? `<bdi dir="ltr" class="lc">${esc(o.t)}</bdi>${o.sp || ''}` : richWord(o.t)).join('');
+  }
+  return String(s ?? '').split(/(\s+)/).map(w => {
+    if (!w.trim()) return w;
+    if (isArWord(w)) return `<span class="ar">${esc(w)}</span>`;
+    if (HAS_LAT.test(w) && !HAS_UR.test(w)) return plain ? `<span class="lc">${esc(w)}</span>` : `<bdi dir="ltr" class="lc">${esc(w)}</bdi>`;
+    return esc(w);
+  }).join('');
+}
+function trLines(tr) {
+  const parts = String(tr ?? '').split(/\s*…\s*/)
+    .flatMap(seg => seg.split(/(?<=[۔؟!](?:\s*\([A-Za-z ]+\))?)\s+(?!\([A-Za-z ]+\))/))
+    .map(x => x.trim()).filter(Boolean);
+  return parts.map(x => `<div class="tl1">${rich(x)}</div>`).join('');
+}
+function richWord(w) {
+  if (!w.trim()) return w;
+  if (isArWord(w)) return `<span class="ar">${esc(w)}</span>`;
+  return esc(w);
+}
+const NORM = { 'ھ': 'ه', 'ہ': 'ه', 'ۃ': 'ة', 'ی': 'ي', 'ى': 'ي', 'ے': 'ي', 'ک': 'ك', 'أ': 'ء', 'إ': 'ء', 'آ': 'ء', 'ؤ': 'ء', 'ئ': 'ء', 'ٱ': 'ا' };
+function norm(s) {
+  return String(s ?? '').replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[ھہۃیىےکأإآؤئٱ]/g, c => NORM[c]).replace(/[^ء-ۿ]/g, '');
+}
+const rootKey = s => norm(String(s ?? '').replace(/\(.*?\)/g, ''));
+function caseHTML(c) {
+  const [st, act] = c.split('>');
+  return '<span dir="ltr" style="unicode-bidi:isolate">' + st.split('').map(l => l === act ? l : `<span class="x">${l}</span>`).join('/') + '</span>';
+}
+// "انت/ھی>انت": both pronouns shown, the one that does not apply is crossed out (the teacher's way)
+function pronCross(v) {
+  const [st, act] = v.split('>');
+  return st.split('/').map(w => w === act ? esc(w) : `<span class="x">${esc(w)}</span>`).join('/');
+}
+const isVerb = c => /^(-ve ?)?(VP|VM|COM)/.test(c.t || '');
+function store(k, v) { try { localStorage.setItem('tarkeeb.' + k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem('tarkeeb.' + k); } catch (e) { return null; } }
+const refHash = (r, w) => '#a' + r.replace(':', '-') + (w != null ? '-w' + w : '');
+const refName = r => { const [s, a] = r.split(':'); return s === '0' ? "Ta'awwudh (اَعُوْذُ)" : `${SURA[s] || 'Sura ' + s} ${s}:${a}`; };
+const shortRef = r => r === '0:1' ? 'اَعُوْذُ' : r;
+const badge = ay => ay.src === 'teacher' ? '<span class="mine">Your file · <span class="ur">آپ کی فائل</span></span>' : '<span class="draft">Draft · <span class="ur">چیک ہونا باقی</span></span>';
+
+/* ---------- meanings of codes, per row ---------- */
+const CASE = { R: ['Raf', 'رفع'], N: ['Nasb', 'نصب'], J: ['Jarr', 'جرّ'], _: ['No case sign (mabni)', 'مبنی'] };
+const NUM = { S: ['Singular', 'واحد'], D: ['Dual', 'تثنیہ'], P: ['Plural', 'جمع'], _: ['—', 'نہیں'] };
+const GEN = { M: ['Male', 'مذکر'], F: ['Female', 'مؤنث'], _: ['—', 'نہیں'] };
+const DEF = { C: ['Common', 'نکرہ'], Pr: ['Proper', 'معرفہ'], Psd: ['Possessed', 'مضاف'], Psr: ['Possessor', 'مضاف الیہ'] };
+const PRON = { 'ھو': 'وہ (ایک مرد)', 'ھم': 'وہ سب (مرد)', 'ھی': 'وہ (ایک عورت)', 'ھن': 'وہ سب (عورتیں)', 'ھما': 'وہ دونوں', 'انت': 'تو (ایک)', 'انتم': 'تم سب', 'انتما': 'تم دونوں', 'نحن': 'ہم', 'انا': 'میں' };
+const YES = { yes: ['transitive', 'متعدی'], Yes: ['transitive', 'متعدی'], No: ['intransitive', 'لازم'], NO: ['intransitive', 'لازم'] };
+const ROWS_N = [['t', 'Type', 'قسم'], ['n', 'Number', 'عدد'], ['g', 'Gender', 'جنس'], ['d', 'Def', 'معرفہ/نکرہ'], ['c', 'Case', 'اعراب'], ['r', 'Role', 'ترکیب']];
+const ROWS_V = [['t', 'Type', 'قسم'], ['n', 'Doer', 'ضمیر'], ['g', 'Root', 'مادہ'], ['d', 'Baab', 'باب'], ['c', 'Meaning', 'معنی'], ['r', 'Questions', 'سوال']];
+const TBL_LABELS = [['Type', 'قسم'], ['Num', 'عدد · ضمیر'], ['Gen', 'جنس · مادہ'], ['Def', 'معرفہ · باب'], ['Case', 'اعراب · معنی'], ['Role', 'ترکیب · سوال']];
+
+function codeChip(tok, map) {
+  const m = map[tok];
+  if (!m) return null;
+  return `<span class="code" title="${esc(m[0])}">${esc(tok)}</span><span class="m">${esc(m[1])}</span>`;
+}
+function valueHTML(key, v, verb) {
+  if (!v) return '';
+  if (key === 'c' && !verb) {
+    if (/^[RNJ]{2,3}>[RNJ]$/.test(v)) { const a = v.split('>')[1]; return `<span class="code">${caseHTML(v)}</span><span class="m">${CASE[a][1]} (${CASE[a][0]})</span>`; }
+    if (CASE[v]) return codeChip(v, CASE);
+  }
+  if (verb && key === 'n' && v.includes('>')) { const a = v.split('>')[1]; return `<span class="ar">${pronCross(v)}</span><span class="m">${esc(PRON[a] || '')} · تَفْعَلُ کا وزن انت اور ھی دونوں کا ہے</span>`; }
+  if (verb && key === 'n' && PRON[v]) return `<span class="ar">${esc(v)}</span><span class="m">${esc(PRON[v])}</span>`;
+  if (verb && key === 'g') return `<span class="ar">${esc(v)}</span>`;
+  const map = key === 'n' && !verb ? NUM : key === 'g' && !verb ? GEN : key === 'd' && !verb ? DEF : D.code;
+  if (map[v]) return codeChip(v, map);
+  if (key === 't' && v.includes('/') && v.split('/').every(p => D.code[p])) return v.split('/').map(p => codeChip(p, D.code)).join(' <span class="m">یا</span> ');
+  return v.split(/\s+/).map(tok => {
+    if (map[tok]) return codeChip(tok, map);
+    if (D.code[tok]) return codeChip(tok, D.code);
+    const base = tok.replace(/\d+$/, '');
+    if (base !== tok && D.code[base]) return codeChip(base, D.code) + `<span class="en">${esc(tok.slice(base.length))}</span>`;
+    if (YES[tok]) return `<span class="lc">${esc(tok)}</span><span class="m">${YES[tok][1]}</span>`;
+    if (HAS_AR.test(tok)) return `<span class="ar">${esc(tok)}</span>`;
+    if (HAS_UR.test(tok)) return `<span class="ur">${esc(tok)}</span>`;
+    return `<span class="lc">${esc(tok)}</span>`;
+  }).join(' ');
+}
+// mixed cell: Arabic/Urdu stays on the right (P, bc, yes on the left), as on paper;
+// a cell that starts in English ("N of لا") reads left to right
+function mixDir(v) {
+  if (!HAS_LAT.test(v)) return '';
+  const ar = v.search(/[؀-ۿ]/), la = v.search(/[A-Za-z]/);
+  const keep = HAS_AR.test(v) && v.trim().split(/\s+/).length <= 2 ? ';white-space:nowrap' : '';
+  return ` style="direction:${la < ar ? 'ltr' : 'rtl'}${keep}"`;
+}
+function cellHTML(v, key, i, verb) {
+  if (!v) return `<td data-i="${i}"></td>`;
+  if (key === 't' && /\s/.test(v.trim())) {
+    const ur = HAS_UR.test(v) && !HAS_LAT.test(v);
+    if (ur) return `<td class="u" data-i="${i}">${v.trim().split(/\s+/).map(esc).join('<br>')}</td>`;
+    if (D.code[v.trim()] && !/Majzoom/.test(v)) return `<td data-i="${i}"><bdi dir="ltr" style="white-space:nowrap">${esc(v.trim())}</bdi></td>`;
+    return `<td data-i="${i}">${v.trim().split(/\s+/).map(t => `<bdi dir="ltr">${esc(t)}</bdi>`).join('<br>')}</td>`;
+  }
+  if (verb && key === 'n' && v.includes('>')) return `<td class="arc" data-i="${i}"><span class="ar">${pronCross(v)}</span></td>`;
+  if (verb && (key === 'n' || key === 'g') && !HAS_LAT.test(v)) return `<td class="arc" data-i="${i}"><span class="ar">${esc(v)}</span></td>`;
+  if (key === 'c' && /^[RNJ]{2,3}>[RNJ]$/.test(v)) return `<td data-i="${i}">${caseHTML(v)}</td>`;
+  if (HAS_AR.test(v)) return `<td data-i="${i}"${mixDir(v)}>${rich(v)}</td>`;
+  if (HAS_UR.test(v) && !HAS_LAT.test(v)) return `<td class="u" data-i="${i}">${esc(v).replace(/ \/ /g, '<br>')}</td>`;
+  if (HAS_UR.test(v)) return `<td class="u" data-i="${i}"${mixDir(v)}>${rich(v)}</td>`;
+  return `<td data-i="${i}"><bdi dir="ltr">${esc(v)}</bdi></td>`;
+}
+
+/* ---------- notes (footnotes) per ayah ---------- */
+function ayahNotes(ay) {
+  const notes = [], marks = {}, pl = ay.src === 'teacher';
+  ay.cols.forEach((c, i) => {
+    const items = [];
+    if (c.info) items.push(['info', c.info]);
+    (c.opt ? [].concat(c.opt) : []).forEach(o => items.push(['opt', o]));
+    if (items.length) {
+      marks[i] = notes.length + 1;
+      notes.push({ i, w: c.ar, html: items.map(([k, t]) => (k === 'opt' ? '<span class="oo">Other option</span> ' : '') + rich(t, pl)).join(' · ') });
+    }
+  });
+  (ay.notes || []).forEach(n => notes.push({ html: rich(n) }));
+  return { notes, marks };
+}
+
+/* ---------- sarf matching ---------- */
+function colRootKeys(c) {
+  const ks = new Set();
+  if (c.root) ks.add(rootKey(c.root));
+  if (isVerb(c) && c.g) ks.add(rootKey(c.g));
+  ks.delete('');
+  return ks;
+}
+function sarfFor(c) {
+  const ks = colRootKeys(c);
+  return D.sarf.filter(e => ks.has(e.key));
+}
+// every word of the ayah gets its root's sarf, even if the card was first written in an earlier ayah.
+// one card per root + baab: your file first, else the earliest group.
+const baabOf = e => ((e.root.match(/\((.*?)\)/) || [])[1] || '').trim();
+function ayahSarf(ay) {
+  const pick = new Map(), better = (a, b) => (a.from === 'your file') !== (b.from === 'your file') ? a.from === 'your file' : a.grp < b.grp;
+  const add = e => { const k = e.key + '|' + (BAAB_ALIAS[baabOf(e)] || baabOf(e)); if (!pick.has(k) || better(e, pick.get(k))) pick.set(k, e); };
+  D.sarf.forEach(e => { if (e.refs && e.refs.includes(ay.ref)) add(e); });
+  ay.cols.forEach(c => {
+    let es = sarfFor(c);
+    if (isVerb(c) && c.d) { const b = BAAB_ALIAS[c.d] || c.d, same = es.filter(e => (BAAB_ALIAS[baabOf(e)] || baabOf(e)) === b); if (same.length) es = same; }
+    es.forEach(add);
+  });
+  return new Map([...pick.values()].map(e => [D.sarf.indexOf(e), e]));
+}
+
+/* ---------- وزن/تبدیلی steps: show what changed, like the Command section ----------
+   compare each step with the next one: letters that go → red stroke (in the earlier step),
+   letters / marks that come (ہمزہ اِ ، الف ، a new sukun) → red (in the later step). */
+const SM = /[ً-ْٰ]/;
+function stepClusters(t) {           // [[start, end, base, marks]]
+  const out = []; let i = 0;
+  while (i < t.length) {
+    const s = i; i++;
+    while (i < t.length && SM.test(t[i])) i++;
+    const base = t[s];
+    if (/\s|[()+=،]/.test(base) || SM.test(base)) continue;
+    out.push([s, i, base.replace(/[يى]/, 'ی').replace(/[أإآٱ]/, 'ا'), t.slice(s + 1, i)]);
+  }
+  return out;
+}
+function stepDiff(a, b) {           // a → b
+  const A = stepClusters(a), B = stepClusters(b), n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i][2] === B[j][2] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const fal = X => /ف.*ع.*ل/.test(X.map(c => c[2]).join(''));
+  if (fal(A) && !fal(B)) return null;                                            // وزن (تَفْعِلُ) → the word: nothing to mark
+  if (!n || !m || L[0][0] < Math.max(2, Math.min(n, m) / 2)) return null;    // not the same word
+  // walk the two words; a علت letter that turns into another (و → ی، ی → ا …) is a change, not a drop:
+  // no stroke, only the new letter is marked
+  const ops = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i][2] === B[j][2]) { ops.push(['=', i, j]); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(['+', -1, j]); j++; }
+    else { ops.push(['-', i, -1]); i++; }
+  }
+  const ILLA = /[وی ا]/;
+  for (let k = 0; k + 1 < ops.length; k++) {
+    const [o1, o2] = [ops[k], ops[k + 1]];
+    const pair = o1[0] === '-' && o2[0] === '+' ? [o1[1], o2[2]] : o1[0] === '+' && o2[0] === '-' ? [o2[1], o1[2]] : null;
+    if (pair && ILLA.test(A[pair[0]][2]) && ILLA.test(B[pair[1]][2])) { ops.splice(k, 2, ['~', pair[0], pair[1]]); }
+  }
+  // colour only a letter that stands alone in the word (joined letters share one shape: colouring one paints its neighbour too)
+  const NOJ = /[اآأإٱدذرزژوؤءة]/;
+  const alone = j => (j === 0 || NOJ.test(B[j - 1][2]) || B[j][0] !== B[j - 1][1]) && (j === m - 1 || NOJ.test(B[j][2]) || B[j + 1][0] !== B[j][1]);
+  const cutA = [], redB = [];
+  for (const [o, ia, jb] of ops) {
+    if (o === '-') cutA.push([A[ia][0], A[ia][1]]);
+    else if (o === '+' || o === '~') { if (alone(jb)) redB.push([B[jb][0], B[jb][1]]); }
+    else if (B[jb][3].includes('ْ') && !A[ia][3].includes('ْ') && alone(jb)) redB.push([B[jb][0], B[jb][1]]);
+  }
+  return { cutA, redB };
+}
+// one cell: text with {red} parts (teacher's own red) + diff reds + cuts → html (cuts drawn by amrStrokes)
+function stepCell(raw, reds, cuts) {
+  let t = '', red = [];
+  raw.replace(/\{([^}]*)\}|([^{]+)/g, (m, r, p) => { const v = r !== undefined ? r : p; for (const ch of v) { t += ch; red.push(r !== undefined); } return m; });
+  for (const [a, b] of reds || []) for (let k = a; k < b; k++) red[k] = true;
+  let h = '', k = 0;
+  while (k < t.length) { let e = k; while (e < t.length && red[e] === red[k]) e++; h += red[k] ? `<span class="red">${esc(t.slice(k, e))}</span>` : esc(t.slice(k, e)); k = e; }
+  return cuts && cuts.length ? `<span class="amwd" data-cut="${cuts.map(c => c.join('-')).join(',')}">${h}</span>` : h;
+}
+function stepCells(list) {          // list of raw strings (one column, top to bottom) → html for each
+  const plain = list.map(x => (x || '').replace(/[{}]/g, '').replace(/ْْ/g, 'ْ'));
+  const clean = list.map(x => (x || '').replace(/ْْ/g, 'ْ'));
+  const reds = list.map(() => []), cuts = list.map(() => []);
+  for (let i = 0; i + 1 < list.length; i++) {
+    if (!plain[i].trim() || !plain[i + 1].trim() || /\s/.test(plain[i].trim()) || /\s/.test(plain[i + 1].trim())) continue;
+    const d = stepDiff(plain[i], plain[i + 1]); if (!d) continue;
+    cuts[i].push(...d.cutA); reds[i + 1].push(...d.redB);
+  }
+  return clean.map((x, i) => x ? stepCell(x, reds[i], cuts[i]) : '');
+}
+function sarfHTML(e) {
+  const H = ['ماضی', 'مضارع', 'اسم فاعل', 'اسم مفعول', 'مصدر', 'وزن / تبدیلی'];
+  const cell = v => esc(v).replace(/\{([^}]*)\}/g, '<span class="red">$1</span>');
+  const used = H.map((_, k) => e.rows.some(r => (r[k] || '').trim()));
+  const keep = H.map((_, k) => k).filter(k => used[k]);
+  const gk = D.gard && D.gard._s && D.gard._s[e.root];
+  return `<div class="sarf"><div class="h"><span class="ar">${esc(e.root)}</span><span class="sp"></span><span class="fr">from ${esc(e.from)}</span>${gk ? `<button class="gbtn" data-gk="${esc(gk)}" data-gj="-1">گردان ›</button>` : ''}</div>
+    <div class="tw2"><table><tr class="hd">${keep.map(k => `<td>${H[k]}</td>`).join('')}</tr>
+    ${(() => { const wz = stepCells(e.rows.map(r => r[5] || '')); return e.rows.map((r, i) => `<tr>${keep.map(k => `<td>${k === 5 ? wz[i] : cell(r[k] || '')}</td>`).join('')}</tr>`).join(''); })()}</table></div>
+    ${e.note ? `<div class="nte">${rich(e.note)}</div>` : ''}</div>`;
+}
+
+/* ---------- views ---------- */
+function bar(inner) { return `<div class="bar">${inner}</div>`; }
+function back(h) { return `<a class="ic" href="${h}" aria-label="Back">‹</a>`; }
+
+/* ---------- PWA: offline + install (only on its own website, not inside the Claude viewer) ---------- */
+const PWA = (() => { try { return window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator; } catch (e) { return false; } })();
+let installEvt = null;
+if (PWA) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw && nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) pwaToast('New version ready · نیا ورژن تیار ہے', 'Reload', () => location.reload());
+      });
+    });
+  }).catch(() => {});
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; pwaCard(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; pwaCard(); });
+}
+const IS_STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pwaInstallHTML() {
+  if (!PWA || IS_STANDALONE()) return '';
+  if (installEvt) return `<button class="card cpcard mt12 pwacard" onclick="pwaInstall()"><b>📲 Install app</b> <span class="ur">· ایپ انسٹال کریں</span><div class="sub">Works offline, opens like an app, downloads PDFs.</div></button>`;
+  if (IS_IOS) return `<div class="card cpcard mt12 pwacard"><b>📲 Install on iPhone</b> <span class="ur">· آئی فون پر انسٹال</span><div class="sub">In Safari tap Share ⬆ then "Add to Home Screen".</div></div>`;
+  return '';
+}
+function pwaCard() { const el = document.getElementById('pwaslot'); if (el) el.innerHTML = pwaInstallHTML(); }
+function pwaInstall() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; pwaCard(); }); }
+function pwaToast(msg, btn, fn) {
+  const t = document.createElement('div'); t.id = 'wsmsg'; t.innerHTML = esc(msg) + ` <button style="position:static;margin-inline-start:10px;background:#fff;color:#1d2b2a;border-radius:8px;padding:4px 10px;font-weight:700">${esc(btn)}</button>`;
+  t.querySelector('button').onclick = fn; document.body.appendChild(t);
+}
+function viewHome() {
+  const last = recall('last');
+  const lastAy = last && D.byRef[last] ? D.byRef[last] : D.ayat[0];
+  const mineN = D.ayat.filter(a => a.src === 'teacher' && a.s > 0).length, draftN = D.ayat.filter(a => a.src !== 'teacher' && (a.p || 1) === 1).length;
+  const ready = mineN + draftN;
+  const pA = mineN / PARA1_TOTAL * 100, pB = draftN / PARA1_TOTAL * 100;
+  return bar(`<span class="logo">Tarkeeb<span class="ur">· ترکیب</span></span><span class="sp"></span><span class="draft">Test version</span>`) + `
+  <div class="pad">
+    <a class="card cont" href="${refHash(lastAy.ref)}">
+      <div><div class="k">${last ? 'CONTINUE' : 'START'} · <span class="ur" style="font-size:12px">${last ? 'جہاں سے چھوڑا تھا' : 'یہاں سے شروع کریں'}</span></div>
+      <div class="big">${refName(lastAy.ref)}</div><div style="font-size:13px;opacity:.85">Para ${lastAy.p || 1} · ${lastAy.cols.length} pieces</div></div>
+      <div class="go">›</div>
+    </a>
+    <a class="search mt12" href="#search">🔍 <span>Word, root or code</span><span class="ur" style="font-size:13px;line-height:1.7">· لفظ، مادہ یا کوڈ</span></a>
+    <div class="lbl">Paras · <span class="ur">پارے</span></div>
+    <div class="card">
+      <a class="para" href="#para1"><div class="num">1</div><div style="flex:1"><div class="nm">Para 1 <span class="ar">الٓمّٓ</span></div>
+        <div class="sub">Al-Fatiha · Al-Baqarah 1–141 · <b>${ready}</b> of ${PARA1_TOTAL} ayat in the app</div>
+        <div class="prog"><div class="a" style="width:${pA}%"></div><div class="b" style="width:${pB}%"></div></div>
+        <div class="sub" style="margin-top:3px">${mineN} from your file · ${draftN} drafts by Claude</div></div></a>
+      ${[2, 3].map(n => { const P = PARAS[n], k = D.ayat.filter(a => a.p === n).length; return k
+        ? `<a class="para" href="#para${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · <b>${k}</b> of ${P.total} ayat in the app</div><div class="prog"><div class="b" style="width:${k / P.total * 100}%"></div></div><div class="sub" style="margin-top:3px">${k} drafts by Claude</div></div></a>`
+        : `<div class="para" style="opacity:.55"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · later</div><div class="prog"></div></div></div>`; }).join('')}
+      <div class="key"><span><i class="dot" style="background:#0b6b5d"></i>Checked by you</span><span><i class="dot" style="background:#e8c879"></i>Draft by Claude · <span class="ur" style="font-size:12px;line-height:1.6">چیک ہونا باقی</span></span></div>
+    </div>
+    <a class="card cpcard mt12" href="#colored"><div class="cpbar"><i style="background:#b7ec52"></i><i style="background:#8ed0f5"></i><i style="background:#5cbf9b"></i><i style="background:#7d3cc8"></i><i style="background:#c4c4c4"></i><i style="background:#f6aecd"></i><i style="background:#e3342f"></i><i style="background:#1d4ed8"></i><i style="background:#ffe414"></i><i style="background:#f97316"></i><i style="background:#a8642a"></i></div>
+      <div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:16px">Colored Para 1</b> <span class="ur" style="font-size:15px">· رنگین پارہ</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">Whole Para 1 in your colours · filter one colour at a time</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+    <a class="card cpcard mt12" href="#qg"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📚</div><div style="flex:1"><b style="font-size:16px">گردان</b> <span class="ur" style="font-size:15px">· قرآن کے تمام افعال</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">Every verb in the Quran, root by root, with search</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+    <div id="pwaslot">${pwaInstallHTML()}</div>
+    <a class="card cpcard mt12" href="#amr"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🗣️</div><div style="flex:1"><b style="font-size:16px">Command · -ve Command</b> <span class="ur" style="font-size:15px">· امر و نہی</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">Quran commands of simple verbs, with the full process</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+    <a class="card cpcard mt12" href="#ws"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📝</div><div style="flex:1"><b style="font-size:16px">Solved worksheets</b> <span class="ur" style="font-size:15px">· حل شدہ ورک شیٹ</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">${D.ws.length} worksheets so far · drafts by Claude</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+    <div class="lbl">Quick help · <span class="ur">فوری مدد</span></div>
+    <div class="quick">
+      <a class="card" href="#codes"><div class="e">🔤</div><b>Codes</b><span class="ur">علامات</span><div class="s">N, VP, MB, Psr…</div></a>
+      <a class="card" href="#sarf"><div class="e">📜</div><b>Sarf</b><span class="ur">صرف</span><div class="s">${D.sarf.length} roots</div></a>
+    </div>
+    <div class="flag mt12"><b>This is a test version.</b> Al-Fatiha and Al-Baqarah 1–22 are from your own file. Al-Baqarah 23–141 are drafts made by Claude in your method: 23–72 were checked against 4 i'rab books on tafsir.app and the Quranic Arabic Corpus; 73–141 and all of Para 2 (142–252) so far only against the Corpus (the book check on tafsir.app is still to do).
+      <span class="ur">ڈرافٹ والی آیات ابھی آپ کا چیک کرنا باقی ہیں۔</span></div>
+  </div>`;
+}
+
+function viewParaN(n) {
+  const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${shortRef(a.ref)}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}</span><span class="w">${a.cols.length} pieces</span></a>`;
+  const L = D.ayat.filter(a => a.p === n), P = PARAS[n];
+  return bar(`${back('#home')}<div class="ttl">Para ${n} <span class="ar" style="font-size:21px;color:var(--teal)">${P.ar}</span></div>`) + `
+  <div class="pad">
+    <div class="lbl">Draft by Claude · <span class="ur">چیک ہونا باقی</span> · ${L.length ? refName(L[0].ref) + ' – ' + L[L.length - 1].a : ''}</div>
+    <div class="card al">${L.map(row).join('')}</div>
+    ${L.length < P.total ? `<div class="lbl">${P.range}</div><div class="card"><div class="later">⏳ <span>${P.total - L.length} ayat still being made.</span><span class="ur">ابھی بن رہی ہیں</span></div></div>` : ''}
+  </div>`;
+}
+function viewPara() {
+  const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${shortRef(a.ref)}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}</span><span class="w">${a.cols.length} pieces</span></a>`;
+  const mine = D.ayat.filter(a => a.src === 'teacher'), draft = D.ayat.filter(a => a.src !== 'teacher' && (a.p || 1) === 1);
+  const lastA = draft[draft.length - 1];
+  return bar(`${back('#home')}<div class="ttl">Para 1 <span class="ar" style="font-size:21px;color:var(--teal)">الٓمّٓ</span></div>`) + `
+  <div class="pad">
+    <div class="lbl">Your file · <span class="ur">آپ کی فائل</span> · Al-Fatiha, Al-Baqarah 1–22</div>
+    <div class="card al">${mine.map(row).join('')}</div>
+    <div class="lbl">Draft by Claude · <span class="ur">چیک ہونا باقی</span> · Al-Baqarah ${draft[0].a}–${lastA.a}</div>
+    <div class="card al">${draft.map(row).join('')}</div>
+    <div class="lbl">Al-Baqarah ${lastA.a + 1}–141</div>
+    <div class="card"><div class="later">⏳ <span>Not made yet.</span><span class="ur">ابھی نہیں بنیں</span></div></div>
+  </div>`;
+}
+
+function wordGroups(ay) {
+  const gs = [];
+  ay.cols.forEach((c, j) => {
+    const w = c.w ?? j;
+    if (!gs.length || gs[gs.length - 1].w !== w) gs.push({ w, idx: [], wt: c.wt || c.ar });
+    gs[gs.length - 1].idx.push(j);
+  });
+  return gs;
+}
+function tokW(t) {
+  const b = t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+  if (HAS_LAT.test(t)) return b.length * 7.3;
+  if (HAS_AR.test(t)) return b.length * 8.5;
+  return b.length * 5.6;
+}
+function cellW(v, key) {
+  if (!v) return 0;
+  if (key === 'c' && v.includes('>')) return 44;
+  return Math.max(...String(v).split(/\s+/).filter(Boolean).map(tokW)) + 8;
+}
+function colW(c) { return Math.max(28, ...['t', 'n', 'g', 'd', 'c', 'r'].map(k => cellW(c[k], k))); }
+function headW(wt) { return String(wt).replace(/[^\u0621-\u064A\u0671-\u06D3 ]/g, '').length * 10.5 + 6; }
+function headCell(ay, g, marks, cls) {
+  const box = g.idx.map(j => ay.cols[j].box).filter(Boolean);
+  const mk = g.idx.filter(j => marks[j]).map(j => marks[j]).join(',');
+  const gv = gramFor(ay, ay.cols[g.idx[0]]), many = gv && gv.o && gv.o.length > 1;
+  return `<td class="${cls}" colspan="${g.idx.length}" data-i="${g.idx[0]}">${box.length ? `<span class="box">${esc(box.join(' · '))}</span>` : ''}${esc(g.wt)}${mk ? `<sup>${mk}</sup>` : ''}${many ? '<span class="gdot" title="grammarians differ"></span>' : ''}</td>`;
+}
+// grammarians' views (all i'rab books on tafsir.app) for the whole word that column j belongs to
+function gramFor(ay, c) {
+  const a = D.gram && D.gram.ayat && D.gram.ayat[ay.ref];
+  return a && c && c.w != null ? a.w[String(c.w)] : null;
+}
+function gramHTML(ay, c) {
+  const gv = gramFor(ay, c); if (!gv) return '';
+  const B = D.gram.books, [su, aa] = ay.ref.split(':');
+  const chips = bs => bs.map(b => `<a class="bkc" href="https://tafsir.app/${B[b].s}/${su}/${aa}" target="_blank" rel="noopener" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
+  const NUM = '۱۲۳۴۵۶۷۸۹';
+  const opts = (gv.o || []).map((o, k) => `<div class="go${o.t ? ' t' : ''}">
+      <span class="num">${gv.o.length > 1 ? NUM[k] || k + 1 : '✓'}</span>
+      <div class="gb"><div class="tx ur">${rich(o.o)}${o.t ? '<span class="tt">جدول میں یہی</span>' : ''}</div>
+        ${o.g ? `<div class="who ur">قائل: ${rich(o.g)}</div>` : ''}
+        <div class="bks">${chips(o.b)}</div>
+        ${o.n ? `<div class="nt ur">${rich(o.n)}</div>` : ''}</div></div>`).join('');
+  const more = (gv.x || []).concat(gv.j || []).map(o => `<div class="gx"><span class="ur">${rich(o.o)}</span><span class="bks">${chips(o.b)}</span></div>`).join('');
+  const none = (D.gram.ayat[ay.ref].none || []).map(b => `<span class="bkn">${esc(B[b].n)}</span>`).join('، ');
+  return `<div class="lbl">Grammarians · <span class="ur">نحویوں کی آراء</span>${gv.o && gv.o.length > 1 ? ` <bdi dir="ltr">· ${gv.o.length} views</bdi>` : ''}</div>
+    <div class="gram">${opts}${more ? `<div class="gmore"><div class="h ur">مزید</div>${more}</div>` : ''}
+    ${none ? `<div class="gnone ur">ان کتابوں میں اس آیت پر کوئی نحوی بحث نہیں ملی: ${none}</div>` : ''}
+    ${D.gram.ayat[ay.ref].lubDurr ? `<div class="gnone ur">اللباب (ابن عادل) اس آیت پر زیادہ تر الدر المصون ہی کی عبارت نقل کرتا ہے: <a class="bkc" href="https://tafsir.app/lubab/${su}/${aa}" target="_blank" rel="noopener">اللباب</a></div>` : ''}
+    <div class="gnone" dir="ltr" style="text-align:right">Tap a book to open it on tafsir.app at this ayah (needs internet).</div></div>`;
+}
+function rowsHTML(ay, idx, merge) {
+  const KEYS = ['t', 'n', 'g', 'd', 'c', 'r'], span = {};
+  idx.forEach(j => { let k = 1; while (merge && k < 6 && !ay.cols[j][KEYS[k]]) k++; span[j] = ay.cols[j].t ? k : 1; });
+  let h = '';
+  KEYS.forEach((k, r) => {
+    h += '<tr>' + idx.filter(j => r === 0 || r >= span[j]).map(j => {
+      const td = cellHTML(ay.cols[j][k], k, j, isVerb(ay.cols[j]));
+      return r === 0 && span[j] > 1 ? td.replace('<td', `<td rowspan="${span[j]}"`) : td;
+    }).join('') + '</tr>';
+  });
+  return h;
+}
+function pageHTML(ay, marks, notes, measured, budgetM) {
+  const tl = ay.src === 'teacher' ? 'tl' : '';
+  const budget = budgetM || Math.min(window.innerWidth || 390, 560) - 48;
+  const groups = wordGroups(ay);
+  const gw = measured || groups.map(g => Math.max(g.idx.reduce((a, j) => a + colW(ay.cols[j]), 0), headW(g.wt)));
+  const segs = (ay.tl && ay.tl.length ? ay.tl : [[0, ay.tr]]).map(([st, t], k, arr) => ({ st, t, en: k + 1 < arr.length ? arr[k + 1][0] : groups.length }));
+  const chunks = [[]], trs = [[]], useds = [0]; let used = 0;
+  const newBlock = () => { useds[useds.length - 1] = used; chunks.push([]); trs.push([]); useds.push(0); used = 0; };
+  segs.forEach(sg => {
+    const ids = []; for (let gi = sg.st; gi < sg.en; gi++) ids.push(gi);
+    const w = ids.reduce((a, gi) => a + gw[gi], 0);
+    if (used && used + w > budget && used > budget * 0.5) newBlock();
+    ids.forEach(gi => {
+      if (used && used + gw[gi] > budget) newBlock();
+      chunks[chunks.length - 1].push(groups[gi]); used += gw[gi];
+    });
+    if (sg.t) trs[trs.length - 1].push(sg.t);
+  });
+  useds[useds.length - 1] = used;
+  let h = '';
+  chunks.forEach((gs, ci) => {
+    const idx = gs.flatMap(g => g.idx);
+    const full = useds[ci] > budget * 0.82;
+    h += `<table class="pg ${tl}" style="${full ? 'width:100%' : 'width:auto;margin-left:auto'}"><tr class="hw">` + gs.map(g => headCell(ay, g, marks, 'hwc')).join('') + '</tr>';
+    h += rowsHTML(ay, idx, true);
+    if (trs[ci].length) h += `<tr class="trr"><td colspan="${idx.length}">${trs[ci].map(t => rich(t)).join(' ')}</td></tr>`;
+    h += '</table>';
+  });
+  if (notes.length) h += `<div class="pnotes notes ${tl}">${notes.map((x, k) => `<div class="nt"><span class="nn">${k + 1}</span>${x.w ? `<span class="nw">${esc(x.w)}</span>` : ''}<span class="ntx">${x.html}</span></div>`).join('')}</div>`;
+  return `<div class="paper">${h}</div>`;
+}
+
+function refinePage(ay) {
+  const paper = document.querySelector('.paper');
+  if (!paper || D.tab !== 'page' || D.cur !== ay.ref) return;
+  const groups = wordGroups(ay), { marks, notes } = ayahNotes(ay);
+  const tl = ay.src === 'teacher' ? 'tl' : '';
+  const tmp = document.createElement('div');
+  tmp.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:3000px';
+  tmp.innerHTML = `<table class="pg ${tl}" style="width:1px"><tr class="hw">${groups.map(g => headCell(ay, g, marks, 'hwc')).join('')}</tr>${rowsHTML(ay, groups.flatMap(g => g.idx), true)}</table>`;
+  paper.appendChild(tmp);
+  const widths = [...tmp.querySelectorAll('tr.hw td')].map(td => Math.ceil(td.getBoundingClientRect().width) + 1);
+  tmp.remove();
+  const cs = getComputedStyle(paper);
+  const budget = paper.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+  const sig = widths.join(',') + '|' + budget;
+  if (paper.dataset.sig === sig) return;
+  paper.outerHTML = pageHTML(ay, marks, notes, widths, budget).replace('<div class="paper">', `<div class="paper" data-sig="${sig}">`);
+  const m = location.hash.match(/-w(\d+)$/);
+  if (m) document.querySelectorAll(`table.pg td[data-i="${m[1]}"]`).forEach(td => td.classList.add('on'));
+}
+window.addEventListener('resize', () => { const ay = D.byRef[D.cur]; if (ay) refinePage(ay); });
+function gardChips(ay) {
+  const done = new Set(); let h = '';
+  ay.cols.forEach((c, j) => {
+    const k = gKey(c); if (!k || done.has(k) || !(D.gard && D.gard[k])) return; done.add(k);
+    h += `<button data-gk="${esc(k)}" data-gj="${j}"><span class="ar">${esc(c.ar)}</span><span class="u">گردان</span></button>`;
+  });
+  return h ? `<div class="lbl" style="margin-top:4px">Gardaan · <span class="ur">گردان</span></div><div class="gchips">${h}</div><div class="lbl">Sarf · <span class="ur">صرف</span></div>` : '';
+}
+function viewAyah(ay, w) {
+  const i = D.ayat.indexOf(ay);
+  const prev = D.ayat[i - 1], next = D.ayat[i + 1];
+  store('last', ay.ref);
+  const { notes, marks } = ayahNotes(ay);
+  const mark = j => marks[j] ? `<sup>${marks[j]}</sup>` : '';
+  // table
+  let tbl = `<tr class="seg"><td class="rl">Word<span class="ur">لفظ</span></td>` +
+    wordGroups(ay).map(g => headCell(ay, g, marks, '')).join('') + '</tr>';
+  ['t', 'n', 'g', 'd', 'c', 'r'].forEach((k, r) => {
+    tbl += `<tr><td class="rl">${TBL_LABELS[r][0]}<span class="ur">${TBL_LABELS[r][1]}</span></td>` + ay.cols.map((c, j) => cellHTML(c[k], k, j, isVerb(c))).join('') + '</tr>';
+  });
+  const words = ay.cols.map((c, j) => `<button class="wi" data-i="${j}"><span class="ar">${esc(c.ar)}</span>
+      <span class="mid">${valueHTML('t', c.t, isVerb(c))}${c.r ? `<div class="rl">${rich(c.r)}</div>` : ''}</span>${marks[j] ? `<span class="mk">${marks[j]}</span>` : ''}<span style="color:var(--mut)">›</span></button>`).join('');
+  // sarf chips for this ayah
+  const seen = ayahSarf(ay);
+  const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('');
+  return bar(`${back('#para' + (ay.p || 1))}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
+      ${prev ? `<a class="ic" href="${refHash(prev.ref)}" aria-label="Previous">‹</a>` : ''}${next ? `<a class="ic" href="${refHash(next.ref)}" aria-label="Next">›</a>` : ''}`) + `
+  <div class="pad">
+    <div class="ayah ar">${esc(ay.text)} ${ay.s > 0 ? `<span class="n">${ay.a}</span>` : ''}</div>
+    ${D.tab === 'page' ? (ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : '') : `<div class="card trn">${trLines(ay.tr)}${ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : ''}</div>`}
+    <div class="tabs mt12" id="tabs"><button data-t="page" class="${D.tab === 'page' ? 'on' : ''}">Nahw · <span class="ur">نحو</span></button><button data-t="sarf" class="${D.tab === 'sarf' ? 'on' : ''}">Sarf · <span class="ur">صرف</span></button></div>
+    <div id="tview" class="mt8">
+      ${D.tab === 'page' ? pageHTML(ay, marks, notes) + `<div class="hint"><span>Tap any word or cell for full details</span><span class="ur">کسی لفظ کو چھوئیں</span></div>`
+      : D.tab === 'sarf' ? gardChips(ay) + (seen.size ? `<div style="display:flex;flex-direction:column;gap:10px">${[...seen.values()].map(sarfHTML).join('')}</div>` : `<div class="empty">No sarf for this ayah yet.<span class="ur">اس آیت کی صرف ابھی نہیں</span></div>`)
+      : D.tab === 'table' ? `<div class="tw" id="tw"><table class="g ${ay.src === 'teacher' ? 'tl' : ''}">${tbl}</table></div>
+        <div class="hint"><span>← swipe for more · tap a word for details</span><span class="ur">کسی لفظ کو چھوئیں</span></div>`
+      : `<div class="wl">${words}</div>`}
+    </div>
+    ${notes.length && D.tab !== 'page' ? `<div class="lbl">Notes &amp; other options · <span class="ur">حواشی اور دوسری ترکیبیں</span></div>
+      <div class="card notes ${ay.src === 'teacher' ? 'tl' : ''}">${notes.map((n, k) => `<div class="nt"><span class="nn">${k + 1}</span>${n.w ? `<span class="nw">${esc(n.w)}</span>` : ''}<span class="ntx">${n.html}</span></div>`).join('')}</div>` : ''}
+    ${chips && D.tab !== 'sarf' ? `<div class="lbl">Sarf in this ayah · <span class="ur">اس آیت کی صرف</span></div><div class="chips">${chips}</div>` : ''}
+    <div class="pn mt12">${prev ? `<a href="${refHash(prev.ref)}">‹ ${shortRef(prev.ref)}</a>` : '<span>‹</span>'}${next ? `<a href="${refHash(next.ref)}">${shortRef(next.ref)} ›</a>` : '<span>›</span>'}</div>
+    ${ay.src === 'teacher' ? `<p class="src">From your file (Para 1 Solved). Only the column words, the "R/N/J" crossing and the word roots were added by the app.</p>`
+      : `<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
+  </div>`;
+}
+
+function viewCodes(q) {
+  const f = (q || '').trim().toLowerCase();
+  const hit = r => !f || r.some(x => String(x).toLowerCase().includes(f));
+  const row = r => `<div class="gi"><span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${esc(r[2])}</span></div>`;
+  const a = D.codesList.filter(hit).map(row).join(''), b = D.extraList.filter(hit).map(row).join('');
+  return bar(`${back('#home')}<div class="ttl">Codes <span class="ur">· علامات</span></div>`) + `
+  <div class="pad">
+    <label class="search">🔍 <input id="q" value="${esc(q || '')}" placeholder="Type a code, e.g. KOK" autocomplete="off"></label>
+    <div id="res">${a ? `<div class="lbl">From the book (pp. 58–61) · <span class="ur">کتاب سے</span></div>${a}` : ''}
+    ${b ? `<div class="lbl">Other labels in the tables · <span class="ur">جدول کے دوسرے نام</span></div>${b}` : ''}
+    ${!a && !b ? '<div class="empty">No code found.</div>' : ''}</div>
+  </div>`;
+}
+
+function viewSarf(q) {
+  const k = rootKey(q || '');
+  const list = D.sarf.filter(e => !k || e.key.includes(k) || norm(e.rows.flat().join(' ')).includes(k));
+  return bar(`${back('#home')}<div class="ttl">Sarf <span class="ur">· صرف</span></div><span class="sp"></span><span class="src">${list.length} roots</span>`) + `
+  <div class="pad">
+    <a class="card cpcard" href="#qg" style="display:block;margin-bottom:10px"><b>گردان</b> <span class="ur">· قرآن کے تمام افعال</span> <span class="sub">— every verb in the Quran ›</span></a>
+    <label class="search">🔍 <input id="q" value="${esc(q || '')}" placeholder="Root, e.g. ق و ل" autocomplete="off" dir="rtl"></label>
+    <div id="res" class="mt12" style="display:flex;flex-direction:column;gap:10px">${list.map(sarfHTML).join('') || '<div class="empty">Nothing found.</div>'}</div>
+  </div>`;
+}
+
+function searchResults(q) {
+  const raw = (q || '').trim();
+  if (!raw) return '<div class="empty">Type an Arabic word, a root (ق و ل) or a code (KOK).<span class="ur">عربی لفظ، مادہ یا کوڈ لکھیں</span></div>';
+  const out = [];
+  const lat = HAS_LAT.test(raw) && !HAS_UR.test(raw);
+  const k = norm(raw);
+  D.ayat.forEach(a => a.cols.forEach((c, j) => {
+    let ok = false;
+    if (lat) ok = [c.t, c.r].some(v => v && v.split(/\s+/).some(t => t.toLowerCase() === raw.toLowerCase()));
+    else if (k) ok = norm(c.ar).includes(k) || norm(c.lem).includes(k) || (k.length >= 3 && [...colRootKeys(c)].includes(k)) || (isVerb(c) && (c.c || '').includes(raw));
+    if (ok) out.push({ a, c, j });
+  }));
+  if (!out.length) return '<div class="empty">Nothing found.<span class="ur">کچھ نہیں ملا</span></div>';
+  return `<div class="src" style="margin:8px 2px">${out.length} found</div>` + out.slice(0, 200).map(({ a, c, j }) =>
+    `<a class="res" href="${refHash(a.ref, j)}"><span class="ar">${esc(c.ar)}</span><span class="mid"><span class="code">${esc(c.t)}</span> ${rich(c.r || '')}</span><span class="rf">${shortRef(a.ref)}</span></a>`).join('');
+}
+function viewSearch(q) {
+  return bar(`${back('#home')}<div class="ttl">Search <span class="ur">· تلاش</span></div>`) + `
+  <div class="pad">
+    <label class="search">🔍 <input id="q" value="${esc(q || '')}" placeholder="Word, root or code" autocomplete="off"></label>
+    <div id="res">${searchResults(q)}</div>
+  </div>`;
+}
+
+/* ---------- gardaan ---------- */
+const BAAB_ALIAS = { 'مفاعلة': 'مفاعلہ', 'تفعل': 'تفعّل' };
+function gKey(c) {
+  if (!isVerb(c) || !c.g || !c.d) return null;
+  return [...c.g].filter(ch => ch.trim()).join(' ') + '|' + (BAAB_ALIAS[c.d] || c.d);
+}
+const GROWS = [['غائب مذکر', [0, 1, 2]], ['غائب مؤنث', [3, 4, 5]], ['حاضر مذکر', [6, 7, 8]], ['حاضر مؤنث', [9, 10, 11]], ['متکلم', [12, null, 13]]];
+const AROWS = [['مذکر', [0, 1, 2]], ['مؤنث', [3, 4, 5]]];
+function gGrid(g, t, rows, sel) {
+  const forms = g[t]; if (!forms) return '';
+  let h = '<div class="gg"><span></span><span class="hd">واحد</span><span class="hd">تثنیہ</span><span class="hd">جمع</span>';
+  rows.forEach(([lab, idx]) => {
+    h += `<span class="rl">${lab}</span>`;
+    idx.forEach(n => {
+      if (n == null || !forms[n]) { h += '<span class="none">—</span>'; return; }
+      const f = (g.found || {})[`${t}.${n}`], isSel = sel === `${t}.${n}`;
+      const cnt = f ? (g.fc ? g.fc[`${t}.${n}`] : f.length) : 0;
+      const inner = `<span class="ar">${esc(forms[n])}</span>${f ? `<span class="cnt">×${cnt}</span>` : ''}`;
+      const inApp = f && f.find(x => D.byRef[x[0]]);
+      const ttl = f ? f.map(x => x[0]).join(', ') + (cnt > f.length ? ' …' : '') : '';
+      h += !f ? `<span class="gc">${inner}</span>` : inApp ? `<a class="gc f ${isSel ? 's' : ''}" href="${refHash(inApp[0], inApp[1])}" title="${ttl}">${inner}</a>` : `<span class="gc f" title="${ttl}">${inner}<span class="gref">${f.slice(0, 2).map(x => x[0]).join(' · ')}</span></span>`;
+    });
+  });
+  return h + '</div>';
+}
+function gardaanHTML(key, ref, j, src) {
+  const g = src || (D.gard && D.gard[key]); if (!g) return '';
+  let sel = null;
+  Object.entries(g.found || {}).forEach(([k, v]) => { if (v.some(x => x[0] === ref && x[1] === j)) sel = k; });
+  let selTab = sel ? (sel.startsWith('madi_p') || sel.startsWith('mudari_p') ? 'pass' : sel.split('.')[0]) : 'madi';
+  const tabs = [['madi', 'ماضی'], ['mudari', 'مضارع'], ['amr', 'امر'], ['nahi', 'نہی'], ['pass', 'مجہول']].filter(([t]) => t === 'pass' ? g.madi_p : g[t]);
+  if (!tabs.some(([t]) => t === selTab)) selTab = tabs[0] && tabs[0][0];
+  const panel = t => t === 'pass'
+    ? `<div class="sub">ماضی مجہول</div>${gGrid(g, 'madi_p', GROWS, sel)}<div class="sub">مضارع مجہول</div>${gGrid(g, 'mudari_p', GROWS, sel)}`
+    : gGrid(g, t, t === 'amr' || t === 'nahi' ? AROWS : GROWS, sel);
+  return `<div class="gard"><div class="gh"><span class="ar">${esc(g.root)}</span><span class="bb ur">باب: ${esc(g.baab)}</span></div>
+    <div class="gtabs">${tabs.map(([t, l]) => `<button data-gt="${t}" class="${t === selTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${tabs.map(([t]) => `<div class="gp ${t === selTab ? 'on' : ''}" data-gp="${t}">${panel(t)}</div>`).join('')}
+    <div class="gnote">${src ? `${g.jamid ? 'جامد فعل: صرف یہی صیغے آتے ہیں۔ ' : ''}Teal = this صیغہ is in the Quran (×count, first places shown). Other صیغے are made from the rules of the باب: please check.` : `Teal = found in the app's ayat (tap to open). Made by the app from the rules of the baab: please check.`}</div></div>`;
+}
+function gardaanSheet(key, ref, j) {
+  openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Gardaan · <span class="ur">گردان</span></div></div><div class="mt8">${gardaanHTML(key, ref, j)}</div>`);
+  $('#xs').onclick = closeSheet;
+}
+$('#sheetbody').addEventListener('click', ev => {
+  const gk = ev.target.closest('[data-gk]'); if (gk) { gardaanSheet(gk.dataset.gk, D.cur, +gk.dataset.gj); return; }
+  const b = ev.target.closest('[data-gt]'); if (!b) return;
+  const box = b.closest('.gard');
+  box.querySelectorAll('[data-gt]').forEach(x => x.classList.toggle('on', x === b));
+  box.querySelectorAll('[data-gp]').forEach(x => x.classList.toggle('on', x.dataset.gp === b.dataset.gt));
+});
+
+/* ---------- Colored Para · رنگین پارہ ---------- */
+// kind: hl = highlight behind letters, box = filled box, obox = outlined box, dbox = dashed box,
+//       ul = underline, thru = line through the words, jbox = brown sentence box
+const CP = {
+  cats: [
+    ['al', 'ال', 'Proper', 'معرفہ: ال اور نام', 'hl', '#b7ec52'],
+    ['tn', 'تنوین', 'Common', 'نکرہ: تنوین', 'hl', '#8ed0f5'],
+    ['mp', 'جمع نَ', 'Male plural', 'جمع مذکر: نَ کا زبر', 'hl', '#8ed0f5'],
+    ['VP', 'VP', 'Verb Past', 'فعل ماضی', 'box', '#5cbf9b'],
+    ['VM', 'VM', 'Verb Mudari', 'فعل مضارع (مجہول: ٹوٹی لکیر)', 'ul', '#7d3cc8'],
+    ['COM', 'COM', 'Command', 'فعل امر (نہی: ٹوٹا خانہ)', 'box', '#c4c4c4'],
+    ['NF', 'NF', "Noun Faa'il", 'اسم الفاعل', 'box', '#cde9f9'],
+    ['NZ', 'NZ', 'Noun Zarf', 'ظرف: عِنْدَ، بَعْدَ، دُوْنَ، فَوْقَ', 'box', '#f6aecd'],
+    ['JR', 'جاری', 'مرکب جاری', 'حرفِ جر + مجرور', 'ul', '#e3342f'],
+    ['IDF', 'اضافی', 'مرکب اضافی', 'مضاف + مضاف الیہ', 'ul', '#1d4ed8'],
+    ['DMR', 'ضمیر', 'اضافت ضمیر', 'مضاف + ضمیر (رَبُّكُمْ)', 'ul', '#ffe414'],
+    ['TWS', 'توصیفی', 'مرکب توصیفی', 'موصوف + صفت', 'ul', '#15803d'],
+    ['ATF', 'عطفی', 'مرکب عطفی', 'معطوف علیہ + وَ + معطوف', 'thru', '#f97316'],
+    ['JML', 'جملہ', 'جملہ اسمیہ', 'مبتدا + خبر، اِنَّ / اَنَّ + اسم + خبر', 'jbox', '#a8642a'],
+  ],
+  alias: { pn: 'al', VMP: 'VM', NAHI: 'COM' },
+  secs: [['1:1', '1:7', 'سُوْرَةُ الْفَاتِحَةِ', 'Al-Fatiha'],
+    ...[[1, 7], [8, 20], [21, 29], [30, 39], [40, 46], [47, 59], [60, 61], [62, 71], [72, 82], [83, 86], [87, 96], [97, 103], [104, 112], [113, 121], [122, 129], [130, 141]]
+      .map(([a, b], i) => [`2:${a}`, `2:${b}`, i === 0 ? 'سُوْرَةُ الْبَقَرَةِ' : '', `Ruku ${i + 1}`])],
+  dig: n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]),
+};
+CP.by = Object.fromEntries(CP.cats.map(c => [c[0], c]));
+CP.base = k => CP.alias[k] || k;
+function cpState() {
+  if (!D.cps) {
+    let f = []; try { f = JSON.parse(recall('cfilter') || '[]'); } catch (e) {}
+    D.cps = { f: new Set(f.filter(k => CP.by[k])), only: recall('conly') === '1', fs: +(recall('cfs') || 0) || 28 };
+  }
+  return D.cps;
+}
+function cpSave() { const S = cpState(); store('cfilter', JSON.stringify([...S.f])); store('conly', S.only ? '1' : '0'); store('cfs', String(S.fs)); }
+const cpVisible = k => { const S = cpState(); return !S.f.size || S.f.has(CP.base(k)); };
+function cpCounts() {
+  if (!D.colN) {
+    D.colN = {};
+    for (const a of D.col.ayat) for (const l of a.L) { const b = CP.base(l[0]); D.colN[b] = (D.colN[b] || 0) + 1; }
+  }
+  return D.colN;
+}
+const cpHas = a => a.L.some(l => cpVisible(l[0]));
+function cpSw(c) {
+  const [k, , , , kind, col] = c;
+  const cls = kind === 'ul' || kind === 'thru' ? 'sw ul' : kind === 'obox' ? 'sw ob' : kind === 'dbox' ? 'sw db' : kind === 'jbox' ? 'sw jb' : 'sw';
+  return `<i class="${cls}" style="background:${col}"></i>`;
+}
+function cpAyahHTML(a) {
+  const n = a.r.split(':')[1];
+  return `<span class="cay" data-r="${a.r}">${a.s.map(t => `<span>${esc(t)}</span>`).join('')}<span class="an">${CP.dig(n)}</span></span> `;
+}
+function cpBody() {
+  const S = cpState();
+  const only = S.only && S.f.size;
+  const out = [];
+  for (const [r0, r1, sura, rk] of CP.secs) {
+    const [s, a0] = r0.split(':').map(Number), a1 = +r1.split(':')[1];
+    const ays = D.col.ayat.filter(a => { const [x, y] = a.r.split(':').map(Number); return x === s && y >= a0 && y <= a1; });
+    const show = only ? ays.filter(cpHas) : ays;
+    if (!show.length) continue;
+    const head = `<div class="hd"><span>${s === 1 ? 'Al-Fatiha' : `Al-Baqarah · ${rk}`} · ${s}:${a0}–${a1}</span>${sura ? `<span class="ar">${sura}</span>` : ''}</div>`;
+    const bsm = sura && s === 2 ? `<div class="bsm ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ</div>` : '';
+    out.push(`<section class="cpsec" id="cs${s}-${a0}" data-dirty="1"><div class="cpov"></div>${head}${bsm}<div class="cptx ar">${show.map(cpAyahHTML).join('')}</div></section>`);
+  }
+  return out.length ? out.join('') : `<div class="cpempty">Nothing to show for this choice.<span class="ur" style="display:block">اس انتخاب کے لئے کچھ نہیں ملا</span></div>`;
+}
+function cpChips() {
+  const S = cpState(), N = cpCounts();
+  return `<button data-cf="" class="${S.f.size ? '' : 'on'}"><b>All</b><span class="ur">سب</span></button>` +
+    CP.cats.map(c => `<button data-cf="${c[0]}" class="${S.f.has(c[0]) ? 'on' : ''}">${cpSw(c)}${/[A-Z]/.test(c[1]) ? `<b>${c[1]}</b>` : `<span class="ur" style="font-weight:700">${c[1]}</span>`}<span class="c">${N[c[0]] || 0}</span></button>`).join('');
+}
+function cpDesc() {
+  const S = cpState();
+  if (!S.f.size) return `Showing every colour. Tap a colour above to see only that one; tap more to add them. Tap a word to see what it is.
+    <span class="ur" style="display:block">سب رنگ دکھائے جا رہے ہیں۔ صرف ایک رنگ دیکھنے کے لئے اوپر اس پر ٹیپ کریں۔ کسی لفظ پر ٹیپ کریں تو اس کی وضاحت آئے گی۔</span>`;
+  return [...S.f].map(k => CP.by[k]).map(c => `<div style="display:flex;gap:8px;align-items:center">${cpSw(c)}<b>${esc(c[2])}</b><span class="ur">· ${esc(c[3])}</span></div>`).join('');
+}
+function viewColored() {
+  const S = cpState();
+  if (!D.col) return bar(`${back('#home')}<div class="ttl">Colored Para</div>`) + `<div class="load">Loading…</div>`;
+  return bar(`${back('#home')}<div><div class="ttl">Colored Para <span class="ur">رنگین پارہ</span></div><div style="font-size:12px;color:var(--mut)">Para 1 · Al-Fatiha · Al-Baqarah 1–141</div></div><span class="sp"></span>
+    <span class="cpsz"><button data-cz="-1" aria-label="Smaller text">A−</button><button data-cz="1" aria-label="Bigger text">A+</button></span>`) +
+    `<div class="cpf" id="cpf">${cpChips()}</div>
+    <div class="cpv" style="--cfs:${S.fs}px">
+      <div class="cpinfo"><div class="cpdesc" id="cpdesc">${cpDesc()}</div>
+        <div class="cpdesc" style="font-size:12px">Colours are worked out by rule from the Quranic Arabic Corpus grammar data, so every case is coloured, also ones not marked on paper. جملہ boxes are hand-checked. Passive مضارع and نہی have dashed lines; ماضی مجہول is not coloured.</div>
+        <div class="cprow"><button data-conly="1" class="${S.only ? 'on' : ''}" id="cponly">Only ayat with this colour · <span class="ur">صرف یہ والی آیات</span></button></div>
+        <div class="cprow" id="cpjump">${CP.secs.map(([r0, r1, , rk]) => { const [s, a0] = r0.split(':'); return `<a href="#colored" data-cj="cs${s}-${a0}">${s === '1' ? 'Fatiha' : rk.replace('Ruku ', 'R')}</a>`; }).join('')}</div>
+      </div>
+      <div id="cpbody">${cpBody()}</div>
+    </div>`;
+}
+
+
+/* A piece the font draws inside one joined glyph (اللّٰه، لِلّٰهِ، یر …) has no width of its own.
+   For such words, measure the pieces again with the font's ligatures turned off and map their places onto the real word. */
+function cpRects(kids, k) {
+  const el = kids[k];
+  const own = [...el.getClientRects()].filter(r => r.width);
+  let a = k, b = k;
+  while (a > 0 && kids[a - 1].textContent !== ' ' && !kids[a - 1].classList.contains('an')) a--;
+  while (b < kids.length - 1 && kids[b + 1].textContent !== ' ' && !kids[b + 1].classList.contains('an')) b++;
+  const toks = [];
+  for (let x = a; x <= b; x++) toks.push(kids[x]);
+  const zero = toks.some(t => /[ء-ي]/.test(t.textContent) && ![...t.getClientRects()].some(r => r.width));
+  if (!zero) return own;
+  const all = toks.flatMap(t => [...t.getClientRects()].filter(r => r.width));
+  if (!all.length) return own;
+  if (new Set(all.map(r => Math.round(r.top))).size > 1) return own;   // word broken over two lines: keep as is
+  const L = Math.min(...all.map(r => r.left)), R = Math.max(...all.map(r => r.right)), top = all[0].top;
+  const key = toks.map(t => t.textContent).join('|') + '@' + getComputedStyle(el).fontSize;
+  D.cpLig = D.cpLig || {};
+  let fr = D.cpLig[key];
+  if (!fr) {
+    const d = document.createElement('div'); d.className = 'ar';
+    d.style.cssText = `position:absolute;visibility:hidden;top:0;left:0;white-space:nowrap;direction:rtl;font-size:${getComputedStyle(el).fontSize};font-feature-settings:"liga" 0,"rlig" 0,"calt" 0,"dlig" 0,"clig" 0`;
+    toks.forEach(t => { const s = document.createElement('span'); s.textContent = t.textContent; d.appendChild(s); });
+    document.body.appendChild(d);
+    const rs = [...d.children].map(s => s.getBoundingClientRect());
+    const pl = Math.min(...rs.map(r => r.left)), pr = Math.max(...rs.map(r => r.right)), w = pr - pl || 1;
+    fr = D.cpLig[key] = rs.map(r => [(r.left - pl) / w, (r.right - pl) / w]);
+    d.remove();
+  }
+  const [f0, f1] = fr[k - a];
+  if (f1 <= f0) return own;
+  return [{ top, left: L + (R - L) * f0, right: L + (R - L) * f1, width: 1 }];
+}
+
+cpMark.asc = fs => { const cv = cpMark.cv || (cpMark.cv = document.createElement('canvas').getContext('2d')); cv.font = `${fs}px AlQalam`; return cv.measureText('ب').fontBoundingBoxAscent; };
+/* vertical place of the تنوین mark of one letter, relative to the baseline: [top, bottom] in px */
+function cpMark(t, fs) {
+  D.cpMk = D.cpMk || {};
+  const key = t + '@' + fs;
+  if (key in D.cpMk) return D.cpMk[key];
+  const cv = cpMark.cv || (cpMark.cv = document.createElement('canvas').getContext('2d'));
+  cv.font = `${fs}px AlQalam`;
+  const tw = /[ًࣰٌࣱَ]/, tb = /[ٍࣲ]/;
+  const bare = t.replace(/[ً-ࣰٍ-ࣲ]/g, '');
+  const m1 = cv.measureText('ـ' + t), m0 = cv.measureText('ـ' + bare);
+  let r = null;
+  if (tb.test(t)) r = [m0.actualBoundingBoxDescent, Math.max(m1.actualBoundingBoxDescent, m0.actualBoundingBoxDescent + fs * .25)];
+  else if (tw.test(t)) r = [-Math.max(m1.actualBoundingBoxAscent, m0.actualBoundingBoxAscent + fs * .25), -m0.actualBoundingBoxAscent];
+  return D.cpMk[key] = r;
+}
+
+/* width of one piece as the font draws it inside its word (joined to the letters around it) */
+function cpW(kids, i, fs) {
+  const t = kids[i].textContent, prev = i > 0 ? kids[i - 1].textContent : ' ';
+  const bases = prev.replace(/[ً-ٰٟۖ-ۭ]/g, '');
+  const last = bases.slice(-1);
+  const pre = last && last !== ' ' && !'اأإآٱدذرزوؤةءٰ'.includes(last) ? 'ـ' : '';
+  const cv = cpMark.cv || (cpMark.cv = document.createElement('canvas').getContext('2d'));
+  cv.font = `${fs}px AlQalam`;
+  const bare = t.replace(/[ً-ٰٟۖ-ۭ]/g, '');
+  return cv.measureText(pre + bare + 'ـ').width - cv.measureText(pre + 'ـ').width;
+}
+/* geometry: draw boxes and lines behind the text of one section */
+function cpDraw(sec) {
+  const tx = $('.cptx', sec), ov = $('.cpov', sec);
+  if (!tx || !ov) return;
+  const base = sec.getBoundingClientRect();
+  const fs = parseFloat(getComputedStyle(tx).fontSize);
+  // baseline offset from the top of a letter's box: measured once per font size
+  if (!D.cpBl || D.cpBl.fs !== fs) {
+    const p = document.createElement('span'); p.textContent = 'بِ'; const z = document.createElement('i');
+    z.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    const host = document.createElement('div'); host.className = 'ar'; host.style.cssText = `position:absolute;visibility:hidden;font-size:${fs}px;line-height:2.75`;
+    host.append(p, z); tx.appendChild(host);
+    D.cpBl = { fs, off: z.getBoundingClientRect().top - p.getBoundingClientRect().top, h: p.getBoundingClientRect().height };
+    host.remove();
+  }
+  const BL = D.cpBl.off;
+  const out = [];
+  const px = v => Math.round(v * 10) / 10 + 'px';
+  const rectsOf = (kids, i, j) => {
+    const lines = [];
+    for (let k = i; k <= j; k++) {
+      const el = kids[k]; if (!el || el.textContent === ' ') continue;
+      let rs = cpRects(kids, k);
+      for (const r of rs) {
+        if (!r.width) continue;
+        const top = r.top - base.top, L = r.left - base.left, R = r.right - base.left;
+        let ln = lines.find(x => Math.abs(x.top - top) < fs * .6);
+        if (!ln) lines.push(ln = { top, L, R });
+        ln.L = Math.min(ln.L, L); ln.R = Math.max(ln.R, R);
+      }
+    }
+    return lines;
+  };
+  for (const ay of tx.querySelectorAll('.cay')) {
+    const A = D.colBy[ay.dataset.r]; if (!A) continue;
+    const kids = ay.children;
+    const lay = A.ws ? A.L : A.L.filter(l => cpVisible(l[0]));
+    // underline slots: shorter phrases sit closer to the text
+    const uls = lay.filter(l => CP.by[CP.base(l[0])][4] === 'ul').sort((a, b) => (a[2] - a[1]) - (b[2] - b[1]) || a[1] - b[1]);
+    const used = [], slot = new Map();
+    for (const l of uls) { let s = 0; while (used.some(u => u.s === s && !(u.j < l[1] || u.i > l[2]))) s++; used.push({ s, i: l[1], j: l[2] }); slot.set(l, s); }
+    // sentence boxes: how many boxes sit inside each one
+    const jb = lay.filter(l => l[0] === 'JML');
+    const inner = l => { let d = 0; for (const m of jb) if (m !== l && m[1] >= l[1] && m[2] <= l[2]) d = Math.max(d, 1 + inner(m)); return d; };
+    const order = { JML: 0, VP: 1, COM: 1, NAHI: 1, NF: 1, NZ: 1, al: 2, pn: 2, tn: 2, mp: 2, ATF: 3 };
+    const sorted = [...lay].sort((a, b) => (order[a[0]] ?? 4) - (order[b[0]] ?? 4));
+    for (const l of sorted) {
+      const k = l[0], c = CP.by[CP.base(k)], kind = c[4], col = c[5];
+      for (const r of rectsOf(kids, l[1], l[2])) {
+        const b = r.top + BL;      // baseline
+        if (kind === 'jbox') {
+          const pad = 3 + 5 * inner(l);
+          out.push(`<i style="left:${px(r.L - 4 - pad)};top:${px(b - fs * 1.18 - pad)};width:${px(r.R - r.L + 8 + 2 * pad)};height:${px(fs * 1.78 + 2 * pad)};background:rgba(214,170,120,.32);border-radius:10px"></i>`);
+        } else if (k === 'tn' || k === 'mp') {
+          // colour only the تنوین mark: find its height with the font itself
+          const g = cpMark(kids[l[1]].textContent, fs), w = k === 'mp' ? fs * .3 + 2 : Math.min(r.R - r.L, fs * .55) + 4, cx = (r.L + r.R) / 2;
+          const tb = r.top + cpMark.asc(fs);
+          if (g) out.push(`<i style="left:${px(cx - w / 2)};top:${px(tb + g[0] - 2)};width:${px(w)};height:${px(g[1] - g[0] + 4)};background:${col};opacity:.9;border-radius:5px"></i>`);
+        } else if (kind === 'hl') {
+          const hc = k === 'pn' ? '#b7ec52' : col;
+          // only as wide as the letters themselves (ال، or the first letter of a name), measured with the font
+          const w = Math.min(r.R - r.L, cpW(kids, l[1], fs));
+          r.L = r.R - w;
+          out.push(`<i style="left:${px(r.L - 1)};top:${px(b - fs * .98)};width:${px(r.R - r.L + 2)};height:${px(fs * 1.36)};background:${hc};opacity:.85;border-radius:4px"></i>`);
+        } else if (kind === 'box' || kind === 'obox' || kind === 'dbox') {
+          const dashed = kind === 'dbox' || k === 'NAHI';
+          const fill = kind === 'obox' ? '#bfe0f5' : dashed ? (k === 'NAHI' ? '#ececec' : '#e3f3ec') : col;
+          const bd = dashed ? `1.8px dashed ${k === 'NAHI' ? '#8a8a8a' : col}` : 'none';
+          out.push(`<i style="left:${px(r.L - 4)};top:${px(b - fs * 1.1)};width:${px(r.R - r.L + 8)};height:${px(fs * 1.62)};background:${fill};border:${bd};border-radius:7px"></i>`);
+        } else if (kind === 'ul') {
+          const s = slot.get(l) || 0, y = b + fs * .62 + s * 5;
+          const dash = k === 'VMP' ? `background:repeating-linear-gradient(90deg,${col} 0 6px,transparent 6px 10px)` : `background:${col}`;
+          out.push(`<i style="left:${px(r.L)};top:${px(y)};width:${px(r.R - r.L)};height:3px;${dash};border-radius:2px"></i>`);
+        } else if (kind === 'thru') {
+          out.push(`<i style="left:${px(r.L - 2)};top:${px(r.top + cpMark.asc(fs) - fs * .3)};width:${px(r.R - r.L + 4)};height:3.5px;background:${col};opacity:.7;border-radius:2px"></i>`);
+        }
+      }
+    }
+  }
+  ov.innerHTML = out.join('');
+  sec.dataset.dirty = '';
+}
+function cpDrawVisible(all) {
+  const vh = window.innerHeight;
+  document.querySelectorAll('.cpsec').forEach(sec => {
+    const r = sec.getBoundingClientRect();
+    if (all || (r.bottom > -vh && r.top < vh * 2)) { if (sec.dataset.dirty) cpDraw(sec); }
+  });
+}
+function cpDirty() { document.querySelectorAll('.cpsec').forEach(s => s.dataset.dirty = '1'); cpDrawVisible(); }
+function cpRefresh(rebody) {
+  const S = cpState(); cpSave();
+  $('#cpf').innerHTML = cpChips();
+  $('#cpdesc').innerHTML = cpDesc();
+  $('#cponly').classList.toggle('on', S.only);
+  $('.cpv').style.setProperty('--cfs', S.fs + 'px');
+  if (rebody) $('#cpbody').innerHTML = cpBody();
+  cpDirty();
+}
+function cpWire() {
+  (document.fonts ? Promise.all([document.fonts.load(`28px AlQalam`, 'بِسْمِ'), document.fonts.ready]) : Promise.resolve()).then(() => cpDirty());
+  cpDirty();
+}
+let cpScrollT = 0;
+window.addEventListener('scroll', () => { if (!$('.cpv')) return; clearTimeout(cpScrollT); cpScrollT = setTimeout(() => cpDrawVisible(), 60); }, { passive: true });
+let cpResizeT = 0;
+window.addEventListener('resize', () => { if (!$('.cpv')) return; clearTimeout(cpResizeT); cpResizeT = setTimeout(cpDirty, 150); });
+app.addEventListener('click', ev => {
+  if (!$('.cpv')) return;
+  const S = cpState();
+  const f = ev.target.closest('[data-cf]');
+  if (f) {
+    const k = f.dataset.cf;
+    if (!k) S.f.clear(); else if (S.f.has(k)) S.f.delete(k); else S.f.add(k);
+    cpRefresh(S.only);
+    f.scrollIntoView && $('#cpf').querySelector(`[data-cf="${k}"]`)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    return;
+  }
+  if (ev.target.closest('[data-conly]')) { S.only = !S.only; cpRefresh(true); return; }
+  const z = ev.target.closest('[data-cz]');
+  if (z) { S.fs = Math.max(20, Math.min(44, S.fs + 3 * +z.dataset.cz)); cpRefresh(false); return; }
+  const j = ev.target.closest('[data-cj]');
+  if (j) { ev.preventDefault(); const sec = document.getElementById(j.dataset.cj); if (sec) { sec.scrollIntoView({ block: 'start' }); setTimeout(() => cpDrawVisible(), 80); } return; }
+  const sp = ev.target.closest('.cay > span');
+  if (sp && !sp.classList.contains('an')) {
+    const ay = sp.parentElement, kids = [...ay.children], i = kids.indexOf(sp);
+    cpWordSheet(ay.dataset.r, i);
+  }
+});
+function cpWordSheet(ref, i) {
+  const A = D.colBy[ref]; if (!A) return;
+  let a = i, b = i;
+  while (a > 0 && A.s[a - 1] !== ' ') a--;
+  while (b < A.s.length - 1 && A.s[b + 1] !== ' ') b++;
+  if (A.s[i] === ' ') return;
+  const word = A.s.slice(a, b + 1).join('');
+  const hits = A.L.filter(l => l[1] <= b && l[2] >= a);
+  const seen = new Set();
+  const rows = hits.map(l => {
+    const c = CP.by[CP.base(l[0])];
+    const phrase = ['JR', 'IDF', 'DMR', 'TWS', 'ATF', 'JML'].includes(l[0]) ? A.s.slice(l[1], l[2] + 1).join('') : '';
+    const extra = l[0] === 'VPP' ? '' : l[0] === 'VMP' ? ' · مجہول' : l[0] === 'NAHI' ? ' · نہی' : l[0] === 'pn' ? ' · نام' : '';
+    const key = l[0] + phrase + (phrase ? '' : l[1]);
+    if (seen.has(key)) return '';
+    seen.add(key);
+    return `<div class="row ${cpVisible(l[0]) ? '' : 'off'}">${cpSw(c)}<div class="t"><b>${esc(c[2])}</b> <span class="ur">· ${esc(c[3])}${extra}</span>${phrase ? `<span class="ar">${esc(phrase)}</span>` : ''}</div></div>`;
+  }).join('');
+  const inApp = D.byRef[ref];
+  openSheet(`<div class="cpw"><div class="big ar">${esc(word)}</div>
+    <div style="text-align:center;font-size:13px;color:var(--mut)">${esc(refName(ref))}</div>
+    ${rows ? `<div class="rows">${rows}</div>` : `<div class="empty">No colour on this word.<span class="ur">اس لفظ پر کوئی رنگ نہیں</span></div>`}
+    ${inApp ? `<a class="more mt12" href="${refHash(ref)}">Open this ayah's table <span class="ur" style="font-size:13px">· اس آیت کا جدول</span><span style="margin-left:auto">›</span></a>` : ''}
+  </div>`);
+}
+
+/* ---------- word sheet ---------- */
+function openSheet(html) {
+  $('#sheetbody').innerHTML = '<div class="grab"></div>' + html;
+  $('#sheet').classList.add('open');
+  $('#sheetbody').scrollTop = 0;
+}
+function closeSheet() { $('#sheet').classList.remove('open'); }
+function wordSheet(ay, j) {
+  const c = ay.cols[j]; if (!c) return;
+  const verb = isVerb(c);
+  const tl = ay.src === 'teacher' && !c.fixed ? 'tl' : '';
+  const whole = wordGroups(ay).find(g => g.idx.includes(j));
+  const rows = (verb ? ROWS_V : ROWS_N).filter(([k]) => c[k]).map(([k, en, ur]) =>
+    `<div class="rw"><div class="k">${en}<span class="ur">${ur}</span></div><div class="v">${valueHTML(k, c[k], verb)}</div></div>`).join('');
+  const opts = c.opt ? [].concat(c.opt) : [];
+  const sf = sarfFor(c);
+  const ks = colRootKeys(c);
+  const occ = [];
+  if (ks.size) D.ayat.forEach(a => a.cols.forEach((x, i) => {
+    if ((a === ay && i === j) || !x.root) return;
+    if ([...colRootKeys(x)].some(q => ks.has(q))) occ.push({ a, x, i });
+  }));
+  const rootTxt = c.root ? c.root.split('').join(' ') : '';
+  const prev = j > 0 ? `<a class="ic" href="${refHash(ay.ref, j - 1)}" aria-label="Previous word">›</a>` : '';
+  const next = j < ay.cols.length - 1 ? `<a class="ic" href="${refHash(ay.ref, j + 1)}" aria-label="Next word">‹</a>` : '';
+  openSheet(`
+    <div class="shead"><a class="ic" href="${refHash(ay.ref)}" aria-label="Close">✕</a><span class="sp" style="flex:1"></span>${ay.src === 'teacher' ? '<span class="mine">Your file</span>' : '<span class="draft">Draft</span>'}${next}${prev}</div>
+    <div class="wd">${c.box ? `<span class="box">refers to: ${esc(c.box)}</span>` : ''}<div class="big ar">${esc(whole.wt)}</div>
+      ${whole.idx.length > 1 ? `<div class="ref">this part: <span class="ar" style="font-size:22px;color:var(--teal)">${esc(c.ar)}</span> · ${whole.idx.indexOf(j) + 1} of ${whole.idx.length}</div>` : ''}
+      <div class="ref">${refName(ay.ref)} · piece ${j + 1} of ${ay.cols.length}${c.lem ? ` · word: <span class="ar" style="font-size:16px">${esc(c.lem)}</span>` : ''}</div></div>
+    ${D.tab === 'words' ? (rows ? `<div class="rows">${rows}</div>` : '') : ''}
+    ${gramHTML(ay, c)}
+    ${c.info ? `<div class="box2 info mt12 ${tl}"><div class="h">Note · <span class="ur">نوٹ</span></div><span class="tx">${rich(c.info, !!tl)}</span></div>` : ''}
+    ${opts.length ? `<div class="box2 opts mt12 ${tl}"><div class="h">Other options · <span class="ur">دوسری ترکیب</span></div>${opts.map(o => `<div class="o"><span class="tx">${rich(o, !!tl)}</span></div>`).join('')}</div>` : ''}
+    ${gKey(c) && D.gard && D.gard[gKey(c)] ? `<div class="lbl">Gardaan · <span class="ur">گردان</span></div>${gardaanHTML(gKey(c), ay.ref, j)}` : ''}
+    ${sf.length ? `<div class="lbl">Sarf · <span class="ur">صرف</span></div><div style="display:flex;flex-direction:column;gap:8px">${sf.map(sarfHTML).join('')}</div>` : ''}
+    ${occ.length ? `<div class="lbl">Same root ${rootTxt ? `(<span class="ar" style="font-size:16px">${esc(rootTxt)}</span>)` : ''} in other places · ${occ.length}</div>
+      <div class="occ">${occ.slice(0, 60).map(o => `<a href="${refHash(o.a.ref, o.i)}"><span class="ar">${esc(o.x.ar)}</span><span class="r">${shortRef(o.a.ref)}</span></a>`).join('')}</div>` : ''}
+    ${D.tab !== 'words' && !c.info && !opts.length && !sf.length && !occ.length && !gKey(c) && !gramFor(ay, c) ? `<div class="empty">Everything for this word is in the table.<span class="ur">اس لفظ کی پوری تفصیل جدول میں ہے</span></div>` : ''}
+  `);
+}
+function sarfSheet(k) {
+  const e = D.sarf[k]; if (!e) return;
+  openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Sarf · <span class="ur">صرف</span></div></div><div class="mt8">${sarfHTML(e)}</div>`);
+  $('#xs').onclick = closeSheet;
+}
+
+/* ---------- router ---------- */
+/* ---------- solved worksheets ---------- */
+/* ---------- امر و نہی: Quran commands of simple verbs, in the teacher's process (scripts/amr.py) ---------- */
+const AMR_CLS = { mid: ['علت at middle', 'درمیان میں حرفِ علت'], end: ['علت at end', 'آخر میں حرفِ علت'], salim: ['سالم', 'حرفِ علت نہیں'] };
+// A dropped letter must stay part of its word (تَبْلَعُ, not تَ بْلَعُ). Phones draw a letter inside its own <span>
+// in its separate form, so dropped letters are NOT wrapped: the word is one piece of text, and the red stroke
+// is laid over the letter afterwards (amrStrokes), measured from the drawn text itself.
+// Red (added) parts never join their neighbour (لَا ، ا ، ہمزہ ، a sukun mark), so a span is safe for them.
+function amrW(word) {
+  let html = '', pos = 0; const cuts = [];
+  for (const [t, m] of word) {
+    if (m === 'r' && /[^\u064B-\u0652\u0670]/.test(t)) html += `<span class="amr">${esc(t)}</span>`;   // a lone mark (ْ) stays in the word
+    else { if (m === 'x') cuts.push(pos + '-' + (pos + t.length)); html += esc(t); }
+    pos += t.length;
+  }
+  return cuts.length ? `<span class="amwd" data-cut="${cuts.join(',')}">${html}</span>` : html;
+}
+function amrStrokes() {
+  document.querySelectorAll('.amwd').forEach(w => {
+    w.querySelectorAll('.amcut').forEach(x => x.remove());
+    const nodes = []; const tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT); let n, off = 0;
+    while ((n = tw.nextNode())) { nodes.push([n, off]); off += n.data.length; }
+    const at = i => { for (const [nd, o] of nodes) if (i <= o + nd.data.length) return [nd, i - o]; const l = nodes[nodes.length - 1]; return [l[0], l[0].data.length]; };
+    const box = w.getBoundingClientRect();
+    if (!box.width) return;
+    for (const c of w.dataset.cut.split(',')) {
+      const [i, j] = c.split('-').map(Number), r = document.createRange();
+      const [n1, o1] = at(i), [n2, o2] = at(j);
+      try { r.setStart(n1, o1); r.setEnd(n2, o2); } catch (e) { continue; }
+      for (const q of r.getClientRects()) {
+        if (q.width < 1) continue;
+        const d = document.createElement('i'); d.className = 'amcut';
+        d.style.left = (q.left - box.left + q.width / 2) + 'px'; d.style.top = (q.top - box.top + q.height * .12) + 'px'; d.style.height = (q.height * .76) + 'px';
+        w.appendChild(d);
+      }
+    }
+  });
+}
+window.addEventListener('resize', () => { if (document.querySelector('.amwd')) amrStrokes(); });
+let amrBusy = false, amrT = 0;
+new MutationObserver(ms => {
+  if (amrBusy) return;
+  if (ms.every(m => m.type === 'attributes' ? (m.target.classList && m.target.classList.contains('amcut')) : [...m.addedNodes, ...m.removedNodes].every(n => n.classList && n.classList.contains('amcut')))) return;
+  clearTimeout(amrT); amrT = setTimeout(() => { if (!document.querySelector('.amwd')) return; amrBusy = true; amrStrokes(); setTimeout(() => { amrBusy = false; }, 0); }, 60);
+}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+if (document.fonts) document.fonts.ready.then(() => document.querySelector('.amwd') && amrStrokes());
+function amrLoad(then) {
+  if (D.amr) return then();
+  (inl('d-amr') ? Promise.resolve(inl('d-amr')) : fetch('amr.json').then(r => r.json())).then(j => { D.amr = j; then(); })
+    .catch(() => { app.innerHTML = '<div class="pad">Could not load. Please check the internet.</div>'; });
+}
+function amrNorm(x) {
+  return String(x || '').replace(/[ً-ْٰۖ-ۭـ\s]/g, '').replace(/[ىي]/g, 'ی').replace(/ه/g, 'ھ').replace(/ك/g, 'ک').replace(/[أإآٱ]/g, 'ا').replace(/ۃ|ة/g, 'ہ');
+}
+function amrFind(v) {
+  let q = amrNorm(v);
+  if (!q) return null;
+  const q2 = q.replace(/^لا/, '');
+  const out = [];
+  for (const x of D.amr) {
+    const r = amrNorm(x.root);
+    let sc = 0;
+    if (r === q) sc = 5;
+    else if (x.idx.includes(q) || x.idx.includes(q2)) sc = 4;
+    else if (x.idx.some(f => q2.length > 1 && (f.startsWith(q2) || f.endsWith(q2)))) sc = 2;
+    else if (x.m && v.trim().length > 1 && x.m.includes(v.trim())) sc = 1;
+    if (sc) out.push([sc + (x.q ? .5 : 0) + Math.min(x.n, 50) / 1000, x]);
+  }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 40).map(a => a[1]);
+}
+function amrRow(x) {
+  const forms = x.q ? x.forms.slice(0, 4).map(y => y.ar) : x.gen;
+  return `<a href="#amr-${encodeURIComponent(x.key)}"><div style="flex:1"><div class="ar amq">${forms.map(esc).join('<span class="amsep"> · </span>')}</div><div class="sub amsub"><bdi>${esc(x.root)}</bdi> · <bdi>باب ${esc(x.b)}</bdi> · <bdi>${esc(AMR_CLS[x.cls][0])}</bdi>${x.m ? ` · <bdi class="ur">${esc(x.m)}</bdi>` : ''} · <bdi>${x.q ? x.n + '× in Quran' : 'command not in Quran (made by rule)'}</bdi></div></div><div class="go">›</div></a>`;
+}
+// verbs outside this section (مزید، مہموز، مثال، مضاعف …): find them in the full گردان, whose امر و نہی rows are there
+function amrOther(v) {
+  const q = amrNorm(v), q2 = q.replace(/^لا/, '');
+  if (!D.qgf || q.length < 2) return [];
+  const forms = (e, fs) => fs.flatMap(f => (e[f] || []).filter(Boolean).map(amrNorm));
+  if (!D.qgfIdx) D.qgfIdx = Object.entries(D.qgf).map(([k, e]) => [k, e,
+    new Set(forms(e, ['madi', 'mudari', 'amr', 'nahi']).concat((e.nahi || []).filter(Boolean).map(x => amrNorm(x).replace(/^لا/, '')))),
+    new Set(forms(e, ['madi_p', 'mudari_p'])),
+    Object.values(e.found || {}).reduce((n, v) => n + v.length, 0)]);
+  const inAmr = new Set((D.amr || []).map(x => x.key));
+  return D.qgfIdx.filter(([k]) => !inAmr.has(k)).map(([k, e, act, pas, n]) => {
+    const r = amrNorm(e.root), sc = r === q || (q.length === 3 && r === q.replace(/ا/g, 'ء')) ? 4 : act.has(q) || act.has(q2) ? 3 : pas.has(q) || pas.has(q2) ? 1 : 0;
+    return [sc + Math.min(n, 900) / 1000, k, e];
+  }).filter(a => a[0] >= 1).sort((a, b) => b[0] - a[0]).slice(0, 20).map(a => [a[1], a[2]]);
+}
+function amrOtherHTML(list) {
+  return list.length ? `<div class="sub mt12">Other verbs: full گردان with امر و نہی (steps for these kinds will come later) · <span class="ur">مکمل گردان</span></div><div class="card wslist mt12">${list.map(([k, e]) => `<a href="javascript:void 0" onclick="qgFullOpen('${esc(k).replace(/'/g, "\\'")}')"><div style="flex:1"><div class="ar amq">${[e.amr && e.amr[0], e.amr && e.amr[2], e.nahi && e.nahi[0]].filter(Boolean).map(esc).join('<span class="amsep"> · </span>') || esc((e.mudari || [])[0] || '')}</div><div class="sub amsub"><bdi>${esc(e.root)}</bdi> · <bdi>باب ${esc(e.baab)}</bdi></div></div><div class="go">›</div></a>`).join('')}</div>` : '';
+}
+function amrSearch(v) {
+  D.amrQ = v;
+  const res = document.getElementById('amres'); if (!res) return;
+  const hits = amrFind(v);
+  if (!hits) { res.innerHTML = amrListHTML(); return; }
+  if (!D.qgf && !D.qgfLoading) {
+    D.qgfLoading = true;
+    (inl('d-qgf') ? Promise.resolve(inl('d-qgf')) : fetch('qgfull.json').then(r => r.json())).then(j => { D.qgf = j; if (D.amrQ) amrSearch(D.amrQ); });
+  }
+  const other = amrOther(v);
+  if (!hits.length && other.length) { res.innerHTML = amrOtherHTML(other); return; }
+  // a root typed with ا for ء (ا م ن = ء م ن): that root first
+  const q3 = amrNorm(v);
+  if (q3.length === 3 && other.some(([k, e]) => amrNorm(e.root) === q3.replace(/ا/g, 'ء')) && !hits.some(x => amrNorm(x.root) === q3)) {
+    res.innerHTML = amrOtherHTML(other) + `<div class="card wslist mt12">${hits.map(amrRow).join('')}</div>`; return;
+  }
+  res.innerHTML = hits.length ? `<div class="sub mt12">${hits.length} found · <span class="ur">ملے</span></div><div class="card wslist mt12">${hits.map(amrRow).join('')}</div>${amrOtherHTML(other)}`
+    : `<div class="card mt12"><span class="ur">نہیں ملا۔ فعل، امر، نہی یا مادہ لکھیں، مثلاً: تَقُوْلُ، قُلْ، لَا تَخَفْ، ر ج و</span><div class="sub">Not found. Only simple verbs (ثلاثی مجرد) of the Quran are here.</div></div>`;
+}
+// ascending: by root, in the order of the letters (ء ا ب ت ث …)
+const AMR_ABC = 'ءاأبپتٹثجچحخدڈذرڑزژسشصضطظعغفقکگلمنوھہیے';
+function amrCmp(a, b) {
+  const ka = a.root.split(' ').map(c => AMR_ABC.indexOf(c)), kb = b.root.split(' ').map(c => AMR_ABC.indexOf(c));
+  for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+  return a.b.localeCompare(b.b);
+}
+function amrListHTML() {
+  const f = D.amrF || 'all';
+  const list = (D.amr || []).filter(x => x.q && (f === 'all' || x.cls === f)).sort(amrCmp);
+  return `<div class="card wslist mt12">${list.map(amrRow).join('')}</div><div class="sub mt12">${list.length} verbs. Other kinds (مثال، مضاعف، مہموز، مزید) will come later.</div>`;
+}
+function viewAmr() {
+  const f = D.amrF || 'all';
+  const tab = (k, l) => `<button class="${f === k ? 'on' : ''}" onclick="D.amrF='${k}';D.amrQ='';render()">${l}</button>`;
+  return bar(`${back('#home')}<div class="ttl">Command <span class="ur">· امر و نہی</span></div>`) + `
+  <div class="pad"><div class="flag">Commands (امر) and -ve commands (نہی) of simple verbs that come in the Quran, with the full process in your method. <span class="ur">چیک ہونا باقی</span></div>
+  <div class="search mt12 amsearch">🔍 <input id="amq" dir="rtl" placeholder="فعل، امر، نہی یا مادہ · e.g. تَقُوْلُ ، قُلْ ، لَا تَخَفْ" value="${esc(D.amrQ || '')}" oninput="amrSearch(this.value)" autocomplete="off"></div>
+  <div class="sub" style="margin-top:4px">Write any verb, command, -ve command or root → full steps.</div><div class="ur" style="font-size:15px;direction:rtl">کوئی بھی فعل، امر، نہی یا مادہ لکھیں (اعراب کے ساتھ یا بغیر)، مکمل طریقہ آ جائے گا۔</div>
+  <div class="amtabs mt12">${tab('all', 'All · سب')}${tab('mid', 'علت درمیان')}${tab('end', 'علت آخر')}${tab('salim', 'سالم')}</div>
+  <div id="amres">${D.amr ? (D.amrQ ? '' : amrListHTML()) : '<div class="pad">Loading…</div>'}</div></div>`;
+}
+function amrTable(title, wazn, rows) {
+  return `<table class="pg amtab"><tr><td class="amh"><bdi>${title}</bdi></td></tr><tr><td class="amw"><span class="ar">${esc(wazn)}</span></td></tr>${rows.map(r => `<tr><td class="${r.c || ''}">${r.h}</td></tr>`).join('')}</table>`;
+}
+function amrBlock(x, pl) {
+  const V = { 'ن': 'ُ', 'ک': 'ُ', 'ض': 'ِ', 'ح': 'ِ', 'ف': 'َ', 'س': 'َ' }[x.b];
+  const wz = 'تَفْعَ'.slice(0, 5) + V + 'لُ' + (pl ? 'وْنَ' : '');
+  const wazn = `${wz} (${x.root})`, who = pl ? 'اَنْتُمْ' : 'اَنْتَ';
+  const o = pl ? x.o_p : x.o_s, a = pl ? x.a_p : x.a_s, rule = pl ? x.rule_p : x.rule_s;
+  const com = pl ? x.com_p : x.com_s, neg = pl ? x.neg_p : x.neg_s, note = pl ? x.note_p : x.note_s;
+  const kind = x.cls === 'mid' ? 'with علت at middle' : x.cls === 'end' ? 'with علت at end' : '(سالم)';
+  const ar = w => ({ h: `<span class="ar amar">${amrW(w)}</span>` });
+  const head = [ar(o)].concat(a ? [ar(a), { h: `<span class="ur">${esc(rule)}</span>`, c: 'amrule' }] : []);
+  let h = x.cls === 'salim' ? '' : amrTable(`VM ${kind} (${who})`, wazn, head);
+  // every step with its own rule under it; the last step is the coloured answer
+  // nothing is written under the final (coloured) word: its rule goes with the step before it
+  const steps = (ws, notes0) => {
+    const notes = (notes0 || []).slice(0, ws.length);
+    const L = ws.length - 1;
+    if (notes[L]) { if (L > 0) notes[L - 1] = [notes[L - 1], notes[L]].filter(Boolean).join(' '); else pre = notes[L]; notes[L] = ''; }
+    return ws.flatMap((w, i) => {
+    const last = i === L, n = notes[i];
+    return [last ? { h: `<span class="ar amfin">${amrW(w)}</span>`, c: 'amans' } : { h: `<span class="ar amar">${amrW(w)}</span>` }]
+      .concat(n ? [{ h: `<span class="ur">${esc(n)}</span>`, c: 'amrule amstepn' }] : []);
+  }); };
+  let pre = '';
+  const withPre = rows => { const p = pre; pre = ''; return p ? [{ h: `<span class="ur">${esc(p)}</span>`, c: 'amrule amstepn' }].concat(rows) : rows; };
+  h += amrTable(`COM ${kind} (${who})`, wazn, head.concat([{ h: 'Now apply command steps', c: 'amstep' }], (r => withPre(r))(steps(com, pl ? x.com_p_n : x.com_s_n))));
+  h += amrTable(`-ve COM ${kind} (${who})`, wazn, head.concat([{ h: 'Now apply -ve command steps', c: 'amstep' }], (r => withPre(r))(steps(neg, pl ? x.neg_p_n : x.neg_s_n))));
+  return `<div class="amcol">${h}</div>`;
+}
+function viewAmrOne(key) {
+  const x = (D.amr || []).find(y => y.key === key);
+  if (!x) return viewAmr();
+  const ref = r => D.byRef[r] ? `<a href="${refHash(r)}">${r}</a>` : r;
+  return bar(`${back('#amr')}<div class="ttl"><span class="ar" style="font-size:22px">${esc(x.q ? x.forms[0].ar : x.gen[0])}</span> <span class="ur">· امر و نہی</span></div>`) + `
+  <div class="pad"><div class="card">
+    <div class="sub amsub">Root <b>${esc(x.root)}</b> · باب <b>${esc(x.b)}</b> · ${esc(AMR_CLS[x.cls][0])} <span class="ur">(${esc(AMR_CLS[x.cls][1])})</span>${x.m ? ` · <span class="ur">${esc(x.m)}</span>` : ''}</div>
+    ${x.q ? '' : `<div class="flag mt12">This command does not come in the Quran; it is made by rule. <span class="ur">یہ امر قرآن میں نہیں آیا، قاعدے سے بنایا گیا ہے۔</span><div class="ar amq" style="margin-top:4px">${x.gen.map(esc).join('<span class="amsep"> · </span>')}</div></div>`}
+    <div class="lbl mt12" ${x.q ? '' : 'style="display:none"'}>In the Quran <span class="ur">· قرآن میں</span></div>
+    <div class="amforms">${x.forms.map(y => `<div class="amf"><span class="ar">${esc(y.ar)}</span><span class="amk">${y.k === 'amr' ? 'COM' : '-ve COM'} · ${esc(y.s)} · ${y.n}×</span><span class="amrefs">${y.refs.map(ref).join(', ')}${y.n > y.refs.length ? ' …' : ''}</span></div>`).join('')}</div>
+  </div>
+  <div class="amgrid mt12">${amrBlock(x, false)}${amrBlock(x, true)}</div>
+  <div class="sub mt12"><span class="amx">cut</span> = drop · <span class="amr">red</span> = added</div></div>`;
+}
+function viewWorksheets() {
+  return bar(`${back('#home')}<div class="ttl">Worksheets <span class="ur">· ورک شیٹ</span></div>`) + `
+  <div class="pad"><div class="flag">Your empty worksheets, solved by Claude in your method (6 rows: type, number, gender, Pr/C/Psd, case, role). <span class="ur">چیک ہونا باقی</span></div>
+  <div class="card wslist mt12">${D.ws.map(w => `<a href="#ws-${w.no}"><div class="num">${esc(w.no)}</div><div style="flex:1"><b>${esc(w.title)}</b><div class="sub">${w.items.length} items · <span class="ar" style="font-size:15px">${esc(w.items.filter(i => !i.grid).slice(0, 3).map(i => i.h).join(' · ') || w.items[0].h)}</span></div></div><button class="wspdf" onclick="wsDownload('${w.no}', event)" title="Download PDF">⬇ PDF</button><div class="go">›</div></a>`).join('')}</div>
+  <div class="sub mt12">More worksheets will be added after you check these.</div></div>`;
+}
+function wsGridHTML(it) {
+  const cell = v => `<td${HAS_AR.test(v) ? ' class="arc"' : HAS_UR.test(v) ? ' class="u"' : ''}>${HAS_AR.test(v) ? `<span class="ar">${esc(v)}</span>` : esc(v)}</td>`;
+  return `<div style="flex-basis:100%"><div class="lbl" style="margin:4px 0 6px">${esc(it.h)}</div><table class="pg wsgrid" style="width:100%"><tr>${it.head.map(x => `<td class="u" style="font-weight:700;background:#f3efe2">${esc(x)}</td>`).join('')}</tr>${it.rows.map(r => '<tr>' + r.map(cell).join('') + '</tr>').join('')}</table>${it.note ? `<div class="sub" style="margin-top:4px"><span class="ur">${esc(it.note)}</span></div>` : ''}</div>`;
+}
+function wsItemHTML(it) {
+  if (it.grid) return wsGridHTML(it);
+  const ay = { cols: it.cols }, idx = it.cols.map((_, j) => j);
+  const head = it.cp ? `<div class="cpsec wscp" data-dirty="1"><div class="cpov"></div><div class="cptx ar"><span class="cay" data-r="${it.ref}">${it.cp.s.map(t => `<span>${esc(t)}</span>`).join('')}</span></div></div>` : esc(it.h);
+  let h = `<table class="pg"><tr class="hw"><td colspan="${idx.length}">${head}</td></tr>`;
+  if (idx.length > 1) h += '<tr>' + it.cols.map(c => `<td><span class="ar">${esc(c.ar)}</span></td>`).join('') + '</tr>';
+  h += rowsHTML(ay, idx, true);
+  if (it.tr) h += `<tr class="trr"><td colspan="${idx.length}">${esc(it.tr)}</td></tr>`;
+  return h + '</table>';
+}
+function wsDraw() {
+  const go = () => document.querySelectorAll('.wscp').forEach(cpDraw);
+  go();
+  (document.fonts ? Promise.all([document.fonts.load('22px AlQalam', 'بِسْمِ'), document.fonts.ready]) : Promise.resolve()).then(go);
+}
+/* solved worksheet as her own .odt worksheet file (made by scripts/ws_odt.py) */
+function wsFile(no) { const w = D.ws.find(x => x.no === no); return w.title.replace(/[ ()]/g, '') + '-solved.odt'; }
+// solved worksheet as PDF (her worksheet file, filled; made by scripts/ws_odt.py + LibreOffice)
+function wsMsg(html, keep) {
+  let m = document.getElementById('wsmsg');
+  if (!m) { m = document.createElement('div'); m.id = 'wsmsg'; document.body.appendChild(m); }
+  m.innerHTML = html + '<button onclick="this.parentNode.remove()">✕</button>';
+  clearTimeout(m._t); if (!keep) m._t = setTimeout(() => m.remove(), 6000);
+}
+function wsDownload(no, ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const name = wsFile(no).replace(/\.odt$/, '.pdf'), pe = document.getElementById('d-wspdf');
+  const blobSave = b => {
+    const u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  };
+  const ANDROID = 'The Claude app on this phone cannot save files. Open this app in <b>Chrome</b> (menu ⋮ → Open in browser), or use the offline file, and download there.<span class="ur">یہ فون کی Claude ایپ فائل محفوظ نہیں کر سکتی۔ یہی ایپ Chrome میں کھولیں اور وہاں سے ڈاؤن لوڈ کریں۔</span>';
+  wsMsg('⏳ Preparing PDF… <span class="ur">پی ڈی ایف تیار ہو رہی ہے</span>');
+  const get = pe ? Promise.resolve().then(() => { const bin = atob(JSON.parse(pe.textContent)[name]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: 'application/pdf' }); })
+                 : fetch('wspdf/' + name).then(r => { if (!r.ok) throw new Error('file ' + r.status); return r.blob(); });
+  const cl = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+  Promise.all([get, cl]).then(([blob, dl]) => {
+    if (!dl) { blobSave(blob); wsMsg('✓ ' + esc(name)); return; }
+    return dl.save({ filename: name, data: blob }).then(() => wsMsg('✓ Saved · محفوظ ہو گئی: ' + esc(name)), e => {
+      const c = e && e.code;
+      if (c === 'declined') return wsMsg('Download cancelled · ڈاؤن لوڈ منسوخ');
+      if (c === 'host_unavailable' || c === 'unavailable' || c === 'not_granted' || c === 'capability_disabled') return wsMsg(ANDROID, true);
+      if (c === 'rate_limited') return wsMsg('Please wait a moment and tap again · ذرا رک کر دوبارہ دبائیں');
+      wsMsg('Could not save (' + esc(String(c || e)) + ')', true);
+    });
+  }).catch(e => wsMsg('Could not load the PDF (' + esc(String(e && e.message || e)) + '). Check the internet and try again.', true));
+}
+function viewWorksheet(no) {
+  const k = D.ws.findIndex(w => w.no === no), w = D.ws[k];
+  if (!w) return viewWorksheets();
+  const prev = D.ws[k - 1], next = D.ws[k + 1];
+  return bar(`${back('#ws')}<div class="ttl">${esc(w.title)}<div><span class="draft">Solved by Claude · <span class="ur">چیک ہونا باقی</span></span></div></div>`) + `
+  <div class="pad"><button class="wsdl" onclick="wsDownload('${w.no}')">⬇ Download solved worksheet (PDF) <span class="ur">حل شدہ ورک شیٹ ڈاؤن لوڈ کریں (PDF)</span></button>
+  <div class="paper mt12"><div class="wsg">${w.items.map(wsItemHTML).join('')}</div></div>
+  <div class="pn mt12">${prev ? `<a href="#ws-${prev.no}">‹ ${esc(prev.title)}</a>` : '<span>‹</span>'}${next ? `<a href="#ws-${next.no}">${esc(next.title)} ›</a>` : '<span>›</span>'}</div></div>`;
+}
+
+/* ---------- گردان of every verb in the Quran ---------- */
+const QG_ORDER = 'ءابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+function qgKey(e) { return norm(e.r.replace(/ /g, '')); }
+function qgCard(e) {
+  const cell = k => `<td${e.q && e.q[k] ? ' class="q" title="قیاسی: قرآن میں یہ صیغہ نہیں آیا"' : ''}>${esc(e[k] || '—')}</td>`;
+  const refs = (e.refs || []).map(r => D.byRef[r] ? `<a href="#a${r.replace(':', '-')}">${r}</a>` : r).join(' · ');
+  return `<div class="qgc"><div class="hd"><span class="rt">${esc(e.r)}</span><span class="bb">${esc(e.b || '')}${e.f !== 'I' ? '' : ''}</span><span class="ct">${e.n} بار</span></div>${qgTS(e)}
+  ${qgTable(e, cell)}${qgSteps(e)}
+  <div class="rf">${refs}</div>${QG_NOFULL.has(qgFullKey(e)) ? '' : `<button class="qgb" data-qk="${esc(qgFullKey(e))}">مکمل گردان ‹</button>`}</div>`;
+}
+const QG_K = ['p', 'm', 'fa', 'mf', 'ms'], QG_N = { p: 'ماضی', m: 'مضارع', fa: 'اسم الفاعل', mf: 'اسم المفعول', ms: 'مصدر' };
+function qgRow(e, f, lab) {
+  const o = e[f]; if (!o || !Object.keys(o).length) return '';
+  return `<tr class="st ${f}">${QG_K.map(k => `<td>${o[k] && e[k] !== '—' ? esc(o[k]) : ''}</td>`).join('')}<td class="lb">${lab}</td></tr>`;
+}
+// the teacher's Sarf-card pattern: اصل above, the changed form below; last column = وزن/تبدیلی of the verb's most used صیغہ
+function qgTable(e, cell) {
+  const a = e.a || {}, ex = e.ex && e.ex[0] && e.ex[0].length ? e.ex : null, st = ex ? ex[0] : [];
+  const changed = QG_K.some(k => a[k]);
+  const r1 = QG_K.map(k => a[k] ? `<td class="asl">${esc(a[k])}</td>` : cell(k)).join('');
+  const r2 = changed ? QG_K.map(k => a[k] ? cell(k) : '<td></td>').join('') : '';
+  const rows = Math.max(changed ? 2 : 1, st.length);
+  const stw = stepCells(st);
+  let h = `<table class="sc"><tr><th>ماضی</th><th>مضارع</th><th>اسم الفاعل</th><th>اسم المفعول</th><th>مصدر</th><th class="wz">وزن/تبدیلی</th></tr>`;
+  for (let i = 0; i < rows; i++) {
+    const left = i === 0 ? r1 : i === 1 && changed ? r2 : '<td></td>'.repeat(5);
+    h += `<tr>${left}<td class="wz${i === st.length - 1 ? ' fin' : ''}">${st[i] ? stw[i] : ''}</td></tr>`;
+  }
+  return h + `</table>${ex ? `<div class="exl">وزن/تبدیلی: ${esc(ex[1])}</div>` : ''}`;
+}
+function qgSteps(e) {
+  const a = e.a || {}, st = e.st || {};
+  const ks = QG_K.filter(k => a[k]);
+  if (!ks.length) return '';
+  return `<details class="steps"><summary>حل شدہ مراحل · وزن ← اصل ← تبدیلی</summary>${ks.map(k => `<div class="sr"><b>${QG_N[k]}:</b> <span class="ar">${esc(e.w[k])}</span> ← <span class="ar">${esc(a[k])}</span> ← <span class="ar fin">${esc(e[k])}</span>${st[k] ? `<div class="rl">${esc(st[k])}</div>` : ''}</div>`).join('')}</details>`;
+}
+const QG_T = { 'م': 'متعدی', 'ل': 'لازم', 'ن': 'ناقص', 'لم': 'لازم و متعدی' };
+function qgTS(e) {
+  if (!e.t && !(e.s && e.s.length)) return '';
+  const t = e.t ? `<span class="tt ${e.t === 'م' ? 'm' : e.t === 'لم' ? 'b' : 'l'}${e.tq ? ' q' : ''}" title="${e.tq ? 'قرآن میں ثبوت نہیں ملا: براہِ کرم چیک کریں' : e.td ? 'لغت (عربی لغات) کے مطابق' : 'قرآن کے استعمال کے مطابق'}">${QG_T[e.t]}${e.tq ? ' ؟' : ''}${e.td ? '<small> · لغت</small>' : ''}</span>` : '';
+  const sl = (e.s || []).length ? `<span class="sl">صلہ: ${e.s.map(([p, c]) => `<b>${esc(p)}</b> <i>×${c}</i>`).join('، ')}</span>` : '';
+  return `<div class="ts">${t}${sl}</div>`;
+}
+const QG_NOFULL = new Set(['ب ء س|جامد', 'ح ر ی|', 'د س و|', 'س و ی|', 'ل و ت|جامد', 'ن ع م|جامد']);
+const qgFullKey = e => e.r.replace(/ي|ى/g, 'ی').replace(/ك/g, 'ک').replace(/ه/g, 'ھ').replace(/[أإؤئآ]/g, 'ء') + '|' + (e.b || '');
+const qgEntry = k => (D.qg || []).find(e => qgFullKey(e) === k);
+function qgFullOpen(k) {
+  const show = () => {
+    const g = D.qgf[k];
+    openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Gardaan · <span class="ur">گردان</span></div></div><div class="mt8">${g ? (qgEntry(k) ? qgTS(qgEntry(k)) : '') + gardaanHTML(k, null, null, g) : '<div class="empty">No گردان for this verb.</div>'}</div>`);
+    $('#xs').onclick = closeSheet;
+  };
+  if (D.qgf) return show();
+  openSheet('<div class="empty">Loading…</div>');
+  (inl('d-qgf') ? Promise.resolve(inl('d-qgf')) : fetch('qgfull.json').then(r => r.json())).then(j => { D.qgf = j; show(); });
+}
+function qgList(q, letter) {
+  const L = D.qg || [];
+  let list;
+  const k = norm((q || '').replace(/\s+/g, ''));
+  const tq = (q || '').trim(), tk = { 'متعدی': 'م', 'لازم': 'ل', 'ناقص': 'ن', 'لازم و متعدی': 'لم' }[tq];
+  if (tk) list = L.filter(e => e.t === tk);
+  else if (/^صلہ/.test(tq)) { const p = norm(tq.replace(/^صلہ:?/, '').replace(/\s+/g, '')); list = L.filter(e => (e.s || []).some(([x]) => !p || norm(x) === p)); }
+  else if (k) list = L.filter(e => qgKey(e).includes(k) || ['p', 'm', 'fa', 'mf', 'ms'].some(f => norm(e[f] || '').includes(k)) || (e.b || '').includes(q.trim()));
+  else list = L.filter(e => norm(e.r[0]) === norm(letter));
+  const more = list.length > 150;
+  return `<div class="sub" style="margin:8px 2px">${list.length} ${k ? 'found' : 'roots'}${more ? ' · first 150 shown' : ''}</div>` + list.slice(0, 150).map(qgCard).join('') || '<div class="empty">Nothing found.</div>';
+}
+function viewQG() {
+  if (!D.qg) {
+    (inl('d-qg') ? Promise.resolve(inl('d-qg')) : fetch('qgardaan.json').then(r => r.json())).then(j => { D.qg = j; render(); });
+    return bar(`${back('#home')}<div class="ttl">گردان</div>`) + '<div class="pad"><div class="empty">Loading…</div></div>';
+  }
+  const letters = [...new Set(D.qg.map(e => e.r[0]))].sort((a, b) => QG_ORDER.indexOf(a) - QG_ORDER.indexOf(b));
+  D.qgLetter = D.qgLetter || letters[0];
+  return bar(`${back('#home')}<div class="ttl">گردان <span class="ur" style="font-size:.8em">· قرآن کے تمام افعال</span></div><span class="sp"></span><span class="src">${D.qg.length}</span>`) + `
+  <div class="pad">
+    <label class="search">🔍 <input id="qgq" placeholder="مادہ، صیغہ، باب، لازم، متعدی، صلہ بِ" autocomplete="off" dir="rtl"></label>
+    <div class="sub mt12">Every verb of the Quran with its باب, in the order of its root letters. <span style="color:#9a9a9a">Grey</span> = قیاسی: made by the وزن, this صیغہ is not in the Quran. لازم / متعدی: from how the verb is used in the Quran. Only where the Quran shows nothing either way is the dictionary used (marked <b>لغت</b>); <b>؟</b> = not clear, please check. صلہ = the حرف that comes with the verb in the Quran.</div>
+    <div class="qgl">${letters.map(l => `<button data-l="${esc(l)}"${l === D.qgLetter ? ' class="on"' : ''}>${esc(l)}</button>`).join('')}</div>
+    <div id="qgres" class="mt12" style="display:flex;flex-direction:column;gap:10px">${qgList('', D.qgLetter)}</div>
+  </div>`;
+}
+function qgWire() {
+  const q = $('#qgq'), res = $('#qgres');
+  if (!q) return;
+  q.addEventListener('input', () => { res.innerHTML = qgList(q.value, D.qgLetter); });
+  res.addEventListener('click', ev => { const b = ev.target.closest('[data-qk]'); if (b) qgFullOpen(b.dataset.qk); });
+  document.querySelectorAll('.qgl button').forEach(b => b.addEventListener('click', () => {
+    D.qgLetter = b.dataset.l; q.value = '';
+    document.querySelectorAll('.qgl button').forEach(x => x.classList.toggle('on', x === b));
+    res.innerHTML = qgList('', D.qgLetter);
+  }));
+}
+
+function render() {
+  const h = (location.hash || '#home').slice(1);
+  let nav = 'home', html, after = null;
+  const m = h.match(/^a(\d+)-(\d+)(?:-w(\d+))?$/);
+  if (m) {
+    const ay = D.byRef[`${m[1]}:${m[2]}`];
+    if (ay) {
+      nav = 'para1';
+      const same = D.cur === ay.ref;
+      if (!same) { html = viewAyah(ay); D.cur = ay.ref; }
+      after = () => {
+        const w = m[3] != null ? +m[3] : null;
+        document.querySelectorAll('table.g td.on, table.pg td.on').forEach(td => td.classList.remove('on'));
+        if (w != null) {
+          document.querySelectorAll(`table.g td[data-i="${w}"], table.pg td[data-i="${w}"]`).forEach(td => td.classList.add('on'));
+          wordSheet(ay, w);
+        } else closeSheet();
+      };
+      if (same) { setNav(nav); after(); return; }
+    } else html = viewHome();
+  } else {
+    D.cur = null; closeSheet();
+    if (h === 'para1') { nav = 'para1'; html = viewPara(); }
+    else if (h === 'para2' || h === 'para3') { nav = 'para1'; html = viewParaN(+h.slice(4)); }
+    else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
+    else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
+    else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
+    else if (h === 'qg') { nav = 'sarf'; html = viewQG(); after = qgWire; }
+    else if (h === 'ws') { html = viewWorksheets(); }
+    else if (h === 'amr') { nav = 'sarf'; html = viewAmr(); if (!D.amr) amrLoad(render); else if (D.amrQ) after = () => amrSearch(D.amrQ); }
+    else if (/^amr-/.test(h)) { nav = 'sarf'; const k = decodeURIComponent(h.slice(4)); html = D.amr ? viewAmrOne(k) : '<div class="pad">Loading…</div>'; if (!D.amr) amrLoad(render); else after = () => { amrStrokes(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(amrStrokes, 50)); }; }
+    else if (/^ws-/.test(h)) { html = viewWorksheet(h.slice(3)); after = wsDraw; }
+    else if (h === 'colored') { nav = 'colored'; html = viewColored(); after = cpWire; }
+    else html = viewHome();
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  setNav(nav);
+  wire(nav);
+  if (after) after();
+  if (m && D.byRef[`${m[1]}:${m[2]}`]) { const ay2 = D.byRef[`${m[1]}:${m[2]}`]; refinePage(ay2); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => refinePage(ay2)); }
+}
+function setNav(n) { document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.n === n)); }
+function wire(nav) {
+  const q = $('#q');
+  if (q) {
+    q.addEventListener('input', () => {
+      const v = q.value;
+      if (nav === 'search') $('#res').innerHTML = searchResults(v);
+      if (nav === 'codes' || nav === 'sarf') { const tmp = document.createElement('div'); tmp.innerHTML = nav === 'codes' ? viewCodes(v) : viewSarf(v); $('#res').innerHTML = $('#res', tmp).innerHTML; }
+    });
+    if (nav === 'search') setTimeout(() => q.focus(), 50);
+  }
+}
+app.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-i],[data-t],[data-sarf],[data-gk]');
+  if (!t) return;
+  if (t.dataset.t) {
+    D.tab = t.dataset.t; const ref = D.cur; D.cur = null; render(); return;
+  }
+  if (t.dataset.sarf != null) { sarfSheet(+t.dataset.sarf); return; }
+  if (t.dataset.gk) { gardaanSheet(t.dataset.gk, D.cur, +t.dataset.gj); return; }
+  if (t.dataset.i != null && D.cur) { location.hash = refHash(D.cur, +t.dataset.i); }
+});
+$('#sheetbg').addEventListener('click', () => { if (D.cur && /-w\d+$/.test(location.hash)) location.hash = refHash(D.cur); else closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheetbg').click(); });
+window.addEventListener('hashchange', render);
+
+const inl = id => { const el = document.getElementById(id); return el ? Promise.resolve(JSON.parse(el.textContent)) : null; };
+Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gard') || fetch('gardaan.json').then(r => r.json()).catch(() => ({})), inl('d-gram') || fetch('gram.json').then(r => r.json()).catch(() => ({ books: {}, ayat: {} })), inl('d-col') || fetch('colored.json').then(r => r.json()).catch(() => null)]).then(([d, g, gr, col]) => {
+  D.col = col; D.colBy = col ? Object.fromEntries(col.ayat.map(a => [a.r, a])) : {};
+  (d.ws || []).forEach(w => w.items.forEach((it, k) => { if (it.cp) { it.ref = `w${w.no}-${k}`; D.colBy[it.ref] = { r: it.ref, s: it.cp.s, L: it.cp.L, ws: 1 }; } }));
+  D.gram = gr;
+  D.gard = g;
+  D.ws = d.ws || []; D.ayat = d.ayat; D.sarf = d.sarf; D.codesList = d.codes; D.extraList = d.extra;
+  d.ayat.forEach(a => D.byRef[a.ref] = a);
+  [...d.codes, ...d.extra].forEach(([c, en, ur]) => { if (!D.code[c]) D.code[c] = [en, ur]; });
+  render();
+}).catch(e => { app.innerHTML = '<div class="load">Could not load the data. Please reload the page.</div>'; console.error(e); });
+</script>
+</body>
+</html>
