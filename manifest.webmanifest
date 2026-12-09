@@ -13,17 +13,17 @@
  "description": "Quran analysis (Nahw and Sarf) in the teacher's method",
  "icons": [
   {
-   "src": "icons/icon-192.png",
+   "src": "icons/icon-192-k1.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icons/icon-512.png",
+   "src": "icons/icon-512-k1.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icons/maskable-512.png",
+   "src": "icons/maskable-512-k1.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
