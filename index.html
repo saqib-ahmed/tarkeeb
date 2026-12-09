@@ -443,10 +443,11 @@ table.amtab td { text-align:center; padding:6px 8px; }
 const D = { ayat: [], byRef: {}, sarf: [], code: {}, tab: 'page' };
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
-const SURA = { 0: "Ta'awwudh", 1: 'Al-Fatiha', 2: 'Al-Baqarah', 3: 'Aal-Imran', 4: 'An-Nisa', 5: "Al-Ma'idah", 6: "Al-An'am", 7: "Al-A'raf" };
+const SURA = { 0: "Ta'awwudh", 1: 'Al-Fatiha', 2: 'Al-Baqarah', 3: 'Aal-Imran', 4: 'An-Nisa', 5: "Al-Ma'idah", 6: "Al-An'am", 7: "Al-A'raf", 8: "Al-Anfal" };
 const PARA1_TOTAL = 7 + 141;
 const PARAS = { 1: { ar: 'الٓمّٓ', range: 'Al-Fatiha · Al-Baqarah 1–141', total: 148 }, 2: { ar: 'سَیَقُوْلُ', range: 'Al-Baqarah 142–252', total: 111 }, 3: { ar: 'تِلْكَ الرُّسُلُ', range: 'Al-Baqarah 253–286 · Aal-Imran 1–92', total: 126 }, 4: { ar: 'لَنْ تَنَالُوا', range: 'Aal-Imran 93–200 · An-Nisa 1–23', total: 131 }, 5: { ar: 'وَالْمُحْصَنٰتُ', range: 'An-Nisa 24–147', total: 124 }, 6: { ar: 'لَا یُحِبُّ اللّٰهُ', range: 'An-Nisa 148–176 · Al-Ma\'idah 1–81', total: 110 }, 7: { ar: 'وَاِذَا سَمِعُوْا', range: 'Al-Ma\'idah 82–120 · Al-An\'am 1–110', total: 149 },
-  8: { ar: 'وَلَوْ اَنَّنَا', range: 'Al-An\'am 111–165 · Al-A\'raf 1–87', total: 142 } };
+  8: { ar: 'وَلَوْ اَنَّنَا', range: 'Al-An\'am 111–165 · Al-A\'raf 1–87', total: 142 },
+    9: { ar: 'قَالَ الْمَلَاُ', range: 'Al-A\'raf 88–206 · Al-Anfal 1–40', total: 159 } };
 
 /* ---------- small helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -748,7 +749,7 @@ function viewHome() {
       <a class="para" href="#para1"><div class="num">1</div><div style="flex:1"><div class="nm">Para 1 <span class="ar">الٓمّٓ</span></div>
         <div class="sub">Al-Fatiha · Al-Baqarah 1–141 · <b>${ready}</b> of ${PARA1_TOTAL} ayat in the app</div>
         <div class="prog"><div class="a" style="width:${pA}%"></div><div class="b" style="width:${pB}%"></div></div></div></a>
-      ${[2, 3, 4, 5, 6, 7, 8].map(n => { const P = PARAS[n], k = D.ayat.filter(a => a.p === n).length; return k
+      ${[2, 3, 4, 5, 6, 7, 8, 9].map(n => { const P = PARAS[n], k = D.ayat.filter(a => a.p === n).length; return k
         ? `<a class="para" href="#para${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · <b>${k}</b> of ${P.total} ayat in the app</div><div class="prog"><div class="b" style="width:${k / P.total * 100}%"></div></div></div></a>`
         : `<div class="para" style="opacity:.55"><div class="num">${n}</div><div style="flex:1"><div class="nm">Para ${n} <span class="ar">${P.ar}</span></div><div class="sub">${P.range} · later</div><div class="prog"></div></div></div>`; }).join('')}
     </div>
@@ -1843,7 +1844,7 @@ function render() {
   } else {
     D.cur = null; closeSheet();
     if (h === 'para1') { nav = 'para1'; html = viewPara(); }
-    else if (h === 'para2' || h === 'para3' || h === 'para4' || h === 'para5' || h === 'para6' || h === 'para7' || h === 'para8') { nav = 'para1'; html = viewParaN(+h.slice(4)); }
+    else if (h === 'para2' || h === 'para3' || h === 'para4' || h === 'para5' || h === 'para6' || h === 'para7' || h === 'para8' || h === 'para9') { nav = 'para1'; html = viewParaN(+h.slice(4)); }
     else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
     else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
