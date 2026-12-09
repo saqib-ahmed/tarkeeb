@@ -702,13 +702,14 @@ function back(h) { return `<a class="ic" href="${h}" aria-label="Back">‹</a>`;
 const PWA = (() => { try { return window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator; } catch (e) { return false; } })();
 let installEvt = null;
 if (PWA) {
-  navigator.serviceWorker.register('sw.js').then(reg => {
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing;
-      nw && nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) pwaToast('New version ready · نیا ورژن تیار ہے', 'Reload', () => location.reload());
-      });
-    });
+  // Always look for a new build (no HTTP cache for sw.js), on open and whenever the app comes back to the screen.
+  // A new build replaces the old cache and the page reloads itself once, so nobody is left on an old version.
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; pwaCard(); });
   window.addEventListener('appinstalled', () => { installEvt = null; pwaCard(); });
