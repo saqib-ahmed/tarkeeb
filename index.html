@@ -1658,7 +1658,8 @@ function viewAmrOne(key) {
 function viewWorksheets() {
   return bar(`${back('#home')}<div class="ttl">Worksheets <span class="ur">· ورک شیٹ</span></div>`) + `
   <div class="pad">
-  <div class="card wslist mt12">${D.ws.map(w => `<a href="#ws-${w.no}"><div class="num">${esc(w.no)}</div><div style="flex:1"><b>${esc(w.title)}</b><div class="sub">${w.items.length} items · <span class="ar" style="font-size:15px">${esc(w.items.filter(i => !i.grid).slice(0, 3).map(i => i.h).join(' · ') || w.items[0].h)}</span></div></div><button class="wspdf" onclick="wsDownload('${w.no}', event)" title="Download PDF">⬇ PDF</button><div class="go">›</div></a>`).join('')}</div>
+  <div class="card mt12" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>All worksheets in one PDF</b><div class="sub">1 – 25 · 26 (a)(b)(c) · 27 – 43 · 45 Dua-e-Istikhara <span class="ur">· سب ورک شیٹ ایک فائل میں</span></div></div><button class="wspdf" onclick="wsDownload('', event, 'All-Worksheets-solved.pdf')">⬇ PDF</button></div>
+  <div class="card wslist mt12">${D.ws.map(w => `<a href="#ws-${w.no}"><div class="num">${esc(w.no)}</div><div style="flex:1"><b>${esc(w.title)}</b>${w.no === '45' ? ' <span class="ur">· دعائے استخارہ</span>' : ''}<div class="sub">${w.items.length} items · <span class="ar" style="font-size:15px">${esc(w.items.filter(i => !i.grid).slice(0, 3).map(i => i.h).join(' · ') || w.items[0].h)}</span></div></div><button class="wspdf" onclick="wsDownload('${w.no}', event)" title="Download PDF">⬇ PDF</button><div class="go">›</div></a>`).join('')}</div>
   <div class="sub mt12">More worksheets will be added after you check these.</div></div>`;
 }
 function wsGridHTML(it) {
@@ -1689,9 +1690,9 @@ function wsMsg(html, keep) {
   m.innerHTML = html + '<button onclick="this.parentNode.remove()">✕</button>';
   clearTimeout(m._t); if (!keep) m._t = setTimeout(() => m.remove(), 6000);
 }
-function wsDownload(no, ev) {
+function wsDownload(no, ev, file) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-  const name = wsFile(no).replace(/\.odt$/, '.pdf'), pe = document.getElementById('d-wspdf');
+  const name = file || wsFile(no).replace(/\.odt$/, '.pdf'), pe = document.getElementById('d-wspdf');
   const blobSave = b => {
     const u = URL.createObjectURL(b), a = document.createElement('a');
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
