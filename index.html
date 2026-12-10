@@ -276,7 +276,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   #bookv .bvt { direction: rtl; padding: 16px 18px 60px; font-size: calc(22px * var(--pz)); line-height: 2.1; max-width: 900px; margin: 0 auto; }
   #bookv .bvt .ur { font-size: 16px; }
   #bookv mark { background: #ffe58a; border-radius: 4px; }
-  .gram .bkc.off { border-style: dashed; border-color: var(--teal); }
+  .gram .bkc.off { cursor: pointer; }
   .sheet.open { display: block; }
   .sheet .bg { position: absolute; inset: 0; background: rgba(20,25,23,.42); }
   .sheet .body { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 6px 14px 30px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
@@ -852,10 +852,9 @@ function gramFor(ay, c) {
     }
   }, { passive: true });
 })();
-// classical i'rab books stored in the app (books.json): read offline
-const OFFB = ['durr', 'nah', 'zaj', 'far', 'akh'];
-let BOOKS = null;
-async function loadBooks() { if (!BOOKS) BOOKS = await fetch('books.json').then(r => r.json()); return BOOKS; }
+// grammarians' texts stored in the app (books/p<para>.json): read offline
+const BOOKS = {};
+async function loadBooks(p) { if (!BOOKS[p]) BOOKS[p] = await fetch(`books/p${p}.json`).then(r => r.status === 404 ? { b: {}, t: [] } : r.ok ? r.json() : Promise.reject(0)); return BOOKS[p]; }
 function arRx(w) {
   const bare = String(w).replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '');
   if (bare.length < 2) return null;
@@ -864,13 +863,15 @@ function arRx(w) {
 }
 async function openBook(b, ref, wq) {
   const v = $('#bookv'); v.style.display = 'block';
-  v.innerHTML = `<div class="bvh"><button class="x" aria-label="Close">✕</button><span class="ur" style="font-size:15px">${esc(D.gram.books[b].full)}</span><span class="sp"></span><bdi dir="ltr">${esc(ref)}</bdi></div><div class="bvt ar">…</div>`;
+  const B = D.gram.books[b], [su, aa] = ref.split(':'), web = `https://tafsir.app/${B.s}/${su}/${aa}`;
+  v.innerHTML = `<div class="bvh"><button class="x" aria-label="Close">✕</button><span class="ur" style="font-size:15px">${esc(B.full)}</span><span class="sp"></span><bdi dir="ltr">${esc(ref)}</bdi></div><div class="bvt ar">…</div>`;
   let t;
-  try { const bk = await loadBooks(); const i = bk.b[b] && bk.b[b][ref]; t = i == null ? null : bk.t[i]; }
+  try { const ay = D.byRef[ref], bk = await loadBooks(ay && ay.p || 1); const i = bk.b[b] && bk.b[b][ref]; t = i == null ? null : bk.t[i]; }
   catch (e) { t = undefined; }
   const box = v.querySelector('.bvt');
-  if (t === undefined) { box.innerHTML = '<span class="ur">کتاب ابھی محفوظ نہیں ہوئی۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔</span>'; return; }
-  if (t == null) { box.innerHTML = '<span class="ur">اس کتاب میں اس آیت پر کچھ نہیں۔</span>'; return; }
+  const online = `<p class="ur" style="font-size:14px">انٹرنیٹ ہو تو یہاں پڑھیں: <a href="${web}" target="_blank" rel="noopener">الباحث القرآنی (tafsir.app)</a></p>`;
+  if (t === undefined) { box.innerHTML = '<p class="ur">کتابیں ابھی اس فون میں محفوظ نہیں ہوئیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔</p>' + online; return; }
+  if (t == null) { box.innerHTML = '<p class="ur">اس کتاب کی عبارت ابھی ایپ میں شامل نہیں ہوئی۔</p>' + online; return; }
   let h = esc(t).replace(/\n/g, '<br>');
   const rx = wq && arRx(wq); let first = true;
   if (rx) h = h.replace(rx, m => `<mark${first ? (first = false, ' id="bvm"') : ''}>${m}</mark>`);
@@ -885,9 +886,7 @@ function gramHTML(ay, c) {
   const gv = gramFor(ay, c); if (!gv) return '';
   const B = D.gram.books, [su, aa] = ay.ref.split(':');
   const wq = esc(c.wt || (ay.cols.find(x => x.w === c.w) || {}).wt || c.ar || '');
-  const chips = bs => bs.map(b => OFFB.includes(b)
-    ? `<a class="bkc off" href="#" data-book="${b}" data-ref="${ay.ref}" data-wq="${wq}" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`
-    : `<a class="bkc" href="https://tafsir.app/${B[b].s}/${su}/${aa}" target="_blank" rel="noopener" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
+  const chips = bs => bs.map(b => `<a class="bkc off" href="#" data-book="${b}" data-ref="${ay.ref}" data-wq="${wq}" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
   const NUM = '۱۲۳۴۵۶۷۸۹';
   const opts = (gv.o || []).map((o, k) => `<div class="go${o.t ? ' t' : ''}">
       <span class="num">${gv.o.length > 1 ? NUM[k] || k + 1 : '✓'}</span>
@@ -900,9 +899,9 @@ function gramHTML(ay, c) {
   return `<div class="lbl">Grammarians · <span class="ur">نحویوں کی آراء</span>${gv.o && gv.o.length > 1 ? ` <bdi dir="ltr">· ${gv.o.length} views</bdi>` : ''}</div>
     <div class="gram">${opts}${more ? `<div class="gmore"><div class="h ur">مزید</div>${more}</div>` : ''}
     ${none ? `<div class="gnone ur">ان کتابوں میں اس آیت پر کوئی نحوی بحث نہیں ملی: ${none}</div>` : ''}
-    ${D.gram.ayat[ay.ref].lubDurr ? `<div class="gnone ur">اللباب (ابن عادل) اس آیت پر زیادہ تر الدر المصون ہی کی عبارت نقل کرتا ہے: <a class="bkc" href="https://tafsir.app/lubab/${su}/${aa}" target="_blank" rel="noopener">اللباب</a></div>` : ''}
-    <div class="gnone ur">پوری عبارت پڑھیں (انٹرنیٹ کے بغیر): ${chips(OFFB)}</div>
-    <div class="gnone" dir="ltr" style="text-align:right">Books with a dotted border open here, offline. The others open on tafsir.app (needs internet).</div></div>`;
+    ${D.gram.ayat[ay.ref].lubDurr ? `<div class="gnone ur">اللباب (ابن عادل) اس آیت پر زیادہ تر الدر المصون ہی کی عبارت نقل کرتا ہے: ${chips(['lub'])}</div>` : ''}
+    <div class="gnone ur">پوری عبارت پڑھیں (انٹرنیٹ کے بغیر): ${chips(Object.keys(B))}</div>
+    <div class="gnone" dir="ltr" style="text-align:right">Tap a book to read its full text here, also without internet.</div></div>`;
 }
 function rowsHTML(ay, idx, merge) {
   const KEYS = ['t', 'n', 'g', 'd', 'c', 'r'], span = {};
