@@ -856,10 +856,12 @@ function gramFor(ay, c) {
 const BOOKS = {};
 async function loadBooks(p) { if (!BOOKS[p]) BOOKS[p] = await fetch(`books/p${p}.json`).then(r => r.status === 404 ? { b: {}, t: [] } : r.ok ? r.json() : Promise.reject(0)); return BOOKS[p]; }
 function arRx(w) {
-  const bare = String(w).replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '');
+  const parts = String(w).split(/\s+/).map(x => x.replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '')).filter(Boolean);
+  const bare = parts.join('');
   if (bare.length < 2) return null;
   const cls = ch => ({ 'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]', 'ی': '[یيى]', 'ي': '[یيى]', 'ى': '[یيىا]', 'ک': '[کك]', 'ك': '[کك]', 'ہ': '[هہة]', 'ه': '[هہة]', 'ة': '[ةهہت]', 'ۃ': '[ةهہت]' }[ch] || ch);
-  return new RegExp([...bare].map(cls).join('[\u064B-\u065F\u0670\u0640]*'), 'g');
+  const M = '[\u064B-\u065F\u0670\u0640]*';
+  return new RegExp(parts.map(p => [...p].map(cls).join(M)).join(M + '\\s*' + M), 'g');   // a header can hold two words (لَّنْ یُّصِیْبَنَاۤ)
 }
 async function openBook(b, ref, wq) {
   const v = $('#bookv'); v.style.display = 'block';
@@ -899,7 +901,6 @@ function gramHTML(ay, c) {
   return `<div class="lbl">Grammarians · <span class="ur">نحویوں کی آراء</span>${gv.o && gv.o.length > 1 ? ` <bdi dir="ltr">· ${gv.o.length} views</bdi>` : ''}</div>
     <div class="gram">${opts}${more ? `<div class="gmore"><div class="h ur">مزید</div>${more}</div>` : ''}
     ${none ? `<div class="gnone ur">ان کتابوں میں اس آیت پر کوئی نحوی بحث نہیں ملی: ${none}</div>` : ''}
-    ${D.gram.ayat[ay.ref].lubDurr ? `<div class="gnone ur">اللباب (ابن عادل) اس آیت پر زیادہ تر الدر المصون ہی کی عبارت نقل کرتا ہے: ${chips(['lub'])}</div>` : ''}
     <div class="gnone ur">پوری عبارت پڑھیں (انٹرنیٹ کے بغیر): ${chips(Object.keys(B))}</div>
     <div class="gnone" dir="ltr" style="text-align:right">Tap a book to read its full text here, also without internet.</div></div>`;
 }
