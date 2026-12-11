@@ -10,20 +10,28 @@
  "theme_color": "#0b6b5d",
  "lang": "ur",
  "dir": "auto",
- "description": "Quran analysis (Nahw and Sarf) in the teacher's method",
+ "description": "Quran Nahw and Sarf, word by word",
  "icons": [
   {
-   "src": "icons/icon-192-k1.png",
+   "src": "icons/icon-192-k2.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/icon-512-k1.png",
+   "src": "icons/icon-512-k2.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/maskable-512-k1.png",
+   "src": "icons/maskable-192-k2.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512-k2.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
