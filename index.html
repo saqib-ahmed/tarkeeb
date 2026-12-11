@@ -47,6 +47,13 @@
   .logo .ur { font-size: 20px; margin-left: 6px; }
   .pad { padding: 12px 14px; }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+  .sbanner { margin: 18px 0 4px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, #0f6b5c14, #0f6b5c08); border: 1px solid #0f6b5c33; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sbanner .ar { font-size: 24px; color: var(--teal); line-height: 1.6; }
+  .sbanner .en { font-size: 12.5px; font-weight: 700; color: var(--mut); }
+  .seg2 { display: flex; gap: 6px; margin: 16px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+  .seg2 button { flex: 1; padding: 8px 6px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--mut); }
+  .seg2 button.on { background: var(--teal); color: #fff; }
+  .seg2 .ur { font-size: 14px; }
   .lbl { font-size: 12.5px; font-weight: 700; color: var(--mut); letter-spacing: .03em; text-transform: uppercase; margin: 16px 2px 6px; }
   .lbl .ur { font-size: 13px; text-transform: none; letter-spacing: 0; line-height: 1.5; }
   .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
@@ -440,16 +447,48 @@ table.amtab td { text-align:center; padding:6px 8px; }
 
 <script>
 'use strict';
-const D = { ayat: [], byRef: {}, sarf: [], code: {}, tab: 'page' };
+const D = { ayat: [], byRef: {}, sarf: [], code: {}, tab: 'page', pm: null, from: null };
+try { D.pm = localStorage.getItem('tarkeeb.pm'); } catch (e) {}
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
 const SURA = { 0: "Ta'awwudh", 1: 'Al-Fatiha', 2: 'Al-Baqarah', 3: 'Aal-Imran', 4: 'An-Nisa', 5: "Al-Ma'idah", 6: "Al-An'am", 7: "Al-A'raf", 8: "Al-Anfal", 9: "At-Tawbah", 10: "Yunus", 11: "Hud" };
 const PARA1_TOTAL = 7 + 141;
-const PARAS = { 1: { ar: 'الٓمّٓ', range: 'Al-Fatiha · Al-Baqarah 1–141', total: 148 }, 2: { ar: 'سَیَقُوْلُ', range: 'Al-Baqarah 142–252', total: 111 }, 3: { ar: 'تِلْكَ الرُّسُلُ', range: 'Al-Baqarah 253–286 · Aal-Imran 1–92', total: 126 }, 4: { ar: 'لَنْ تَنَالُوا', range: 'Aal-Imran 93–200 · An-Nisa 1–23', total: 131 }, 5: { ar: 'وَالْمُحْصَنٰتُ', range: 'An-Nisa 24–147', total: 124 }, 6: { ar: 'لَا یُحِبُّ اللّٰهُ', range: 'An-Nisa 148–176 · Al-Ma\'idah 1–81', total: 110 }, 7: { ar: 'وَاِذَا سَمِعُوْا', range: 'Al-Ma\'idah 82–120 · Al-An\'am 1–110', total: 149 },
+// Indo-Pak para boundaries (each para starts with the word it is named after): 3:92 لَنْ تَنَالُوْا, 5:83 وَاِذَا سَمِعُوْا, 9:94 یَعْتَذِرُوْنَ
+const PARAS = { 1: { ar: 'الٓمّٓ', range: 'Al-Fatiha · Al-Baqarah 1–141', total: 148 }, 2: { ar: 'سَیَقُوْلُ', range: 'Al-Baqarah 142–252', total: 111 }, 3: { ar: 'تِلْكَ الرُّسُلُ', range: 'Al-Baqarah 253–286 · Aal-Imran 1–91', total: 125 }, 4: { ar: 'لَنْ تَنَالُوا', range: 'Aal-Imran 92–200 · An-Nisa 1–23', total: 132 }, 5: { ar: 'وَالْمُحْصَنٰتُ', range: 'An-Nisa 24–147', total: 124 }, 6: { ar: 'لَا یُحِبُّ اللّٰهُ', range: 'An-Nisa 148–176 · Al-Ma\'idah 1–82', total: 111 }, 7: { ar: 'وَاِذَا سَمِعُوْا', range: 'Al-Ma\'idah 83–120 · Al-An\'am 1–110', total: 148 },
   8: { ar: 'وَلَوْ اَنَّنَا', range: 'Al-An\'am 111–165 · Al-A\'raf 1–87', total: 142 },
-    9: { ar: 'قَالَ الْمَلَاُ', range: 'Al-A\'raf 88–206 · Al-Anfal 1–40', total: 159 },
-    10: { ar: 'وَاعْلَمُوْٓا', range: 'Al-Anfal 41–75 · At-Tawbah 1–92', total: 127 },
-    11: { ar: 'یَعْتَذِرُوْنَ', range: 'At-Tawbah 93–129 · Yunus 1–109 · Hud 1–5', total: 151 } };
+  9: { ar: 'قَالَ الْمَلَاُ', range: 'Al-A\'raf 88–206 · Al-Anfal 1–40', total: 159 },
+  10: { ar: 'وَاعْلَمُوْٓا', range: 'Al-Anfal 41–75 · At-Tawbah 1–93', total: 128 },
+  11: { ar: 'یَعْتَذِرُوْنَ', range: 'At-Tawbah 94–129 · Yunus 1–109 · Hud 1–5', total: 150 } };
+const SURA_AR = { 1: 'سُوْرَةُ الْفَاتِحَةِ', 2: 'سُوْرَةُ الْبَقَرَةِ', 3: 'سُوْرَةُ اٰلِ عِمْرٰنَ', 4: 'سُوْرَةُ النِّسَآءِ', 5: 'سُوْرَةُ الْمَآىِٕدَةِ', 6: 'سُوْرَةُ الْاَنْعَامِ', 7: 'سُوْرَةُ الْاَعْرَافِ', 8: 'سُوْرَةُ الْاَنْفَالِ', 9: 'سُوْرَةُ التَّوْبَةِ', 10: 'سُوْرَةُ یُوْنُسَ', 11: 'سُوْرَةُ هُوْدٍ' };
+const SURA_N = { 1: 7, 2: 286, 3: 200, 4: 176, 5: 120, 6: 165, 7: 206, 8: 75, 9: 129, 10: 109, 11: 123 };
+// one heading per surah inside a list of ayat; a surah that starts here also gets its name banner
+function bySurah(L, row, paraOf) {
+  const out = []; let cur = null;
+  L.forEach(a => { if (!cur || cur.s !== a.s || (paraOf && cur.p !== a.p)) { cur = { s: a.s, p: a.p, L: [] }; out.push(cur); } cur.L.push(a); });
+  return out.map(g => {
+    const f = g.L[0], l = g.L[g.L.length - 1], start = f.a === 1 && g.s > 0;
+    const name = g.s === 0 ? "Ta'awwudh" : `${SURA[g.s]} ${g.s}:${f.a}${l.a !== f.a ? '–' + l.a : ''}`;
+    return `${start ? `<div class="sbanner"><span class="ar">${SURA_AR[g.s] || ''}</span><span class="en">${SURA[g.s]} · ${SURA_N[g.s] || ''} ayat</span></div>` : ''}
+      <div class="lbl">${paraOf ? `Para ${g.p} · ` : ''}${name}</div><div class="card al">${g.L.map(row).join('')}</div>`;
+  }).join('');
+}
+function surahListHTML(ss) {
+  return ss.map(n => { const k = D.ayat.filter(a => a.s === n).length, T = SURA_N[n];
+    return `<a class="para" href="#surah${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">${SURA[n]} <span class="ar">${SURA_AR[n]}</span></div><div class="sub"><b>${k}</b> of ${T} ayat in the app</div><div class="prog"><div class="b" style="width:${k / T * 100}%"></div></div></div></a>`; }).join('');
+}
+function viewSurahs() {
+  return bar(`${back('#home')}<div class="ttl">Surahs <span class="ur" style="font-size:16px">· سورتیں</span></div>`) + `<div class="pad"><div class="card">${surahListHTML(Object.keys(SURA_AR).map(Number))}</div></div>`;
+}
+function viewSurah(n) {
+  const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${shortRef(a.ref)}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}</span><span class="w">${a.cols.length} pieces</span></a>`;
+  const L = D.ayat.filter(a => a.s === n);
+  D.from = '#surah' + n;
+  return bar(`${back('#home')}<div class="ttl">${SURA[n]} <span class="ar" style="font-size:21px;color:var(--teal)">${SURA_AR[n]}</span></div>`) + `
+  <div class="pad">${bySurah(L, row, true)}
+    ${L.length < SURA_N[n] ? `<div class="card"><div class="later">⏳ <span>${SURA_N[n] - L.length} ayat still being made.</span><span class="ur">ابھی بن رہی ہیں</span></div></div>` : ''}</div>`;
+}
+
+
 
 /* ---------- small helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -746,8 +785,9 @@ function viewHome() {
       <div class="go">›</div>
     </a>
     <a class="search mt12" href="#search">🔍 <span>Word, root or code</span><span class="ur" style="font-size:13px;line-height:1.7">· لفظ، مادہ یا کوڈ</span></a>
-    <div class="lbl">Paras · <span class="ur">پارے</span></div>
-    <div class="card">
+    <div class="seg2" id="pmode"><button data-pm="para" class="${D.pm !== 'surah' ? 'on' : ''}">Paras · <span class="ur">پارے</span></button><button data-pm="surah" class="${D.pm === 'surah' ? 'on' : ''}">Surahs · <span class="ur">سورتیں</span></button></div>
+    ${D.pm === 'surah' ? `<div class="card">${surahListHTML(Object.keys(SURA_AR).map(Number))}</div>` : ''}
+    <div class="card" ${D.pm === 'surah' ? 'style="display:none"' : ''}>
       <a class="para" href="#para1"><div class="num">1</div><div style="flex:1"><div class="nm">Para 1 <span class="ar">الٓمّٓ</span></div>
         <div class="sub">Al-Fatiha · Al-Baqarah 1–141 · <b>${ready}</b> of ${PARA1_TOTAL} ayat in the app</div>
         <div class="prog"><div class="a" style="width:${pA}%"></div><div class="b" style="width:${pB}%"></div></div></div></a>
@@ -776,25 +816,23 @@ function viewHome() {
 function viewParaN(n) {
   const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${shortRef(a.ref)}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}</span><span class="w">${a.cols.length} pieces</span></a>`;
   const L = D.ayat.filter(a => a.p === n), P = PARAS[n];
+  D.from = null;
   return bar(`${back('#home')}<div class="ttl">Para ${n} <span class="ar" style="font-size:21px;color:var(--teal)">${P.ar}</span></div>`) + `
   <div class="pad">
-    <div class="lbl">${L.length ? refName(L[0].ref) + ' – ' + L[L.length - 1].a : ''}</div>
-    <div class="card al">${L.map(row).join('')}</div>
+    ${bySurah(L, row)}
     ${L.length < P.total ? `<div class="lbl">${P.range}</div><div class="card"><div class="later">⏳ <span>${P.total - L.length} ayat still being made.</span><span class="ur">ابھی بن رہی ہیں</span></div></div>` : ''}
   </div>`;
 }
 function viewPara() {
   const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${shortRef(a.ref)}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}</span><span class="w">${a.cols.length} pieces</span></a>`;
-  const mine = D.ayat.filter(a => a.src === 'teacher'), draft = D.ayat.filter(a => a.src !== 'teacher' && (a.p || 1) === 1);
-  const lastA = draft[draft.length - 1];
+  const L = D.ayat.filter(a => (a.p || 1) === 1);
+  const lastA = L[L.length - 1];
+  D.from = null;
   return bar(`${back('#home')}<div class="ttl">Para 1 <span class="ar" style="font-size:21px;color:var(--teal)">الٓمّٓ</span></div>`) + `
   <div class="pad">
-    <div class="lbl">Al-Fatiha · Al-Baqarah 1–22</div>
-    <div class="card al">${mine.map(row).join('')}</div>
-    <div class="lbl">Al-Baqarah ${draft[0].a}–${lastA.a}</div>
-    <div class="card al">${draft.map(row).join('')}</div>
-    <div class="lbl">Al-Baqarah ${lastA.a + 1}–141</div>
-    <div class="card"><div class="later">⏳ <span>Not made yet.</span><span class="ur">ابھی نہیں بنیں</span></div></div>
+    ${bySurah(L, row)}
+    ${lastA.s === 2 && lastA.a < 141 ? `<div class="lbl">Al-Baqarah ${lastA.a + 1}–141</div>
+    <div class="card"><div class="later">⏳ <span>Not made yet.</span><span class="ur">ابھی نہیں بنیں</span></div></div>` : ''}
   </div>`;
 }
 
@@ -906,12 +944,19 @@ function gramHTML(ay, c) {
 }
 function rowsHTML(ay, idx, merge) {
   const KEYS = ['t', 'n', 'g', 'd', 'c', 'r'], span = {};
-  idx.forEach(j => { let k = 1; while (merge && k < 6 && !ay.cols[j][KEYS[k]]) k++; span[j] = ay.cols[j].t ? k : 1; });
+  const last = {};
+  idx.forEach(j => {
+    let k = 1; while (merge && k < 6 && !ay.cols[j][KEYS[k]]) k++; span[j] = ay.cols[j].t ? k : 1;
+    // the last filled box reaches down over empty boxes below it (و / صلہ), so no box stays empty
+    let e = 5; while (merge && span[j] < 6 && e > span[j] && !ay.cols[j][KEYS[e]]) e--; last[j] = span[j] < 6 ? e : 5;
+  });
   let h = '';
   KEYS.forEach((k, r) => {
-    h += '<tr>' + idx.filter(j => r === 0 || r >= span[j]).map(j => {
-      const td = cellHTML(ay.cols[j][k], k, j, isVerb(ay.cols[j]));
-      return r === 0 && span[j] > 1 ? td.replace('<td', `<td rowspan="${span[j]}"`) : td;
+    h += '<tr>' + idx.filter(j => (r === 0 || r >= span[j]) && r <= last[j]).map(j => {
+      let td = cellHTML(ay.cols[j][k], k, j, isVerb(ay.cols[j]));
+      if (r === 0 && span[j] > 1) td = td.replace('<td', `<td rowspan="${span[j]}"`);
+      else if (r === last[j] && last[j] < 5 && r > 0) td = td.replace('<td', `<td rowspan="${6 - r}"`);
+      return td;
     }).join('') + '</tr>';
   });
   return h;
@@ -993,9 +1038,11 @@ function viewAyah(ay, w) {
   // sarf chips for this ayah
   const seen = ayahSarf(ay);
   const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('');
-  return bar(`${back('#para' + (ay.p || 1))}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
+  const backTo = D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
+  return bar(`${back(backTo)}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
       ${prev ? `<a class="ic" href="${refHash(prev.ref)}" aria-label="Previous">‹</a>` : ''}${next ? `<a class="ic" href="${refHash(next.ref)}" aria-label="Next">›</a>` : ''}`) + `
   <div class="pad">
+    ${ay.a === 1 && ay.s > 0 ? `<div class="sbanner"><span class="ar">${SURA_AR[ay.s] || ''}</span><span class="en">${SURA[ay.s]} · ${SURA_N[ay.s] || ''} ayat</span></div>` : ''}
     <div class="ayah ar">${esc(ay.text)} ${ay.s > 0 ? `<span class="n">${ay.a}</span>` : ''}</div>
     ${D.tab === 'page' ? (ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : '') : `<div class="card trn">${trLines(ay.tr)}${ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : ''}</div>`}
     <div class="tabs mt12" id="tabs"><button data-t="page" class="${D.tab === 'page' ? 'on' : ''}">Nahw · <span class="ur">نحو</span></button><button data-t="sarf" class="${D.tab === 'sarf' ? 'on' : ''}">Sarf · <span class="ur">صرف</span></button></div>
@@ -1847,6 +1894,8 @@ function render() {
     D.cur = null; closeSheet();
     if (h === 'para1') { nav = 'para1'; html = viewPara(); }
     else if (h === 'para2' || h === 'para3' || h === 'para4' || h === 'para5' || h === 'para6' || h === 'para7' || h === 'para8' || h === 'para9' || h === 'para10' || h === 'para11') { nav = 'para1'; html = viewParaN(+h.slice(4)); }
+    else if (h === 'surahs') { nav = 'para1'; html = viewSurahs(); }
+    else if (/^surah\d+$/.test(h) && SURA_AR[+h.slice(5)]) { nav = 'para1'; html = viewSurah(+h.slice(5)); }
     else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
     else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
@@ -1879,6 +1928,8 @@ function wire(nav) {
   }
 }
 app.addEventListener('click', ev => {
+  const pm = ev.target.closest('[data-pm]');
+  if (pm) { D.pm = pm.dataset.pm; store('pm', D.pm); render(); return; }
   const t = ev.target.closest('[data-i],[data-t],[data-sarf],[data-gk]');
   if (!t) return;
   if (t.dataset.t) {
