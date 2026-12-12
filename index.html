@@ -1207,8 +1207,8 @@ function exControls() {
   else if (E.k === 'jar') opts = `<div class="exrow">${b(!E.v, 'data-exv=""', '<span class="ur">سب</span>')}${EX_JAR.map(x => b(E.v === x, `data-exv="${x}"`, `<span class="ar">${x}</span>`)).join('')}</div>`;
   else if (E.k === 'idafi') opts = `<div class="exrow">${[['', 'سب'], ['n', 'اسم + اسم'], ['p', 'اسم + ضمیر']].map(([k, u]) => b(E.v === k, `data-exv="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>`;
   return `<div class="exrow">${EX_KIND.map(([k, u, e]) => b(E.k === k, `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>${opts}
-    <div class="exrow"><label class="exsel">Para <select id="exp"><option value="0">All · سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
-    ${b(E.short, 'data-exs="1"', 'Short ayat first · <span class="ur">چھوٹی آیات پہلے</span>')}</div>`;
+    <div class="exrow"><label class="exsel">Para <select id="exp"><option value="0">سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+    ${b(E.short, 'data-exs="1"', '<span class="ur">چھوٹی آیات پہلے</span>')}</div>`;
 }
 function viewEx() {
   return bar(`${back('#home')}<div class="ttl">Find examples <span class="ur">· مثالیں تلاش کریں</span></div>`) + `
