@@ -263,6 +263,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .ext { display: block; direction: rtl; text-align: right; font-size: 21px; line-height: 2; color: var(--ink); text-decoration: none; margin-top: 4px; }
   .ext mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 2px; }
   .exmore { width: 100%; border: 1px solid var(--teal); background: #fff; color: var(--teal); border-radius: 12px; padding: 8px; font: inherit; margin: 4px 0 16px; cursor: pointer; }
+  #pwaslot .pwacard { margin: 0 0 12px; width: 100%; text-align: left; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; }
   .chip { background: #fff; border: 1px solid var(--teal); color: var(--teal); border-radius: 999px; padding: 0 12px; font-family: 'AlQalam'; font-size: 19px; line-height: 1.8; }
   .pn { display: flex; justify-content: space-between; gap: 8px; }
@@ -810,6 +811,7 @@ function viewHome() {
   const pA = mineN / PARA1_TOTAL * 100, pB = draftN / PARA1_TOTAL * 100;
   return bar(`<span class="logo">Tarkeeb<span class="ur">· ترکیب</span></span><span class="sp"></span>`) + `
   <div class="pad">
+    <div id="pwaslot">${pwaInstallHTML()}</div>
     <a class="card cont" href="${refHash(lastAy.ref)}">
       <div><div class="k">${last ? 'CONTINUE' : 'START'} · <span class="ur" style="font-size:12px">${last ? 'جہاں سے چھوڑا تھا' : 'یہاں سے شروع کریں'}</span></div>
       <div class="big">${refName(lastAy.ref)}</div><div style="font-size:13px;opacity:.85">Para ${lastAy.p || 1} · ${lastAy.cols.length} pieces</div></div>
@@ -833,7 +835,6 @@ function viewHome() {
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Whole Para 1 in your colours · filter one colour at a time</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#qg"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📚</div><div style="flex:1"><b style="font-size:16px">گردان</b> <span class="ur" style="font-size:15px">· قرآن کے تمام افعال</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Every verb in the Quran, root by root, with search</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
-    <div id="pwaslot">${pwaInstallHTML()}</div>
     <a class="card cpcard mt12" href="#amr"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🗣️</div><div style="flex:1"><b style="font-size:16px">Command · -ve Command</b> <span class="ur" style="font-size:15px">· امر و نہی</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Quran commands of simple verbs, with the full process</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#ws"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📝</div><div style="flex:1"><b style="font-size:16px">Solved worksheets</b> <span class="ur" style="font-size:15px">· حل شدہ ورک شیٹ</span>
