@@ -254,6 +254,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .exrow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
   .exrow button .ur { font-size: 15px; line-height: 1.9; } .exrow button .ar { font-size: 20px; line-height: 1.5; }
   .exrow button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .exlab { font-size: 14px; color: var(--mut); direction: rtl; text-align: right; margin: 6px 2px 2px; line-height: 1.9; }
   .exsel select { font: inherit; font-size: 14px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; }
   .exr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; }
   .exh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1147,38 +1148,33 @@ const EX_BAAB = ['ن', 'ض', 'س', 'ف', 'ک', 'ح', 'افعال', 'تفعیل',
 const EX_JAR = ['بِ', 'لِ', 'مِنْ', 'فِیْ', 'عَلٰی', 'اِلٰی', 'عَنْ', 'كَ'];
 const EX_KIND = [['baab', 'باب', 'Baab'], ['jar', 'مرکبِ جاری', 'Jar + majroor'], ['idafi', 'مرکبِ اضافی', 'Mudaf + mudaf ilayh'], ['tawseefi', 'مرکبِ توصیفی', 'Mawsoof + sifah']];
 const EX_FORM = [['', 'سب', 'All'], ['madi', 'ماضی', 'Past'], ['mudari', 'مضارع', 'Present'], ['amr', 'امر', 'Command'], ['nahi', 'نہی', '-ve Command']];
-D.ex = D.ex || { k: 'baab', v: 'افعال', f: '', p: 0, short: false, n: 40 };
+D.ex = { ks: ['baab'], baab: [], form: [], jar: [], idafi: [], p: 0, short: false, n: 40 };
 function exGroups(a) { const gs = []; a.cols.forEach((c, j) => { const w = c.w ?? j; if (!gs.length || gs[gs.length - 1].w !== w) gs.push({ w, t: c.wt || c.ar }); }); return gs; }
-function exMatches(a) {
+const exIn = (arr, v) => !arr.length || arr.includes(v);
+function exMatches(a, k) {
   const E = D.ex, out = [], cs = a.cols, W = j => cs[j].w ?? j;
   cs.forEach((c, j) => {
     const r = c.r || '', t = c.t || '';
-    if (E.k === 'baab') {
-      if (!isVerb(c) || (BAAB_ALIAS[c.d] || c.d) !== E.v) return;
-      if (E.f === 'madi' && !/VP/.test(t)) return;
-      if (E.f === 'mudari' && !/VM/.test(t)) return;
-      if (E.f === 'amr' && !/^COM/.test(t)) return;
-      if (E.f === 'nahi' && !/^-veCOM/.test(t)) return;
-      out.push({ j, ws: [W(j)], lab: [...(c.g || '')].filter(x => x.trim()).join(' ') });
-    } else if (E.k === 'jar') {
+    if (k === 'baab') {
+      if (!isVerb(c) || !exIn(E.baab, BAAB_ALIAS[c.d] || c.d)) return;
+      const f = /^-veCOM/.test(t) ? 'nahi' : /^COM/.test(t) ? 'amr' : /VP/.test(t) ? 'madi' : /VM/.test(t) ? 'mudari' : '';
+      if (!exIn(E.form, f)) return;
+      out.push({ j, ws: [W(j)] });
+    } else if (k === 'jar') {
       const m = r.match(/^(.+) bc$/); if (!m) return;
-      if (E.v && norm(m[1]) !== norm(E.v)) return;
+      if (E.jar.length && !E.jar.some(v => norm(v) === norm(m[1]))) return;
       let h = j - 1; while (h >= 0 && cs[h].t !== 'HJ') h--;
-      const a0 = h >= 0 && j - h <= 3 ? W(h) : W(j);
-      out.push({ j, ws: range(a0, W(j)) });
-    } else if (E.k === 'idafi') {
+      out.push({ j, ws: range(h >= 0 && j - h <= 3 ? W(h) : W(j), W(j)) });
+    } else if (k === 'idafi') {
       if (r !== 'Psr' || j === 0) return;
-      const pron = /^(AP|DP)/.test(t);
-      if (E.v === 'n' && pron) return;
-      if (E.v === 'p' && !pron) return;
+      if (!exIn(E.idafi, /^(AP|DP)/.test(t) ? 'p' : 'n')) return;
       out.push({ j, ws: range(W(j - 1), W(j)) });
-    } else if (E.k === 'tawseefi') {
+    } else if (k === 'tawseefi') {
       if (!/^Sifah/.test(r) || r === 'Sifah اَیُّ') return;
       const nm = norm(r.slice(6));
       let h = nm ? -1 : j - 1; if (nm) { for (let q = j - 1; q >= Math.max(0, j - 8); q--) if (norm(cs[q].ar) === nm || norm(cs[q].wt || '') === nm) { h = q; break; } }
       if (h < 0) return;                    // the موصوف is in another ayah: not a whole example here
-      const ws = W(j) - W(h) <= 4 ? range(W(h), W(j)) : [W(h), W(j)];
-      out.push({ j, ws });
+      out.push({ j, ws: W(j) - W(h) <= 4 ? range(W(h), W(j)) : [W(h), W(j)] });
     }
   });
   return out;
@@ -1186,7 +1182,13 @@ function exMatches(a) {
 function range(a, b) { const r = []; for (let i = Math.min(a, b); i <= Math.max(a, b); i++) r.push(i); return r; }
 function exResults() {
   const E = D.ex; let rows = [];
-  D.ayat.forEach(a => { if (a.s < 1 || (E.p && a.p !== E.p)) return; const m = exMatches(a); if (m.length) rows.push({ a, m, n: exGroups(a).length }); });
+  if (!E.ks.length) return '<div class="empty">Choose at least one type above.<span class="ur">اوپر سے کم از کم ایک قسم چنیں</span></div>';
+  D.ayat.forEach(a => {
+    if (a.s < 1 || (E.p && a.p !== E.p)) return;
+    let all = [];
+    for (const k of E.ks) { const m = exMatches(a, k); if (!m.length) return; all = all.concat(m); }
+    rows.push({ a, m: all, n: exGroups(a).length });
+  });
   const total = rows.reduce((x, r) => x + r.m.length, 0);
   if (E.short) rows.sort((x, y) => x.n - y.n);
   if (!rows.length) return '<div class="empty">Nothing found.<span class="ur">کچھ نہیں ملا</span></div>';
@@ -1196,18 +1198,20 @@ function exResults() {
     const txt = gs.map((g, i) => on.has(i) ? `<mark>${esc(g.t)}</mark>` : esc(g.t)).join(' ');
     return `<div class="exr"><div class="exh"><a class="rf" href="${refHash(a.ref)}">${refName(a.ref)}</a><span class="exps">${phr}</span></div><a class="ext ar" href="${refHash(a.ref)}">${txt}</a></div>`;
   }).join('');
-  return `<div class="src" style="margin:8px 2px">${rows.length} ayat · ${total} examples${E.short ? ' · short ayat first' : ''}</div>${list}` +
+  return `<div class="src" style="margin:8px 2px">${rows.length} ayat · ${total} examples</div>${list}` +
     (rows.length > E.n ? `<button class="exmore" id="exmore">Show more · <span class="ur">مزید دکھائیں</span> (${rows.length - E.n})</button>` : '');
 }
 function exControls() {
   const E = D.ex, b = (on, attr, html) => `<button class="${on ? 'on' : ''}" ${attr}>${html}</button>`;
+  const row = (key, list, cls) => `<div class="exrow">${b(!E[key].length, `data-exa="${key}"`, '<span class="ur">سب</span>')}${list.map(([v, u]) => b(E[key].includes(v), `data-ext="${key}" data-exv="${v}"`, `<span class="${cls || 'ur'}">${u}</span>`)).join('')}</div>`;
+  const head = u => `<div class="exlab ur">${u}</div>`;
   let opts = '';
-  if (E.k === 'baab') opts = `<div class="exrow">${EX_BAAB.map(x => b(E.v === x, `data-exv="${x}"`, `<span class="ur">${x}</span>`)).join('')}</div>
-      <div class="exrow">${EX_FORM.map(([k, u, e]) => b(E.f === k, `data-exf="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>`;
-  else if (E.k === 'jar') opts = `<div class="exrow">${b(!E.v, 'data-exv=""', '<span class="ur">سب</span>')}${EX_JAR.map(x => b(E.v === x, `data-exv="${x}"`, `<span class="ar">${x}</span>`)).join('')}</div>`;
-  else if (E.k === 'idafi') opts = `<div class="exrow">${[['', 'سب'], ['n', 'اسم + اسم'], ['p', 'اسم + ضمیر']].map(([k, u]) => b(E.v === k, `data-exv="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>`;
-  return `<div class="exrow">${EX_KIND.map(([k, u, e]) => b(E.k === k, `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>${opts}
-    <div class="exrow"><label class="exsel">Para <select id="exp"><option value="0">سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+  if (E.ks.includes('baab')) opts += head('باب') + row('baab', EX_BAAB.map(x => [x, x])) + row('form', EX_FORM.slice(1).map(([k, u]) => [k, u]));
+  if (E.ks.includes('jar')) opts += head('حرفِ جار') + row('jar', EX_JAR.map(x => [x, x]), 'ar');
+  if (E.ks.includes('idafi')) opts += head('مرکبِ اضافی') + row('idafi', [['n', 'اسم + اسم'], ['p', 'اسم + ضمیر']]);
+  return `<div class="exlab ur">ایک یا زیادہ چنیں: سب چنی ہوئی چیزیں ایک ہی آیت میں ہوں گی</div>
+    <div class="exrow">${EX_KIND.map(([k, u]) => b(E.ks.includes(k), `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>${opts}
+    <div class="exrow"><label class="exsel"><span class="ur">پارہ</span> <select id="exp"><option value="0">سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
     ${b(E.short, 'data-exs="1"', '<span class="ur">چھوٹی آیات پہلے</span>')}</div>`;
 }
 function viewEx() {
@@ -1216,12 +1220,13 @@ function viewEx() {
 }
 function exWire() {
   const pad = document.querySelector('#exc'); if (!pad) return;
-  const redo = () => { $('#exc').innerHTML = exControls(); $('#exres').innerHTML = exResults(); exWire(); };
-  pad.querySelectorAll('[data-exk]').forEach(x => x.onclick = () => { const k = x.dataset.exk; D.ex.k = k; D.ex.v = k === 'baab' ? 'افعال' : ''; D.ex.f = ''; D.ex.n = 40; redo(); });
-  pad.querySelectorAll('[data-exv]').forEach(x => x.onclick = () => { D.ex.v = x.dataset.exv; D.ex.n = 40; redo(); });
-  pad.querySelectorAll('[data-exf]').forEach(x => x.onclick = () => { D.ex.f = x.dataset.exf; D.ex.n = 40; redo(); });
+  const redo = () => { D.ex.n = 40; $('#exc').innerHTML = exControls(); $('#exres').innerHTML = exResults(); exWire(); };
+  const tog = (arr, v) => { const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i, 1); };
+  pad.querySelectorAll('[data-exk]').forEach(x => x.onclick = () => { tog(D.ex.ks, x.dataset.exk); redo(); });
+  pad.querySelectorAll('[data-ext]').forEach(x => x.onclick = () => { tog(D.ex[x.dataset.ext], x.dataset.exv); redo(); });
+  pad.querySelectorAll('[data-exa]').forEach(x => x.onclick = () => { D.ex[x.dataset.exa] = []; redo(); });
   pad.querySelectorAll('[data-exs]').forEach(x => x.onclick = () => { D.ex.short = !D.ex.short; redo(); });
-  const sel = $('#exp'); if (sel) sel.onchange = () => { D.ex.p = +sel.value; D.ex.n = 40; redo(); };
+  const sel = $('#exp'); if (sel) sel.onchange = () => { D.ex.p = +sel.value; redo(); };
   const more = $('#exmore'); if (more) more.onclick = () => { D.ex.n += 40; $('#exres').innerHTML = exResults(); exWire(); };
 }
 
