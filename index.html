@@ -1230,8 +1230,7 @@ function exControls() {
   if (E.ks.includes('jar')) opts += head('حرفِ جار') + row('jar', EX_JAR.map(x => [x, x]), 'ar');
   if (E.ks.includes('idafi')) opts += head('مرکبِ اضافی') + row('idafi', [['n', 'اسم + اسم'], ['p', 'اسم + ضمیر']]);
   if (E.ks.includes('ismiya')) opts += head('جملہ اسمیہ') + row('ismiya', [['mb', 'مبتدا + خبر'], ['inna', 'اِنَّ کا اسم + خبر']]);
-  return `<div class="exlab ur">ایک یا زیادہ چنیں: سب چنی ہوئی چیزیں ایک ہی آیت میں ہوں گی</div>
-    <div class="exrow">${EX_KIND.map(([k, u]) => b(E.ks.includes(k), `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>
+  return `<div class="exrow">${EX_KIND.map(([k, u]) => b(E.ks.includes(k), `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>
     ${bRow('baab', EX_BAAB.map(x => [x, x]))}${bRow('form', EX_FORM.slice(1).map(([k, u]) => [k, u]))}${opts}
     <div class="exrow"><label class="exsel"><span class="ur">پارہ</span> <select id="exp"><option value="0">سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
     ${b(E.short, 'data-exs="1"', '<span class="ur">چھوٹی آیات پہلے</span>')}</div>`;
