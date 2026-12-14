@@ -257,7 +257,11 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .srbar { display: flex; align-items: center; gap: 6px; background: #fff4d6; border: 1px solid #f0d58a; border-radius: 12px; padding: 6px 12px; margin-bottom: 8px; color: #7a3d00; text-decoration: none; font-size: 14px; }
   .srbar .ar { font-size: 18px; } .srbar .ur { font-size: 14px; }
   .ayah mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 2px; }
-  .sarf .h .bab { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; font-size: 19px; line-height: 2; color: var(--ink); letter-spacing: 0; }
+  .bab { font-family: 'AlQalam', serif; direction: rtl; letter-spacing: 0; font-weight: 400; }
+  .sarf .h .bab { font-size: 22px; line-height: 1.6; color: var(--ink); }
+  .exrow .bab { font-size: 19px; line-height: 1.7; }
+  td .bab { font-size: 1.15em; line-height: 1.5; }
+  .gh .bab { font-size: 1.25em; }
   .smean { direction: rtl; text-align: right; margin: 0 4px 6px; font-size: 16px; color: var(--teal); line-height: 2; }
   .exlab { font-size: 14px; color: var(--mut); direction: rtl; text-align: right; margin: 6px 2px 2px; line-height: 1.9; }
   .exsel select { font: inherit; font-size: 14px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; }
@@ -651,6 +655,7 @@ function cellHTML(v, key, i, verb) {
     if (D.code[v.trim()] && !/Majzoom/.test(v)) return `<td data-i="${i}"><bdi dir="ltr" style="white-space:nowrap">${esc(v.trim())}</bdi></td>`;
     return `<td data-i="${i}">${v.trim().split(/\s+/).map(t => `<bdi dir="ltr">${esc(t)}</bdi>`).join('<br>')}</td>`;
   }
+  if (verb && key === 'd' && !HAS_LAT.test(v)) return `<td class="u" data-i="${i}"><span class="bab">${esc(v)}</span></td>`;
   if (verb && key === 'n' && v.includes('>')) return `<td class="arc" data-i="${i}"><span class="ar">${pronCross(v)}</span></td>`;
   if (verb && (key === 'n' || key === 'g') && !HAS_LAT.test(v)) return `<td class="arc" data-i="${i}"><span class="ar">${esc(v)}</span></td>`;
   if (key === 'c' && /^[RNJ]{2,3}>[RNJ]$/.test(v)) return `<td data-i="${i}">${caseHTML(v)}</td>`;
@@ -1460,7 +1465,7 @@ function viewMake() {
     <div class="card" id="mkc">
       <label class="search">✍️ <input id="mkr" dir="rtl" value="${esc(M.r)}" placeholder="مادہ، مثلاً ک ت ب" autocomplete="off"></label>
       <div class="exlab ur">باب</div>
-      <div class="exrow">${VM_.BAABS.map(b => `<button class="${M.b === b ? 'on' : ''}" data-mkb="${b}"><span class="ur">${b}</span></button>`).join('')}</div>
+      <div class="exrow">${VM_.BAABS.map(b => `<button class="${M.b === b ? 'on' : ''}" data-mkb="${b}"><span class="bab">${b}</span></button>`).join('')}</div>
     </div>
     <div id="mkres" class="mt12">${makeRes()}</div>
   </div>`;
@@ -1588,7 +1593,7 @@ function exControls() {
   if (E.ks.includes('idafi')) opts += head('مرکبِ اضافی') + row('idafi', [['n', 'اسم + اسم'], ['p', 'اسم + ضمیر']]);
   if (E.ks.includes('ismiya')) opts += head('جملہ اسمیہ') + row('ismiya', [['mb', 'مبتدا + خبر'], ['inna', 'اِنَّ کا اسم + خبر']]);
   return `<div class="exrow">${EX_KIND.map(([k, u]) => b(E.ks.includes(k), `data-exk="${k}"`, `<span class="ur">${u}</span>`)).join('')}</div>
-    ${bRow('baab', EX_BAAB.map(x => [x, x]))}${bRow('form', EX_FORM.slice(1).map(([k, u]) => [k, u]))}${opts}
+    ${bRow('baab', EX_BAAB.map(x => [x, `<span class="bab">${x}</span>`]))}${bRow('form', EX_FORM.slice(1).map(([k, u]) => [k, u]))}${opts}
     <div class="exrow"><label class="exsel"><span class="ur">پارہ</span> <select id="exp"><option value="0">سب</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${E.p === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
     ${b(E.short, 'data-exs="1"', '<span class="ur">چھوٹی آیات پہلے</span>')}</div>`;
 }
@@ -1651,7 +1656,7 @@ function gardaanHTML(key, ref, j, src) {
   const panel = t => t === 'pass'
     ? `<div class="sub">ماضی مجہول</div>${gGrid(g, 'madi_p', GROWS, sel)}<div class="sub">مضارع مجہول</div>${gGrid(g, 'mudari_p', GROWS, sel)}`
     : gGrid(g, t, t === 'amr' || t === 'nahi' ? AROWS : GROWS, sel);
-  return `<div class="gard"><div class="gh"><span class="ar">${esc(g.root)}</span><span class="bb ur">باب: ${esc(g.baab)}</span></div>
+  return `<div class="gard"><div class="gh"><span class="ar">${esc(g.root)}</span><span class="bb ur">باب: <span class="bab">${esc(g.baab)}</span></span></div>
     <div class="gtabs">${tabs.map(([t, l]) => `<button data-gt="${t}" class="${t === selTab ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${tabs.map(([t]) => `<div class="gp ${t === selTab ? 'on' : ''}" data-gp="${t}">${panel(t)}</div>`).join('')}
     <div class="gnote">${src ? `${g.jamid ? 'جامد فعل: صرف یہی صیغے آتے ہیں۔ ' : ''}Teal = this صیغہ is in the Quran (×count, first places shown). Other صیغے are made from the rules of the باب: please check.` : `Teal = found in the app's ayat (tap to open). Made by the app from the rules of the baab: please check.`}</div></div>`;
