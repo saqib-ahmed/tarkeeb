@@ -1331,6 +1331,8 @@ const VM_ = (() => {
       if (defect && !hollow) {
         const mu = { 'ن': ['aw', 'u'], 'ض': ['aa', 'i'], 'س': ['iy', 'a'], 'ف': ['aa', 'a'] }[baab];
         if (!mu) return null;
+        if (l === 'ی' && baab === 'ن') return null;      // ناقص یائی is not in باب ن (وَقٰی یَقِیْ is ض)
+        if (l === 'و' && baab === 'ض') return null;      // ناقص واوی is not in باب ض (دَعَا یَدْعُوْ is ن)
         const [mk, uk] = mu;
         const ms = f + F_ + e; let us = f + S_ + e;
         if (f === 'ر' && e === 'ء') us = 'ر';
@@ -1343,6 +1345,7 @@ const VM_ = (() => {
         res.madi_p = DEF_M.iy.map(x => f + D_ + e + x);
         res.mudari_p = R(14).map(p => P(p, D_) + us + DEF_P.a[p]);
       } else if (hollow) {
+        if ((e === 'و' && baab === 'ض') || (e === 'ی' && baab === 'ن')) return null;   // قَالَ یَقُوْلُ is ن، بَاعَ یَبِیْعُ is ض
         const kind = baab === 'ن' ? 'ن' : baab === 'ض' ? 'ض' : 'س';
         const ms = { 'ن': D_, 'ض': K_, 'س': K_ }[kind];
         const [ss, lv] = { 'ن': [D_, 'ُوْ'], 'ض': [K_, 'ِیْ'], 'س': [F_, 'َا'] }[kind];
@@ -1359,6 +1362,8 @@ const VM_ = (() => {
         res.nahi = R(6).map(k => 'لَا تَ' + (k === 5 ? f + S_ + e + v2 + l + MAJ[k] : f + v2 + e + SH + (k === 0 ? F_ : MAJ[k])));
         res.madi_p = R(14).map(p => p < 5 ? f + D_ + e + SH + SUF_M[p] : f + D_ + e + K_ + l + SUF_M[p]);
         res.mudari_p = R(14).map(p => P(p, D_) + ([5, 11].includes(p) ? f + S_ + e + F_ + l : f + F_ + e + SH) + SUF_P[p]);
+      } else if (f === 'و' && ['ن', 'ک'].includes(baab) && !doubled && !hollow && !defect) {
+        return null;                                 // مثال واوی does not come in ن / ک (وَعَدَ یَعِدُ is ض)
       } else if (f === 'و' && ['ض', 'ح'].includes(baab)) {
         res.madi = R(14).map(p => 'وَ' + e + v1 + l + SUF_M[p]);
         res.mudari = R(14).map(p => P(p, F_) + e + v2 + l + SUF_P[p]);
@@ -1446,12 +1451,17 @@ function makeRes() {
   if (n < 3) return '<div class="empty">Type a root and choose a باب.<span class="ur">مادہ لکھیں (جیسے ک ت ب) اور باب چنیں</span></div>';
   const key = root + '|' + M.b, have = D.gard && D.gard[key] && !D.gard[key].jamid;
   let g = null;
-  if (!have) { const m = VM_.make(root, M.b); g = m ? Object.assign({ root, baab: M.b, found: {} }, m) : null; }
-  if (!have && !g) return `<div class="empty">Cannot be made by the rules: ${n === 4 ? 'four-letter roots go in فعللہ (or افعال / افعلال)' : 'this باب does not fit this root'}.<span class="ur">${n === 4 ? 'چار حرفی مادہ: باب فعللہ چنیں' : 'اس مادے سے یہ باب قاعدے سے نہیں بنتا'}</span></div>`;
+  if (!have) { const m = VM_.make(root, M.b); g = m ? Object.assign({ root, baab: M.b, found: {}, made: true }, m) : null; }
+  if (!have && !g) {
+    const fits = n === 3 ? ['ن', 'ض', 'س', 'ف', 'ک', 'ح'].filter(b => b !== M.b && VM_.make(root, b)) : [];
+    const inQ = D.gard ? Object.keys(D.gard).filter(k => k.startsWith(root + '|')).map(k => k.split('|')[1]) : [];
+    return `<div class="empty">${n === 4 ? 'Four-letter root: choose فعللہ (or افعال / افعلال).' : 'This root does not come in this باب.'}<span class="ur">${n === 4 ? 'چار حرفی مادہ: باب فعللہ چنیں' : 'یہ مادہ اس باب میں نہیں آتا'}</span>
+      ${inQ.length ? `<div class="mt8"><span class="ur">قرآن میں یہ باب:</span> ${inQ.map(b => `<button class="chip" data-mkgo="${b}"><span class="bab">${esc(b)}</span></button>`).join(' ')}</div>` : ''}</div>`;
+  }
   const mean = mkMeaning(key);
   return (mean ? `<div class="smean"><span class="ur">معنی (قرآن میں):</span> <span class="ur">${esc(mean)}</span></div>` : '') +
     gardaanHTML(key, null, null, have ? null : g) +
-    `<div class="sub mt8">${have ? 'This verb is in the Quran: the teal forms open their ayat.' : 'Not in the Quran tables: every form is made from the rules of the باب. Please check.'} <span class="ur">${have ? 'یہ فعل قرآن میں ہے' : 'قاعدے سے بنایا گیا'}</span></div>`;
+    (have ? `<div class="sub mt8">This verb is in the Quran: the teal forms open their ayat. <span class="ur">یہ فعل قرآن میں ہے</span></div>` : '');
 }
 function gTab(box, t) {
   if (!box) return;
@@ -1481,6 +1491,7 @@ function makeWire() {
     if (b) { D.mk.b = b.dataset.mkb; $('#mkc').querySelectorAll('[data-mkb]').forEach(x => x.classList.toggle('on', x === b)); redo(); }
     if (t) { D.mk.t = t.dataset.mkt; $('#mkc').querySelectorAll('[data-mkt]').forEach(x => x.classList.toggle('on', x === t)); gTab(res.querySelector('.gard'), D.mk.t); }
   });
+  res.addEventListener('click', ev => { const go = ev.target.closest('[data-mkgo]'); if (go) { D.mk.b = go.dataset.mkgo; $('#mkc').querySelectorAll('[data-mkb]').forEach(x => x.classList.toggle('on', x.dataset.mkb === D.mk.b)); redo(); return; } });
   res.addEventListener('click', ev => { const b = ev.target.closest('[data-gt]'); if (b) { D.mk.t = b.dataset.gt; gTab(b.closest('.gard'), D.mk.t); $('#mkc').querySelectorAll('[data-mkt]').forEach(x => x.classList.toggle('on', x.dataset.mkt === D.mk.t)); } });
 }
 
@@ -1659,7 +1670,7 @@ function gardaanHTML(key, ref, j, src) {
   return `<div class="gard"><div class="gh"><span class="ar">${esc(g.root)}</span><span class="bb ur">باب: <span class="bab">${esc(g.baab)}</span></span></div>
     <div class="gtabs">${tabs.map(([t, l]) => `<button data-gt="${t}" class="${t === selTab ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${tabs.map(([t]) => `<div class="gp ${t === selTab ? 'on' : ''}" data-gp="${t}">${panel(t)}</div>`).join('')}
-    <div class="gnote">${src ? `${g.jamid ? 'جامد فعل: صرف یہی صیغے آتے ہیں۔ ' : ''}Teal = this صیغہ is in the Quran (×count, first places shown). Other صیغے are made from the rules of the باب: please check.` : `Teal = found in the app's ayat (tap to open). Made by the app from the rules of the baab: please check.`}</div></div>`;
+    <div class="gnote">${src && src.made ? 'Made from the rules of the باب. Please check. <span class="ur">باب کے قاعدے سے بنایا گیا</span>' : src ? `${g.jamid ? 'جامد فعل: صرف یہی صیغے آتے ہیں۔ ' : ''}Teal = this صیغہ is in the Quran (×count, first places shown). Other صیغے are made from the rules of the باب: please check.` : `Teal = found in the app's ayat (tap to open). Made by the app from the rules of the baab: please check.`}</div></div>`;
 }
 function gardaanSheet(key, ref, j) {
   openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Gardaan · <span class="ur">گردان</span></div></div><div class="mt8">${gardaanHTML(key, ref, j)}</div>`);
