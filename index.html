@@ -829,6 +829,8 @@ function viewHome() {
       <div class="go">›</div>
     </a>
     <a class="search mt12" href="#search">🔍 <span>Word, root or code</span><span class="ur" style="font-size:13px;line-height:1.7">· لفظ، مادہ یا کوڈ</span></a>
+    <a class="card cpcard mt12" href="#make"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">✍️</div><div style="flex:1"><b style="font-size:16px">Make a verb</b> <span class="ur" style="font-size:15px">· فعل بنائیں</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">Any root + باب → امر، نہی، ماضی، مضارع، مجہول</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#ex"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🔎</div><div style="flex:1"><b style="font-size:16px">Find examples</b> <span class="ur" style="font-size:15px">· مثالیں</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Ayat with a باب، مرکبِ جاری، اضافی یا توصیفی</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <div class="seg2" id="pmode"><button data-pm="para" class="${D.pm !== 'surah' ? 'on' : ''}">Paras · <span class="ur">پارے</span></button><button data-pm="surah" class="${D.pm === 'surah' ? 'on' : ''}">Surahs · <span class="ur">سورتیں</span></button></div>
@@ -1191,6 +1193,285 @@ function sRun(raw) {
   return (D.sres = R);
 }
 function sAyahText(ai, g) { const x = sIndex()[ai], on = new Set(g); return x.gs.map((w, gi) => on.has(gi) ? `<mark>${esc(w.t)}</mark>` : esc(w.t)).join(' '); }
+/* ---------- verb maker: the گردان of any root + baab, by the same rules as the app's گردان tables (scripts/gardaan.py) ---------- */
+const VM_ = (() => {
+  const F_ = 'َ', D_ = 'ُ', K_ = 'ِ', S_ = 'ْ', SH = 'ّ', DAG = 'ٰ', MADDA = 'ٓ';
+  const BAB = { 'ن': [F_, D_], 'ض': [F_, K_], 'س': [K_, F_], 'ف': [F_, F_], 'ک': [D_, D_], 'ح': [K_, K_] };
+  const SUF_M = ['َ', 'َا', 'ُوْا', 'َتْ', 'َتَا', 'ْنَ', 'ْتَ', 'ْتُمَا', 'ْتُمْ', 'ْتِ', 'ْتُمَا', 'ْتُنَّ', 'ْتُ', 'ْنَا'];
+  const PRE = ['ی', 'ی', 'ی', 'ت', 'ت', 'ی', 'ت', 'ت', 'ت', 'ت', 'ت', 'ت', 'ء', 'ن'];
+  const SUF_P = ['ُ', 'َانِ', 'ُوْنَ', 'ُ', 'َانِ', 'ْنَ', 'ُ', 'َانِ', 'ُوْنَ', 'ِیْنَ', 'َانِ', 'ْنَ', 'ُ', 'ُ'];
+  const MAJ = ['ْ', 'َا', 'ُوْا', 'ِیْ', 'َا', 'ْنَ'];
+  const DEF_M = {
+    aa: ['ٰی', 'َیَا', 'َوْا', 'َتْ', 'َتَا', 'َیْنَ', 'َیْتَ', 'َیْتُمَا', 'َیْتُمْ', 'َیْتِ', 'َیْتُمَا', 'َیْتُنَّ', 'َیْتُ', 'َیْنَا'],
+    aw: ['َا', 'َوَا', 'َوْا', 'َتْ', 'َتَا', 'َوْنَ', 'َوْتَ', 'َوْتُمَا', 'َوْتُمْ', 'َوْتِ', 'َوْتُمَا', 'َوْتُنَّ', 'َوْتُ', 'َوْنَا'],
+    iy: ['ِیَ', 'ِیَا', 'ُوْا', 'ِیَتْ', 'ِیَتَا', 'ِیْنَ', 'ِیْتَ', 'ِیْتُمَا', 'ِیْتُمْ', 'ِیْتِ', 'ِیْتُمَا', 'ِیْتُنَّ', 'ِیْتُ', 'ِیْنَا'] };
+  const DEF_P = {
+    u: ['ُوْ', 'ُوَانِ', 'ُوْنَ', 'ُوْ', 'ُوَانِ', 'ُوْنَ', 'ُوْ', 'ُوَانِ', 'ُوْنَ', 'ِیْنَ', 'ُوَانِ', 'ُوْنَ', 'ُوْ', 'ُوْ'],
+    i: ['ِیْ', 'ِیَانِ', 'ُوْنَ', 'ِیْ', 'ِیَانِ', 'ِیْنَ', 'ِیْ', 'ِیَانِ', 'ُوْنَ', 'ِیْنَ', 'ِیَانِ', 'ِیْنَ', 'ِیْ', 'ِیْ'],
+    a: ['ٰی', 'َیَانِ', 'َوْنَ', 'ٰی', 'َیَانِ', 'َیْنَ', 'ٰی', 'َیَانِ', 'َوْنَ', 'َیْنَ', 'َیَانِ', 'َیْنَ', 'ٰی', 'ٰی'] };
+  const DEF_J = { u: ['ُ', 'ُوَا', 'ُوْا', 'ِیْ', 'ُوَا', 'ُوْنَ'], i: ['ِ', 'ِیَا', 'ُوْا', 'ِیْ', 'ِیَا', 'ِیْنَ'], a: ['َ', 'َیَا', 'َوْا', 'َیْ', 'َیَا', 'َیْنَ'] };
+  const VOW = [F_, D_, K_], WEAK = 'وی';
+  const SOUND = {
+    'افعال': { m: 'اَFْEَ', mp: 'اُFْEِ', pv: D_, u: 'FْEِ', up: 'FْEَ', a: 'اَFْEِ' },
+    'تفعیل': { m: 'FَEَّ', mp: 'FُEِّ', pv: D_, u: 'FَEِّ', up: 'FَEَّ', a: 'FَEِّ' },
+    'مفاعلہ': { m: 'FَاEَ', mp: 'FُوْEِ', pv: D_, u: 'FَاEِ', up: 'FَاEَ', a: 'FَاEِ' },
+    'تفعّل': { m: 'تَFَEَّ', mp: 'تُFُEِّ', pv: F_, u: 'تَFَEَّ', up: 'تَFَEَّ', a: 'تَFَEَّ' },
+    'تفاعل': { m: 'تَFَاEَ', mp: 'تُFُوْEِ', pv: F_, u: 'تَFَاEَ', up: 'تَFَاEَ', a: 'تَFَاEَ' },
+    'انفعال': { m: 'اِنْFَEَ', mp: null, pv: F_, u: 'نْFَEِ', up: null, a: 'اِنْFَEِ' },
+    'افتعال': { m: 'اِFْTَEَ', mp: 'اُFْTُEِ', pv: F_, u: 'FْTَEِ', up: 'FْTَEَ', a: 'اِFْTَEِ' },
+    'استفعال': { m: 'اِسْتَFْEَ', mp: 'اُسْتُFْEِ', pv: F_, u: 'سْتَFْEِ', up: 'سْتَFْEَ', a: 'اِسْتَFْEِ' } };
+  const DEFECT = {
+    'افعال': { m: 'اَFْE', mp: 'اُFْE', pv: D_, u: 'FْE', a: 'اَFْE', mud: 'i' },
+    'تفعیل': { m: 'FَEّ', mp: 'FُEّ', pv: D_, u: 'FَEّ', a: 'FَEّ', mud: 'i' },
+    'مفاعلہ': { m: 'FَاE', mp: 'FُوْE', pv: D_, u: 'FَاE', a: 'FَاE', mud: 'i' },
+    'تفعّل': { m: 'تَFَEّ', mp: 'تُFُEّ', pv: F_, u: 'تَFَEّ', a: 'تَFَEّ', mud: 'a' },
+    'تفاعل': { m: 'تَFَاE', mp: 'تُFُوْE', pv: F_, u: 'تَFَاE', a: 'تَFَاE', mud: 'a' },
+    'انفعال': { m: 'اِنْFَE', mp: null, pv: F_, u: 'نْFَE', a: 'اِنْFَE', mud: 'i' },
+    'افتعال': { m: 'اِFْTَE', mp: 'اُFْTُE', pv: F_, u: 'FْTَE', a: 'اِFْTَE', mud: 'i' },
+    'استفعال': { m: 'اِسْتَFْE', mp: 'اُسْتُFْE', pv: F_, u: 'سْتَFْE', a: 'اِسْتَFْE', mud: 'i' } };
+  const ALIAS = { 'رباعی': 'فعللہ', 'مفاعلة': 'مفاعلہ', 'تفعل': 'تفعّل' };
+  const R = n => Array.from({ length: n }, (_, i) => i);
+  function fill(t, f, e) {
+    let tee = 'ت';
+    if (t.includes('T')) {
+      if ('وی'.includes(f) || (f === 'ء' && e === 'خ')) t = t.replace('FْT', 'تّ');
+      else if ('صضطظ'.includes(f)) tee = 'ط';
+      else if ('دذز'.includes(f)) tee = 'د';
+    }
+    return t.split('F').join(f).split('E').join(e).split('T').join(tee);
+  }
+  const mergeDoubles = s => s.replace(/([ء-يکیہھ])ْ\1/g, '$1' + SH);
+  function fixHamza(s) {
+    const chars = [...s]; let res = '';
+    chars.forEach((ch, i) => {
+      if (ch !== 'ء') { res += ch; return; }
+      const own = chars[i + 1] || '', prev = res.replace(/\s+$/, ''), start = !prev || prev.endsWith(' ');
+      const pv = prev ? prev[prev.length - 1] : '';
+      const longA = prev.endsWith('َا'), longIU = prev.endsWith('ِیْ') || prev.endsWith('ُوْ');
+      if (start && VOW.includes(own)) res += 'ا';
+      else if (own === DAG) res += 'ا';
+      else if (own === S_) res += ({ [F_]: 'ا', [D_]: 'ؤ', [K_]: 'ئ' })[pv] || 'ء';
+      else if (longA) { res = res.slice(0, -1) + 'ا' + MADDA; res += 'ء'; }
+      else if (longIU) res += 'ء';
+      else if (VOW.includes(own) && (i + 2 >= chars.length || chars[i + 2] === ' ')) res += ({ [F_]: 'ا', [D_]: 'ؤ', [K_]: 'ئ' })[pv] || 'ء';
+      else if (own === F_) res += ({ [K_]: 'ئ', [D_]: 'ؤ' })[pv] || 'ا';
+      else if (own === D_) res += ({ [K_]: 'ئ' })[pv] || 'ؤ';
+      else if (own === K_) res += 'ئ';
+      else res += 'ء';
+    });
+    res = res.split('اَاْ').join('اٰ').split('اُاْ').join('اُؤْ').split('اَا').join('اٰ');
+    res = res.split('ؤُوْ').join('ءُوْ').split('ئُوْ').join('ءُوْ');
+    return res;
+  }
+  const out = forms => forms.map(f => f == null ? null : fixHamza(mergeDoubles(f)));
+  function gen(root, baab) {
+    baab = ALIAS[baab] || baab;
+    const r = [...root].filter(c => c.trim()), P = (p, v) => PRE[p] + v, res = {};
+    if (r.length === 4 && baab === 'فعللہ') {
+      const [a1, a2, a3, a4] = r;
+      res.madi = R(14).map(p => a1 + F_ + a2 + S_ + a3 + F_ + a4 + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, D_) + a1 + F_ + a2 + S_ + a3 + K_ + a4 + SUF_P[p]);
+      res.amr = R(6).map(k => a1 + F_ + a2 + S_ + a3 + K_ + a4 + MAJ[k]);
+      res.nahi = R(6).map(k => 'لَا تُ' + a1 + F_ + a2 + S_ + a3 + K_ + a4 + MAJ[k]);
+      res.madi_p = R(14).map(p => a1 + D_ + a2 + S_ + a3 + K_ + a4 + SUF_M[p]);
+      res.mudari_p = R(14).map(p => P(p, D_) + a1 + F_ + a2 + S_ + a3 + F_ + a4 + SUF_P[p]);
+      return res;
+    }
+    if (r.length === 4 && ['افعلال', 'افعال'].includes(baab)) {          // اِطْمَاَنَّ یَطْمَئِنُّ (رباعی مزید)
+      const [a1, a2, a3, a4] = r, st = a1 + S_ + a2 + F_ + a3;
+      res.madi = R(14).map(p => p < 5 ? 'اِ' + st + F_ + a4 + SH + SUF_M[p] : 'اِ' + st + S_ + a4 + F_ + a4 + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, F_) + st + ([5, 11].includes(p) ? S_ + a4 + K_ + a4 : K_ + a4 + SH) + SUF_P[p]);
+      res.amr = R(6).map(k => k === 5 ? 'اِ' + st + S_ + a4 + K_ + a4 + MAJ[k] : 'اِ' + st + K_ + a4 + SH + (k === 0 ? F_ : MAJ[k]));
+      res.nahi = R(6).map(k => 'لَا تَ' + (k === 5 ? st + S_ + a4 + K_ + a4 + MAJ[k] : st + K_ + a4 + SH + (k === 0 ? F_ : MAJ[k])));
+      res.madi_p = null; res.mudari_p = null;
+      return res;
+    }
+    if (r.length !== 3) return null;
+    const [f, e, l] = r;
+    if (baab === 'تفیعل') return gen(f + ' ی ' + l, 'تفعّل');
+    if (baab === 'افعلال') {
+      const st = f + S_ + e + F_;
+      res.madi = R(14).map(p => p < 5 ? 'اِ' + st + l + SH + SUF_M[p] : 'اِ' + st + l + F_ + l + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, F_) + st + ([5, 11].includes(p) ? l + K_ + l : l + SH) + SUF_P[p]);
+      res.amr = R(6).map(k => k === 5 ? 'اِ' + st + l + K_ + l + MAJ[k] : 'اِ' + st + l + SH + (k === 0 ? F_ : MAJ[k]));
+      res.nahi = R(6).map(k => 'لَا تَ' + (k === 5 ? st + l + K_ + l + MAJ[k] : st + l + SH + (k === 0 ? F_ : MAJ[k])));
+      res.madi_p = null; res.mudari_p = null;
+      return res;
+    }
+    if (WEAK.includes(e) && !WEAK.includes(l) && ['افتعال', 'انفعال'].includes(baab)) {
+      let st, pm, pmp;
+      if (baab === 'افتعال') { st = fill('FْT', f, e); pm = 'اِ' + st; pmp = 'اُ' + st; } else { st = 'نْ' + f; pm = 'اِ' + st; pmp = null; }
+      res.madi = R(14).map(p => pm + (p < 5 ? 'َا' : F_) + l + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, F_) + st + ([5, 11].includes(p) ? F_ : 'َا') + l + SUF_P[p]);
+      res.amr = R(6).map(k => pm + ([0, 5].includes(k) ? F_ : 'َا') + l + MAJ[k]);
+      res.nahi = R(6).map(k => 'لَا تَ' + st + ([0, 5].includes(k) ? F_ : 'َا') + l + MAJ[k]);
+      res.madi_p = pmp ? R(14).map(p => pmp + (p < 5 ? 'ِیْ' : K_) + l + SUF_M[p]) : null;
+      res.mudari_p = pmp ? R(14).map(p => P(p, D_) + st + ([5, 11].includes(p) ? F_ : 'َا') + l + SUF_P[p]) : null;
+      return res;
+    }
+    const defect = WEAK.includes(l) && !(e === 'ی' && BAB[baab]);
+    const hollow = WEAK.includes(e) && !WEAK.includes(l);
+    const doubled = e === l;
+    if (BAB[baab]) {
+      let [v1, v2] = BAB[baab];
+      if (baab === 'ف' && hollow) { v1 = K_; v2 = F_; }
+      const w = v2 === D_ ? D_ : K_;
+      if (defect && !hollow) {
+        const mu = { 'ن': ['aw', 'u'], 'ض': ['aa', 'i'], 'س': ['iy', 'a'], 'ف': ['aa', 'a'] }[baab];
+        if (!mu) return null;
+        const [mk, uk] = mu;
+        const ms = f + F_ + e; let us = f + S_ + e;
+        if (f === 'ر' && e === 'ء') us = 'ر';
+        const ua = (f === 'و' && ['ض', 'ح'].includes(baab)) ? e : us;
+        res.madi = DEF_M[mk].map(x => ms + x);
+        res.mudari = R(14).map(p => P(p, F_) + ua + DEF_P[uk][p]);
+        const amrSt = (us !== 'ر' && ua === us) ? 'ا' + (uk === 'u' ? D_ : K_) + us : ua;
+        res.amr = R(6).map(k => amrSt + DEF_J[uk][k]);
+        res.nahi = R(6).map(k => 'لَا ت' + F_ + ua + DEF_J[uk][k]);
+        res.madi_p = DEF_M.iy.map(x => f + D_ + e + x);
+        res.mudari_p = R(14).map(p => P(p, D_) + us + DEF_P.a[p]);
+      } else if (hollow) {
+        const kind = baab === 'ن' ? 'ن' : baab === 'ض' ? 'ض' : 'س';
+        const ms = { 'ن': D_, 'ض': K_, 'س': K_ }[kind];
+        const [ss, lv] = { 'ن': [D_, 'ُوْ'], 'ض': [K_, 'ِیْ'], 'س': [F_, 'َا'] }[kind];
+        res.madi = R(14).map(p => (p < 5 ? f + 'َا' : f + ms) + l + SUF_M[p]);
+        res.mudari = R(14).map(p => P(p, F_) + f + ([5, 11].includes(p) ? ss : lv) + l + SUF_P[p]);
+        res.amr = R(6).map(k => f + ([0, 5].includes(k) ? ss : lv) + l + MAJ[k]);
+        res.nahi = R(6).map(k => 'لَا تَ' + f + ([0, 5].includes(k) ? ss : lv) + l + MAJ[k]);
+        res.madi_p = R(14).map(p => (p < 5 ? f + 'ِیْ' : f + K_) + l + SUF_M[p]);
+        res.mudari_p = R(14).map(p => P(p, D_) + f + ([5, 11].includes(p) ? F_ : 'َا') + l + SUF_P[p]);
+      } else if (doubled) {
+        res.madi = R(14).map(p => p < 5 ? f + F_ + e + SH + SUF_M[p] : f + F_ + e + v1 + l + SUF_M[p]);
+        res.mudari = R(14).map(p => P(p, F_) + ([5, 11].includes(p) ? f + S_ + e + v2 + l : f + v2 + e + SH) + SUF_P[p]);
+        res.amr = R(6).map(k => k === 5 ? 'ا' + w + f + S_ + e + v2 + l + MAJ[k] : f + v2 + e + SH + (k === 0 ? F_ : MAJ[k]));
+        res.nahi = R(6).map(k => 'لَا تَ' + (k === 5 ? f + S_ + e + v2 + l + MAJ[k] : f + v2 + e + SH + (k === 0 ? F_ : MAJ[k])));
+        res.madi_p = R(14).map(p => p < 5 ? f + D_ + e + SH + SUF_M[p] : f + D_ + e + K_ + l + SUF_M[p]);
+        res.mudari_p = R(14).map(p => P(p, D_) + ([5, 11].includes(p) ? f + S_ + e + F_ + l : f + F_ + e + SH) + SUF_P[p]);
+      } else if (f === 'و' && ['ض', 'ح'].includes(baab)) {
+        res.madi = R(14).map(p => 'وَ' + e + v1 + l + SUF_M[p]);
+        res.mudari = R(14).map(p => P(p, F_) + e + v2 + l + SUF_P[p]);
+        res.amr = R(6).map(k => e + v2 + l + MAJ[k]);
+        res.nahi = R(6).map(k => 'لَا تَ' + e + v2 + l + MAJ[k]);
+        res.madi_p = R(14).map(p => 'وُ' + e + K_ + l + SUF_M[p]);
+        res.mudari_p = R(14).map(p => P(p, D_) + 'وْ' + e + F_ + l + SUF_P[p]);
+      } else {
+        res.madi = R(14).map(p => f + F_ + e + v1 + l + SUF_M[p]);
+        res.mudari = R(14).map(p => P(p, F_) + f + S_ + e + v2 + l + SUF_P[p]);
+        res.amr = (f === 'ء' && ['خذ', 'کل', 'مر'].includes(e + l)) ? R(6).map(k => e + D_ + l + MAJ[k]) : R(6).map(k => 'ا' + w + f + S_ + e + v2 + l + MAJ[k]);
+        res.nahi = R(6).map(k => 'لَا تَ' + f + S_ + e + v2 + l + MAJ[k]);
+        res.madi_p = R(14).map(p => f + D_ + e + K_ + l + SUF_M[p]);
+        res.mudari_p = R(14).map(p => P(p, D_) + f + S_ + e + F_ + l + SUF_P[p]);
+      }
+      return res;
+    }
+    if (!SOUND[baab]) return null;
+    if (defect) {
+      const d = DEFECT[baab], fl = k => d[k] ? fill(d[k], f, e) : null;
+      const m = fl('m'), mp = fl('mp'), u = fl('u'), a = fl('a'), uk = d.mud;
+      const madi = DEF_M.aa.map(x => m + x);
+      if (e === 'ی' && l === 'ی') madi[0] = m + 'َا';
+      res.madi = madi;
+      res.mudari = R(14).map(p => P(p, d.pv) + u + DEF_P[uk][p]);
+      res.amr = R(6).map(k => a + DEF_J[uk][k]);
+      res.nahi = R(6).map(k => 'لَا ت' + d.pv + u + DEF_J[uk][k]);
+      res.madi_p = mp ? DEF_M.iy.map(x => mp + x) : null;
+      res.mudari_p = mp ? R(14).map(p => P(p, D_) + u + DEF_P.a[p]) : null;
+      return res;
+    }
+    if (hollow && ['افعال', 'استفعال'].includes(baab)) {
+      const preM = { 'افعال': 'اَ', 'استفعال': 'اِسْتَ' }[baab], preU = { 'افعال': '', 'استفعال': 'سْتَ' }[baab];
+      const pv = baab === 'افعال' ? D_ : F_, preMp = { 'افعال': 'اُ', 'استفعال': 'اُسْتُ' }[baab];
+      res.madi = R(14).map(p => preM + f + (p < 5 ? 'َا' : F_) + l + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, pv) + preU + f + ([5, 11].includes(p) ? K_ : 'ِیْ') + l + SUF_P[p]);
+      res.amr = R(6).map(k => preM + f + ([0, 5].includes(k) ? K_ : 'ِیْ') + l + MAJ[k]);
+      res.nahi = R(6).map(k => 'لَا ت' + pv + preU + f + ([0, 5].includes(k) ? K_ : 'ِیْ') + l + MAJ[k]);
+      res.madi_p = R(14).map(p => preMp + f + (p < 5 ? 'ِیْ' : K_) + l + SUF_M[p]);
+      res.mudari_p = R(14).map(p => P(p, D_) + preU + f + ([5, 11].includes(p) ? F_ : 'َا') + l + SUF_P[p]);
+      return res;
+    }
+    if (doubled && ['افعال', 'استفعال'].includes(baab)) {
+      const [pm, pu, pv, pp] = { 'افعال': ['اَ', '', D_, 'اُ'], 'استفعال': ['اِسْتَ', 'سْتَ', F_, 'اُسْتُ'] }[baab];
+      res.madi = R(14).map(p => p < 5 ? pm + f + F_ + e + SH + SUF_M[p] : pm + f + S_ + e + F_ + l + SUF_M[p]);
+      res.mudari = R(14).map(p => P(p, pv) + pu + ([5, 11].includes(p) ? f + S_ + e + K_ + l : f + K_ + e + SH) + SUF_P[p]);
+      res.amr = R(6).map(k => k === 5 ? pm + f + S_ + e + K_ + l + MAJ[k] : pm + f + K_ + e + SH + (k === 0 ? F_ : MAJ[k]));
+      res.nahi = R(6).map(k => 'لَا ت' + pv + pu + (k === 5 ? f + S_ + e + K_ + l + MAJ[k] : f + K_ + e + SH + (k === 0 ? F_ : MAJ[k])));
+      res.madi_p = R(14).map(p => p < 5 ? pp + f + K_ + e + SH + SUF_M[p] : pp + f + S_ + e + K_ + l + SUF_M[p]);
+      res.mudari_p = R(14).map(p => P(p, D_) + pu + ([5, 11].includes(p) ? f + S_ + e + F_ + l : f + F_ + e + SH) + SUF_P[p]);
+      return res;
+    }
+    if (hollow && !['تفعیل', 'تفعّل', 'مفاعلہ', 'تفاعل'].includes(baab)) return null;
+    const s = SOUND[baab], fl = k => s[k] ? fill(s[k], f, e) : null;
+    const m = fl('m'), mp = fl('mp'), u = fl('u'), up = fl('up'), a = fl('a');
+    res.madi = R(14).map(p => m + l + SUF_M[p]);
+    res.mudari = R(14).map(p => P(p, s.pv) + u + l + SUF_P[p]);
+    res.amr = R(6).map(k => a + l + MAJ[k]);
+    res.nahi = R(6).map(k => 'لَا ت' + s.pv + u + l + MAJ[k]);
+    res.madi_p = mp ? R(14).map(p => mp + l + SUF_M[p]) : null;
+    res.mudari_p = up ? R(14).map(p => P(p, D_) + up + l + SUF_P[p]) : null;
+    if (f === 'ی' && baab === 'افعال')
+      ['mudari', 'nahi', 'madi_p', 'mudari_p'].forEach(t => { if (res[t]) res[t] = res[t].map(x => x.replace(D_ + 'ی' + S_, D_ + 'و' + S_)); });
+    return res;
+  }
+  function make(root, baab) {
+    const g = gen(root, baab); if (!g) return null;
+    const o = {}; Object.entries(g).forEach(([t, v]) => { o[t] = v ? out(v) : null; });
+    return o;
+  }
+  return { make, BAABS: ['ن', 'ض', 'س', 'ف', 'ک', 'ح', 'افعال', 'تفعیل', 'مفاعلہ', 'تفعّل', 'تفاعل', 'انفعال', 'افتعال', 'استفعال', 'افعلال', 'فعللہ'] };
+})();
+
+function mkRoot(v) {
+  const map = { 'ي': 'ی', 'ى': 'ی', 'ك': 'ک', 'ه': 'ھ', 'ہ': 'ھ', 'أ': 'ء', 'إ': 'ء', 'آ': 'ء', 'ؤ': 'ء', 'ئ': 'ء', 'ا': 'ء', 'ٱ': 'ء', 'ۃ': 'ت', 'ة': 'ت' };
+  return [...String(v || '').replace(/[ً-ْٰٓٔ]/g, '')].filter(ch => /[ء-يکگںھہیۃٱ]/.test(ch)).map(ch => map[ch] || ch).join(' ');
+}
+function mkMeaning(key) {
+  if (!D.vmean) { D.vmean = {}; D.ayat.forEach(a => a.cols.forEach(c => { const k = gKey(c); if (k && c.c) { const m = D.vmean[k] || (D.vmean[k] = {}); m[c.c] = (m[c.c] || 0) + 1; } })); }
+  const m = D.vmean[key]; return m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : '';
+}
+const MK_TABS = [['madi', 'ماضی'], ['mudari', 'مضارع'], ['amr', 'امر'], ['nahi', 'نہی'], ['pass', 'مجہول']];
+function makeRes() {
+  const M = D.mk, root = mkRoot(M.r), n = root.replace(/\s/g, '').length;
+  if (n < 3) return '<div class="empty">Type a root and choose a باب.<span class="ur">مادہ لکھیں (جیسے ک ت ب) اور باب چنیں</span></div>';
+  const key = root + '|' + M.b, have = D.gard && D.gard[key] && !D.gard[key].jamid;
+  let g = null;
+  if (!have) { const m = VM_.make(root, M.b); g = m ? Object.assign({ root, baab: M.b, found: {} }, m) : null; }
+  if (!have && !g) return `<div class="empty">Cannot be made by the rules: ${n === 4 ? 'four-letter roots go in فعللہ (or افعال / افعلال)' : 'this باب does not fit this root'}.<span class="ur">${n === 4 ? 'چار حرفی مادہ: باب فعللہ چنیں' : 'اس مادے سے یہ باب قاعدے سے نہیں بنتا'}</span></div>`;
+  const mean = mkMeaning(key);
+  return (mean ? `<div class="smean"><span class="ur">معنی (قرآن میں):</span> <span class="ur">${esc(mean)}</span></div>` : '') +
+    gardaanHTML(key, null, null, have ? null : g) +
+    `<div class="sub mt8">${have ? 'This verb is in the Quran: the teal forms open their ayat.' : 'Not in the Quran tables: every form is made from the rules of the باب. Please check.'} <span class="ur">${have ? 'یہ فعل قرآن میں ہے' : 'قاعدے سے بنایا گیا'}</span></div>`;
+}
+function gTab(box, t) {
+  if (!box) return;
+  box.querySelectorAll('[data-gt]').forEach(x => x.classList.toggle('on', x.dataset.gt === t));
+  box.querySelectorAll('[data-gp]').forEach(x => x.classList.toggle('on', x.dataset.gp === t));
+}
+function viewMake() {
+  const M = D.mk || (D.mk = { r: '', b: 'ن', t: 'amr' });
+  return bar(`${back('#qg')}<div class="ttl">Make a verb <span class="ur">· فعل بنائیں</span></div>`) + `
+  <div class="pad">
+    <div class="card" id="mkc">
+      <label class="search">✍️ <input id="mkr" dir="rtl" value="${esc(M.r)}" placeholder="مادہ، مثلاً ک ت ب" autocomplete="off"></label>
+      <div class="exlab ur">باب</div>
+      <div class="exrow">${VM_.BAABS.map(b => `<button class="${M.b === b ? 'on' : ''}" data-mkb="${b}"><span class="ur">${b}</span></button>`).join('')}</div>
+    </div>
+    <div id="mkres" class="mt12">${makeRes()}</div>
+  </div>`;
+}
+function makeWire() {
+  const inp = $('#mkr'), res = $('#mkres'); if (!inp) return;
+  const redo = () => { res.innerHTML = makeRes(); gTab(res.querySelector('.gard'), D.mk.t); };
+  gTab(res.querySelector('.gard'), D.mk.t);
+  let tmr = null;
+  inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { D.mk.r = inp.value; redo(); }, 250); });
+  $('#mkc').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-mkb]'), t = ev.target.closest('[data-mkt]');
+    if (b) { D.mk.b = b.dataset.mkb; $('#mkc').querySelectorAll('[data-mkb]').forEach(x => x.classList.toggle('on', x === b)); redo(); }
+    if (t) { D.mk.t = t.dataset.mkt; $('#mkc').querySelectorAll('[data-mkt]').forEach(x => x.classList.toggle('on', x === t)); gTab(res.querySelector('.gard'), D.mk.t); }
+  });
+  res.addEventListener('click', ev => { const b = ev.target.closest('[data-gt]'); if (b) { D.mk.t = b.dataset.gt; gTab(b.closest('.gard'), D.mk.t); $('#mkc').querySelectorAll('[data-mkt]').forEach(x => x.classList.toggle('on', x.dataset.mkt === D.mk.t)); } });
+}
+
 function searchResults(q) {
   const raw = (q || '').trim();
   if (!raw) return '<div class="empty">Type an Arabic word, part of an ayah, a root (ق و ل) or a code (KOK).<span class="ur">عربی لفظ، آیت کا حصہ، مادہ یا کوڈ لکھیں</span></div>';
@@ -1869,6 +2150,7 @@ function viewAmr() {
   const tab = (k, l) => `<button class="${f === k ? 'on' : ''}" onclick="D.amrF='${k}';D.amrQ='';render()">${l}</button>`;
   return bar(`${back('#home')}<div class="ttl">Command <span class="ur">· امر و نہی</span></div>`) + `
   <div class="pad"><div class="flag">Commands (امر) and -ve commands (نہی) of simple verbs that come in the Quran, with the full process in your method. <span class="ur">چیک ہونا باقی</span></div>
+  <a class="card cpcard mt12" href="#make" style="display:block">✍️ <b>Make a verb</b> <span class="ur">· مادہ لکھیں، امر اور نہی خود بنائیں</span> ›</a>
   <div class="search mt12 amsearch">🔍 <input id="amq" dir="rtl" placeholder="فعل، امر، نہی یا مادہ · e.g. تَقُوْلُ ، قُلْ ، لَا تَخَفْ" value="${esc(D.amrQ || '')}" oninput="amrSearch(this.value)" autocomplete="off"></div>
   <div class="sub" style="margin-top:4px">Write any verb, command, -ve command or root → full steps.</div><div class="ur" style="font-size:15px;direction:rtl">کوئی بھی فعل، امر، نہی یا مادہ لکھیں (اعراب کے ساتھ یا بغیر)، مکمل طریقہ آ جائے گا۔</div>
   <div class="amtabs mt12">${tab('all', 'All · سب')}${tab('mid', 'علت درمیان')}${tab('end', 'علت آخر')}${tab('salim', 'سالم')}</div>
@@ -2064,6 +2346,7 @@ function viewQG() {
   D.qgLetter = D.qgLetter || letters[0];
   return bar(`${back('#home')}<div class="ttl">گردان <span class="ur" style="font-size:.8em">· قرآن کے تمام افعال</span></div><span class="sp"></span><span class="src">${D.qg.length}</span>`) + `
   <div class="pad">
+    <a class="card cpcard" href="#make" style="display:block;margin-bottom:10px">✍️ <b>Make a verb</b> <span class="ur">· کوئی بھی مادہ لکھیں: امر، نہی، ماضی، مضارع بنائیں</span> ›</a>
     <label class="search">🔍 <input id="qgq" placeholder="مادہ، صیغہ، باب، لازم، متعدی، صلہ بِ" autocomplete="off" dir="rtl"></label>
     <div class="sub mt12">Every verb of the Quran with its باب, in the order of its root letters. <span style="color:#9a9a9a">Grey</span> = قیاسی: made by the وزن, this صیغہ is not in the Quran. لازم / متعدی: from how the verb is used in the Quran. Only where the Quran shows nothing either way is the dictionary used (marked <b>لغت</b>); <b>؟</b> = not clear, please check. صلہ = the حرف that comes with the verb in the Quran.</div>
     <div class="qgl">${letters.map(l => `<button data-l="${esc(l)}"${l === D.qgLetter ? ' class="on"' : ''}>${esc(l)}</button>`).join('')}</div>
@@ -2132,6 +2415,7 @@ function render() {
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
     else if (h.startsWith('search/')) { nav = 'search'; const v = decodeURIComponent(h.slice(7)); html = viewSearch(v); }
     else if (h === 'qg') { nav = 'sarf'; html = viewQG(); after = qgWire; }
+    else if (h === 'make') { nav = 'sarf'; html = viewMake(); after = makeWire; }
     else if (h === 'ws') { html = viewWorksheets(); }
     else if (h === 'amr') { nav = 'sarf'; html = viewAmr(); if (!D.amr) amrLoad(render); else if (D.amrQ) after = () => amrSearch(D.amrQ); }
     else if (/^amr-/.test(h)) { nav = 'sarf'; const k = decodeURIComponent(h.slice(4)); html = D.amr ? viewAmrOne(k) : '<div class="pad">Loading…</div>'; if (!D.amr) amrLoad(render); else after = () => { amrStrokes(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(amrStrokes, 50)); }; }
