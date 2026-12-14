@@ -525,6 +525,13 @@ function surahListHTML(ss) {
   return ss.map(n => { const k = D.ayat.filter(a => a.s === n).length, T = SURA_N[n];
     return `<a class="para" href="#surah${n}"><div class="num">${n}</div><div style="flex:1"><div class="nm">${SURA[n]} <span class="ar">${SURA_AR[n]}</span></div><div class="sub"><b>${k}</b> of ${T} ayat in the app</div><div class="prog"><div class="b" style="width:${k / T * 100}%"></div></div></div></a>`; }).join('');
 }
+function viewDuas() {
+  const row = a => `<a class="ai" href="${refHash(a.ref)}"><span class="rf">${a.a}</span><span class="ar">${esc(a.text.split(' ').slice(0, 7).join(' '))}…</span><span class="w">${a.cols.length} pieces</span></a>`;
+  return bar(`${back('#home')}<div class="ttl">Duas <span class="ur" style="font-size:16px">· دعائیں</span></div>`) + `<div class="pad">${(D.duas || []).map(x => `
+    <div class="sbanner"><span class="ar">${esc(x.ar)}</span><span class="en">${esc(x.en)} · ${x.parts.length} parts</span></div>
+    <div class="ur" style="font-size:14px;color:var(--mut);margin:2px 4px 6px;line-height:1.9">${esc(x.about)}${x.src ? ` <span style="opacity:.8">(${esc(x.src)})</span>` : ''}</div>
+    <div class="card al">${x.parts.map(row).join('')}</div>`).join('')}</div>`;
+}
 function viewSurahs() {
   return bar(`${back('#home')}<div class="ttl">Surahs <span class="ur" style="font-size:16px">· سورتیں</span></div>`) + `<div class="pad"><div class="card">${surahListHTML(Object.keys(SURA_AR).map(Number))}</div></div>`;
 }
@@ -596,8 +603,10 @@ const isVerb = c => /^(-ve ?)?(VP|VM|COM)/.test(c.t || '');
 function store(k, v) { try { localStorage.setItem('tarkeeb.' + k, v); } catch (e) {} }
 function recall(k) { try { return localStorage.getItem('tarkeeb.' + k); } catch (e) { return null; } }
 const refHash = (r, w) => '#a' + r.replace(':', '-') + (w != null ? '-w' + w : '');
-const refName = r => { const [s, a] = r.split(':'); return s === '0' ? "Ta'awwudh (اَعُوْذُ)" : `${SURA[s] || 'Sura ' + s} ${s}:${a}`; };
-const shortRef = r => r === '0:1' ? 'اَعُوْذُ' : r;
+const duaOf = r => { const m = /^d(\d+):/.exec(r); return m && D.duas ? D.duas.find(x => x.id === +m[1]) : null; };
+const refName = r => { const du = duaOf(r); if (du) return `${du.ar} · ${r.split(':')[1]}/${du.parts.length}`; const [s, a] = r.split(':'); return s === '0' ? "Ta'awwudh (اَعُوْذُ)" : `${SURA[s] || 'Sura ' + s} ${s}:${a}`; };
+const shortRef = r => { const du = duaOf(r); return du ? `${du.ar} ${r.split(':')[1]}` : r === '0:1' ? 'اَعُوْذُ' : r; };
+const duaList = () => (D.duas || []).flatMap(x => x.parts);
 const badge = ay => '';
 
 /* ---------- meanings of codes, per row ---------- */
@@ -837,7 +846,7 @@ function viewHome() {
     <div id="pwaslot">${pwaInstallHTML()}</div>
     <a class="card cont" href="${refHash(lastAy.ref)}">
       <div><div class="k">${last ? 'CONTINUE' : 'START'} · <span class="ur" style="font-size:12px">${last ? 'جہاں سے چھوڑا تھا' : 'یہاں سے شروع کریں'}</span></div>
-      <div class="big">${refName(lastAy.ref)}</div><div style="font-size:13px;opacity:.85">Para ${lastAy.p || 1} · ${lastAy.cols.length} pieces</div></div>
+      <div class="big">${refName(lastAy.ref)}</div><div style="font-size:13px;opacity:.85">${lastAy.dua ? 'Duas' : 'Para ' + (lastAy.p || 1)} · ${lastAy.cols.length} pieces</div></div>
       <div class="go">›</div>
     </a>
     <a class="search mt12" href="#search">🔍 <span>Word, root or code</span><span class="ur" style="font-size:13px;line-height:1.7">· لفظ، مادہ یا کوڈ</span></a>
@@ -858,6 +867,8 @@ function viewHome() {
     <a class="card cpcard mt12" href="#colored"><div class="cpbar"><i style="background:#b7ec52"></i><i style="background:#8ed0f5"></i><i style="background:#5cbf9b"></i><i style="background:#7d3cc8"></i><i style="background:#c4c4c4"></i><i style="background:#f6aecd"></i><i style="background:#e3342f"></i><i style="background:#1d4ed8"></i><i style="background:#ffe414"></i><i style="background:#f97316"></i><i style="background:#a8642a"></i></div>
       <div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:16px">Colored Para 1</b> <span class="ur" style="font-size:15px">· رنگین پارہ</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Whole Para 1 in your colours · filter one colour at a time</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
+    <a class="card cpcard mt12" href="#duas"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🤲</div><div style="flex:1"><b style="font-size:16px">Duas</b> <span class="ur" style="font-size:15px">· دعائیں</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">${(D.duas || []).map(x => x.ar).join('، ')} · نحو و صرف کے ساتھ</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#qg"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">📚</div><div style="flex:1"><b style="font-size:16px">گردان</b> <span class="ur" style="font-size:15px">· قرآن کے تمام افعال</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Every verb in the Quran, root by root, with search</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#amr"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🗣️</div><div style="flex:1"><b style="font-size:16px">Command · -ve Command</b> <span class="ur" style="font-size:15px">· امر و نہی</span>
@@ -1081,8 +1092,9 @@ function gardChips(ay) {
   return h ? `<div class="lbl" style="margin-top:4px">Gardaan · <span class="ur">گردان</span></div><div class="gchips">${h}</div><div class="lbl">Sarf · <span class="ur">صرف</span></div>` : '';
 }
 function viewAyah(ay, w, sr) {
-  const i = D.ayat.indexOf(ay);
-  const prev = D.ayat[i - 1], next = D.ayat[i + 1];
+  const du = ay.dua ? duaOf(ay.ref) : null, LST = du ? duaList() : D.ayat;
+  const i = LST.indexOf(ay);
+  const prev = LST[i - 1], next = LST[i + 1];
   store('last', ay.ref);
   const { notes, marks } = ayahNotes(ay);
   const mark = j => marks[j] ? `<sup>${marks[j]}</sup>` : '';
@@ -1097,11 +1109,12 @@ function viewAyah(ay, w, sr) {
   // sarf chips for this ayah
   const seen = ayahSarf(ay);
   const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('');
-  const backTo = sr ? '#search/' + encodeURIComponent(sr.q) : D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
+  const backTo = sr ? '#search/' + encodeURIComponent(sr.q) : du ? '#duas' : D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
   const sb = sr ? srBar(sr.kind, sr.i, sr.q) : null;
   return bar(`${back(backTo)}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
       ${prev ? `<a class="ic" href="${refHash(prev.ref)}" aria-label="Previous">‹</a>` : ''}${next ? `<a class="ic" href="${refHash(next.ref)}" aria-label="Next">›</a>` : ''}`) + `
   <div class="pad">
+    ${du && ay.a === 1 ? `<div class="sbanner"><span class="ar">${esc(du.ar)}</span><span class="en">${esc(du.en)} · ${du.parts.length} parts</span></div>` : ''}
     ${ay.a === 1 && ay.s > 0 ? `<div class="sbanner"><span class="ar">${SURA_AR[ay.s] || ''}</span><span class="en">${SURA[ay.s]} · ${SURA_N[ay.s] || ''} ayat</span></div>` : ''}
     ${sb ? sb.top : ''}
     <div class="ayah ar">${sr ? sAyahText(D.ayat.indexOf(ay), sr.g) : esc(ay.text)} ${ay.s > 0 ? `<span class="n">${ay.a}</span>` : ''}</div>
@@ -1118,7 +1131,7 @@ function viewAyah(ay, w, sr) {
       <div class="card notes ${ay.src === 'teacher' ? 'tl' : ''}">${notes.map((n, k) => `<div class="nt"><span class="nn">${k + 1}</span>${n.w ? `<span class="nw">${esc(n.w)}</span>` : ''}<span class="ntx">${n.html}</span></div>`).join('')}</div>` : ''}
     ${chips && D.tab !== 'sarf' ? `<div class="lbl">Sarf in this ayah · <span class="ur">اس آیت کی صرف</span></div><div class="chips">${chips}</div>` : ''}
     ${sb ? sb.pn : `<div class="pn mt12">${prev ? `<a href="${refHash(prev.ref)}">‹ ${shortRef(prev.ref)}</a>` : '<span>‹</span>'}${next ? `<a href="${refHash(next.ref)}">${shortRef(next.ref)} ›</a>` : '<span>›</span>'}</div>`}
-    ${`<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
+    ${du ? (du.src ? `<p class="src ur">${esc(du.src)}</p>` : '') : `<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
   </div>`;
 }
 
@@ -2460,7 +2473,7 @@ function qgWire() {
 function render() {
   const h = (location.hash || '#home').slice(1);
   let nav = 'home', html, after = null;
-  const m = h.match(/^a(\d+)-(\d+)(?:-w(\d+))?$/);
+  const m = h.match(/^a(d?\d+)-(\d+)(?:-w(\d+))?$/);
   const srm = !m && h.match(/^sr\/([aw])\/(\d+)\/(.*)$/);
   if (srm && D.ayat) {
     const kind = srm[1], i = +srm[2], q = decodeURIComponent(srm[3]);
@@ -2498,6 +2511,7 @@ function render() {
     D.cur = null; closeSheet();
     if (h === 'para1') { nav = 'para1'; html = viewPara(); }
     else if (h === 'para2' || h === 'para3' || h === 'para4' || h === 'para5' || h === 'para6' || h === 'para7' || h === 'para8' || h === 'para9' || h === 'para10' || h === 'para11' || h === 'para12' || h === 'para13' || h === 'para14' || h === 'para15' || h === 'para16' || h === 'para17' || h === 'para18' || h === 'para19' || h === 'para20' || h === 'para21' || h === 'para22' || h === 'para23' || h === 'para24' || h === 'para25' || h === 'para26' || h === 'para27' || h === 'para28' || h === 'para29' || h === 'para30') { nav = 'para1'; html = viewParaN(+h.slice(4)); }
+    else if (h === 'duas') { nav = 'home'; html = viewDuas(); }
     else if (h === 'surahs') { nav = 'para1'; html = viewSurahs(); }
     else if (/^surah\d+$/.test(h) && SURA_AR[+h.slice(5)]) { nav = 'para1'; html = viewSurah(+h.slice(5)); }
     else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
@@ -2566,6 +2580,7 @@ Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gar
   D.gard = g;
   D.ws = d.ws || []; D.ayat = d.ayat; D.sarf = d.sarf; D.codesList = d.codes; D.extraList = d.extra; D.cnotes = d.cnotes || {};
   d.ayat.forEach(a => D.byRef[a.ref] = a);
+  D.duas = d.duas || []; D.duas.forEach(x => x.parts.forEach(a => D.byRef[a.ref] = a));
   [...d.codes, ...d.extra].forEach(([c, en, ur]) => { if (!D.code[c]) D.code[c] = [en, ur]; });
   render();
   hideSplash();
