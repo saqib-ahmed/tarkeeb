@@ -254,6 +254,11 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .exrow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
   .exrow button .ur { font-size: 15px; line-height: 1.9; } .exrow button .ar { font-size: 20px; line-height: 1.5; }
   .exrow button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .srbar { display: flex; align-items: center; gap: 6px; background: #fff4d6; border: 1px solid #f0d58a; border-radius: 12px; padding: 6px 12px; margin-bottom: 8px; color: #7a3d00; text-decoration: none; font-size: 14px; }
+  .srbar .ar { font-size: 18px; } .srbar .ur { font-size: 14px; }
+  .ayah mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 2px; }
+  .sarf .h .bab { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; font-size: 19px; line-height: 2; color: var(--ink); letter-spacing: 0; }
+  .smean { direction: rtl; text-align: right; margin: 0 4px 6px; font-size: 16px; color: var(--teal); line-height: 2; }
   .exlab { font-size: 14px; color: var(--mut); direction: rtl; text-align: right; margin: 6px 2px 2px; line-height: 1.9; }
   .exsel select { font: inherit; font-size: 14px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; }
   .exr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; }
@@ -753,6 +758,8 @@ function stepCells(list) {          // list of raw strings (one column, top to b
   const reds = list.map(() => []), cuts = list.map(() => []);
   for (let i = 0; i + 1 < list.length; i++) {
     if (!plain[i].trim() || !plain[i + 1].trim() || /\s/.test(plain[i].trim()) || /\s/.test(plain[i + 1].trim())) continue;
+    const isLab = x => /[=+،]|ادغام|حرفِ علت|گر گئی|ہمزہ|تبدیلی|ۃ/.test(x);   // a change label (و=ت، ادغام), not a word
+    if (isLab(plain[i]) || isLab(plain[i + 1])) continue;
     const d = stepDiff(plain[i], plain[i + 1]); if (!d) continue;
     cuts[i].push(...d.cutA); reds[i + 1].push(...d.redB);
   }
@@ -764,10 +771,13 @@ function sarfHTML(e) {
   const used = H.map((_, k) => e.rows.some(r => (r[k] || '').trim()));
   const keep = H.map((_, k) => k).filter(k => used[k]);
   const gk = D.gard && D.gard._s && D.gard._s[e.root];
-  return `<div class="sarf"><div class="h"><span class="ar">${esc(e.root)}</span><span class="sp"></span><span class="fr">from ${esc(e.from)}</span>${gk ? `<button class="gbtn" data-gk="${esc(gk)}" data-gj="-1">گردان ›</button>` : ''}</div>
+  const rb = e.root.match(/^(.*?)\s*\((.*?)\)\s*$/);
+  const title = rb ? `<span class="ar">${esc(rb[1])}</span> <span class="bab">(${esc(rb[2])})</span>` : `<span class="ar">${esc(e.root)}</span>`;
+  return `<div class="sarf"><div class="h">${title}<span class="sp"></span><span class="fr">from ${esc(e.from)}</span>${gk ? `<button class="gbtn" data-gk="${esc(gk)}" data-gj="-1">گردان ›</button>` : ''}</div>
+    ${e.m ? `<div class="smean"><span class="ur">معنی:</span> <span class="ur">${esc(e.m)}</span></div>` : ''}
     <div class="tw2"><table><tr class="hd">${keep.map(k => `<td>${H[k]}</td>`).join('')}</tr>
     ${(() => { const wz = stepCells(e.rows.map(r => r[5] || '')); return e.rows.map((r, i) => `<tr>${keep.map(k => `<td>${k === 5 ? wz[i] : cell(r[k] || '')}</td>`).join('')}</tr>`).join(''); })()}</table></div>
-    ${e.note ? `<div class="nte">${rich(e.note)}</div>` : ''}</div>`;
+    ${e.note ? `<div class="nte">${e.note.split('\n').map(rich).join('<br>')}</div>` : ''}</div>`;
 }
 
 /* ---------- views ---------- */
@@ -1056,7 +1066,7 @@ function gardChips(ay) {
   });
   return h ? `<div class="lbl" style="margin-top:4px">Gardaan · <span class="ur">گردان</span></div><div class="gchips">${h}</div><div class="lbl">Sarf · <span class="ur">صرف</span></div>` : '';
 }
-function viewAyah(ay, w) {
+function viewAyah(ay, w, sr) {
   const i = D.ayat.indexOf(ay);
   const prev = D.ayat[i - 1], next = D.ayat[i + 1];
   store('last', ay.ref);
@@ -1073,12 +1083,14 @@ function viewAyah(ay, w) {
   // sarf chips for this ayah
   const seen = ayahSarf(ay);
   const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('');
-  const backTo = D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
+  const backTo = sr ? '#search/' + encodeURIComponent(sr.q) : D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
+  const sb = sr ? srBar(sr.kind, sr.i, sr.q) : null;
   return bar(`${back(backTo)}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
       ${prev ? `<a class="ic" href="${refHash(prev.ref)}" aria-label="Previous">‹</a>` : ''}${next ? `<a class="ic" href="${refHash(next.ref)}" aria-label="Next">›</a>` : ''}`) + `
   <div class="pad">
     ${ay.a === 1 && ay.s > 0 ? `<div class="sbanner"><span class="ar">${SURA_AR[ay.s] || ''}</span><span class="en">${SURA[ay.s]} · ${SURA_N[ay.s] || ''} ayat</span></div>` : ''}
-    <div class="ayah ar">${esc(ay.text)} ${ay.s > 0 ? `<span class="n">${ay.a}</span>` : ''}</div>
+    ${sb ? sb.top : ''}
+    <div class="ayah ar">${sr ? sAyahText(D.ayat.indexOf(ay), sr.g) : esc(ay.text)} ${ay.s > 0 ? `<span class="n">${ay.a}</span>` : ''}</div>
     ${D.tab === 'page' ? (ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : '') : `<div class="card trn">${trLines(ay.tr)}${ay.shared ? `<div class="shr">In your file this table also covers part of the next or previous ayah, so the translation is for the whole table.</div>` : ''}</div>`}
     <div class="tabs mt12" id="tabs"><button data-t="page" class="${D.tab === 'page' ? 'on' : ''}">Nahw · <span class="ur">نحو</span></button><button data-t="sarf" class="${D.tab === 'sarf' ? 'on' : ''}">Sarf · <span class="ur">صرف</span></button></div>
     <div id="tview" class="mt8">
@@ -1091,7 +1103,7 @@ function viewAyah(ay, w) {
     ${notes.length && D.tab !== 'page' ? `<div class="lbl">Notes &amp; other options · <span class="ur">حواشی اور دوسری ترکیبیں</span></div>
       <div class="card notes ${ay.src === 'teacher' ? 'tl' : ''}">${notes.map((n, k) => `<div class="nt"><span class="nn">${k + 1}</span>${n.w ? `<span class="nw">${esc(n.w)}</span>` : ''}<span class="ntx">${n.html}</span></div>`).join('')}</div>` : ''}
     ${chips && D.tab !== 'sarf' ? `<div class="lbl">Sarf in this ayah · <span class="ur">اس آیت کی صرف</span></div><div class="chips">${chips}</div>` : ''}
-    <div class="pn mt12">${prev ? `<a href="${refHash(prev.ref)}">‹ ${shortRef(prev.ref)}</a>` : '<span>‹</span>'}${next ? `<a href="${refHash(next.ref)}">${shortRef(next.ref)} ›</a>` : '<span>›</span>'}</div>
+    ${sb ? sb.pn : `<div class="pn mt12">${prev ? `<a href="${refHash(prev.ref)}">‹ ${shortRef(prev.ref)}</a>` : '<span>‹</span>'}${next ? `<a href="${refHash(next.ref)}">${shortRef(next.ref)} ›</a>` : '<span>›</span>'}</div>`}
     ${`<p class="src">Checked in: <span class="ar">الجدول في إعراب القرآن، الإعراب الميسر، المجتبى من مشكل إعراب القرآن، الدر المصون</span> (tafsir.app) and the Quranic Arabic Corpus.</p>`}
   </div>`;
 }
@@ -1116,33 +1128,90 @@ function viewCodes(q) {
   </div>`;
 }
 
-function viewSarf(q) {
+function sarfMatch(q) {
   const k = rootKey(q || '');
-  const list = D.sarf.filter(e => !k || e.key.includes(k) || norm(e.rows.flat().join(' ')).includes(k));
-  return bar(`${back('#home')}<div class="ttl">Sarf <span class="ur">· صرف</span></div><span class="sp"></span><span class="src">${list.length} roots</span>`) + `
+  if (!k) return D.sarf;
+  return D.sarf.filter(e => { if (e._n == null) e._n = norm(e.rows.flat().join(' ')); return e.key.includes(k) || e._n.includes(k); });
+}
+function sarfList(q) {
+  const list = sarfMatch(q), n = D.sarfN || 40;
+  return (list.slice(0, n).map(sarfHTML).join('') || '<div class="empty">Nothing found.</div>') +
+    (list.length > n ? `<button class="exmore" data-sarfmore="1">Show more · <span class="ur">مزید</span> (${list.length - n})</button>` : '');
+}
+function viewSarf(q) {
+  D.sarfN = 40;
+  return bar(`${back('#home')}<div class="ttl">Sarf <span class="ur">· صرف</span></div><span class="sp"></span><span class="src" id="sarfn">${sarfMatch(q).length} roots</span>`) + `
   <div class="pad">
     <a class="card cpcard" href="#qg" style="display:block;margin-bottom:10px"><b>گردان</b> <span class="ur">· قرآن کے تمام افعال</span> <span class="sub">— every verb in the Quran ›</span></a>
     <label class="search">🔍 <input id="q" value="${esc(q || '')}" placeholder="Root, e.g. ق و ل" autocomplete="off" dir="rtl"></label>
-    <div id="res" class="mt12" style="display:flex;flex-direction:column;gap:10px">${list.map(sarfHTML).join('') || '<div class="empty">Nothing found.</div>'}</div>
+    <div id="res" class="mt12" style="display:flex;flex-direction:column;gap:10px">${sarfList(q)}</div>
   </div>`;
 }
 
+/* ---------- search: words and ayat (a phrase, spaces and alif ignored). The query lives in the address,
+   so back returns to the results and a swipe on an opened result goes to the next / previous one. ---------- */
+const loose = s => norm(s).replace(/[اء]/g, '').replace(/ة/g, 'ه');
+const strictN = s => norm(s);
+function sIndex() {
+  if (D.six) return D.six;
+  D.six = D.ayat.map(a => {
+    const gs = [];
+    a.cols.forEach((c, j) => { const w = c.w ?? j; if (!gs.length || gs[gs.length - 1].w !== w) gs.push({ w, t: c.wt || c.ar, js: [j] }); else gs[gs.length - 1].js.push(j); });
+    let L = '', Lm = [], S = '', Sm = [];
+    gs.forEach((g, gi) => { const x = loose(g.t), y = strictN(g.t); L += x; for (let k = 0; k < x.length; k++) Lm.push(gi); S += y; for (let k = 0; k < y.length; k++) Sm.push(gi); });
+    return { L, Lm, S, Sm, gs, cn: a.cols.map(c => [norm(c.ar), norm(c.lem || '')]), rk: [] };
+  });
+  return D.six;
+}
+const isSpacedRoot = raw => /^\S(\s+\S){1,4}$/.test(raw);
+function sRun(raw) {
+  if (D.sres && D.sres.q === raw) return D.sres;
+  const R = { q: raw, words: [], ayat: [] };
+  if (!raw) return (D.sres = R);
+  const lat = HAS_LAT.test(raw) && !HAS_UR.test(raw);
+  const k = norm(raw), X = lat ? null : sIndex();
+  const phrase = !lat && !isSpacedRoot(raw);
+  const findIn = (str, map, q) => { const gsel = new Set(); let p = str.indexOf(q); while (p >= 0) { for (let t = p; t < p + q.length; t++) gsel.add(map[t]); p = str.indexOf(q, p + 1); } return gsel; };
+  const qs = norm(raw), ql = loose(raw);
+  D.ayat.forEach((a, ai) => {
+    if (lat) { a.cols.forEach((c, j) => { if ([c.t, c.r].some(v => v && v.split(/\s+/).some(t => t.toLowerCase() === raw.toLowerCase()))) R.words.push({ ref: a.ref, ai, j }); }); return; }
+    const x = X[ai];
+    if (k) a.cols.forEach((c, j) => {
+      const [n1, n2] = x.cn[j];
+      let ok = n1.includes(k) || n2.includes(k) || (isVerb(c) && (c.c || '').includes(raw));
+      if (!ok && k.length >= 3) { if (!x.rk[j]) x.rk[j] = [...colRootKeys(c)]; ok = x.rk[j].includes(k); }
+      if (ok) R.words.push({ ref: a.ref, ai, j });
+    });
+    if (phrase && qs.length >= 3) {
+      let gsel = findIn(x.S, x.Sm, qs);
+      if (!gsel.size && ql.length >= 3) gsel = findIn(x.L, x.Lm, ql);
+      if (gsel.size) { const g = [...gsel].sort((u, v) => u - v); R.ayat.push({ ref: a.ref, ai, g, j: x.gs[g[0]].js[0] }); }
+    }
+  });
+  return (D.sres = R);
+}
+function sAyahText(ai, g) { const x = sIndex()[ai], on = new Set(g); return x.gs.map((w, gi) => on.has(gi) ? `<mark>${esc(w.t)}</mark>` : esc(w.t)).join(' '); }
 function searchResults(q) {
   const raw = (q || '').trim();
-  if (!raw) return '<div class="empty">Type an Arabic word, a root (ق و ل) or a code (KOK).<span class="ur">عربی لفظ، مادہ یا کوڈ لکھیں</span></div>';
-  const out = [];
-  const lat = HAS_LAT.test(raw) && !HAS_UR.test(raw);
-  const k = norm(raw);
-  D.ayat.forEach(a => a.cols.forEach((c, j) => {
-    let ok = false;
-    if (lat) ok = [c.t, c.r].some(v => v && v.split(/\s+/).some(t => t.toLowerCase() === raw.toLowerCase()));
-    else if (k) ok = norm(c.ar).includes(k) || norm(c.lem).includes(k) || (k.length >= 3 && [...colRootKeys(c)].includes(k)) || (isVerb(c) && (c.c || '').includes(raw));
-    if (ok) out.push({ a, c, j });
-  }));
-  if (!out.length) return '<div class="empty">Nothing found.<span class="ur">کچھ نہیں ملا</span></div>';
-  return `<div class="src" style="margin:8px 2px">${out.length} found</div>` + out.slice(0, 200).map(({ a, c, j }) =>
-    `<a class="res" href="${refHash(a.ref, j)}"><span class="ar">${esc(c.ar)}</span><span class="mid"><span class="code">${esc(c.t)}</span> ${rich(c.r || '')}</span><span class="rf">${shortRef(a.ref)}</span></a>`).join('');
+  if (!raw) return '<div class="empty">Type an Arabic word, part of an ayah, a root (ق و ل) or a code (KOK).<span class="ur">عربی لفظ، آیت کا حصہ، مادہ یا کوڈ لکھیں</span></div>';
+  const R = sRun(raw), enc = encodeURIComponent(raw), nA = D.sNa || 30, nW = D.sNw || 100;
+  const aH = R.ayat.length ? `<div class="src" style="margin:8px 2px">Ayat · <span class="ur">آیات</span>: ${R.ayat.length}</div>` + R.ayat.slice(0, nA).map((x, i) =>
+    `<a class="exr" style="display:block;text-decoration:none" href="#sr/a/${i}/${enc}"><div class="exh"><span class="rf">${refName(x.ref)}</span></div><div class="ext ar">${sAyahText(x.ai, x.g)}</div></a>`).join('') +
+    (R.ayat.length > nA ? `<button class="exmore" data-smore="a">Show more · <span class="ur">مزید</span> (${R.ayat.length - nA})</button>` : '') : '';
+  const wH = R.words.length ? `<div class="src" style="margin:8px 2px">Words · <span class="ur">الفاظ</span>: ${R.words.length}</div>` + R.words.slice(0, nW).map(({ ref, j }, i) => { const c = D.byRef[ref].cols[j];
+    return `<a class="res" href="#sr/w/${i}/${enc}"><span class="ar">${esc(c.ar)}</span><span class="mid"><span class="code">${esc(c.t)}</span> ${rich(c.r || '')}</span><span class="rf">${shortRef(ref)}</span></a>`; }).join('') +
+    (R.words.length > nW ? `<button class="exmore" data-smore="w">Show more · <span class="ur">مزید</span> (${R.words.length - nW})</button>` : '') : '';
+  if (!aH && !wH) return '<div class="empty">Nothing found.<span class="ur">کچھ نہیں ملا</span></div>';
+  return /\s/.test(raw) && !isSpacedRoot(raw) ? aH + wH : wH + aH;
 }
+// one search result opened on its ayah page: the words highlighted, ‹ › and swipe go through the results
+function srItem(kind, i, q) { const R = sRun(q), L = kind === 'a' ? R.ayat : R.words; return { R, L, x: L[i] }; }
+function srBar(kind, i, q) {
+  const { L } = srItem(kind, i, q), enc = encodeURIComponent(q), n = L.length;
+  const lk = k => k >= 0 && k < n ? `<a href="#sr/${kind}/${k}/${enc}">${k < i ? '‹ ' : ''}${shortRef(L[k].ref)}${k > i ? ' ›' : ''}</a>` : `<span>${k < i ? '‹' : '›'}</span>`;
+  return { top: `<a class="srbar" href="#search/${enc}">🔍 <span class="ar">${esc(q)}</span> · ${i + 1} / ${n} <span class="sp"></span><span class="ur">نتائج پر واپس</span> ›</a>`, pn: `<div class="pn mt12">${lk(i - 1)}${lk(i + 1)}</div>` };
+}
+
 /* ---------- examples finder: ayat with a given baab, مرکبِ جاری / اضافی / توصیفی ---------- */
 const EX_BAAB = ['ن', 'ض', 'س', 'ف', 'ک', 'ح', 'افعال', 'تفعیل', 'مفاعلہ', 'تفعّل', 'تفاعل', 'افتعال', 'انفعال', 'استفعال', 'افعلال', 'فعللہ'];
 const EX_JAR = ['بِ', 'لِ', 'مِنْ', 'فِیْ', 'عَلٰی', 'اِلٰی', 'عَنْ', 'كَ'];
@@ -2004,7 +2073,8 @@ function viewQG() {
 function qgWire() {
   const q = $('#qgq'), res = $('#qgres');
   if (!q) return;
-  q.addEventListener('input', () => { res.innerHTML = qgList(q.value, D.qgLetter); });
+  let tmr = null;
+  q.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { res.innerHTML = qgList(q.value, D.qgLetter); }, 280); });
   res.addEventListener('click', ev => { const b = ev.target.closest('[data-qk]'); if (b) qgFullOpen(b.dataset.qk); });
   document.querySelectorAll('.qgl button').forEach(b => b.addEventListener('click', () => {
     D.qgLetter = b.dataset.l; q.value = '';
@@ -2017,6 +2087,23 @@ function render() {
   const h = (location.hash || '#home').slice(1);
   let nav = 'home', html, after = null;
   const m = h.match(/^a(\d+)-(\d+)(?:-w(\d+))?$/);
+  const srm = !m && h.match(/^sr\/([aw])\/(\d+)\/(.*)$/);
+  if (srm && D.ayat) {
+    const kind = srm[1], i = +srm[2], q = decodeURIComponent(srm[3]);
+    const { x } = srItem(kind, i, q);
+    if (x) {
+      const ay = D.byRef[x.ref], six = sIndex()[x.ai];
+      const g = kind === 'a' ? x.g : [six.gs.findIndex(w => w.js.includes(x.j))];
+      closeSheet(); D.cur = ay.ref;
+      app.innerHTML = viewAyah(ay, null, { kind, i, q, g });
+      window.scrollTo(0, 0); setNav('search'); wire('para1');
+      const on = () => { const js = g.flatMap(gi => six.gs[gi] ? six.gs[gi].js : []);
+        js.forEach(j => document.querySelectorAll(`table.g td[data-i="${j}"], table.pg td[data-i="${j}"]`).forEach(td => td.classList.add('on')));
+        const first = document.querySelector('table.pg td.on, table.g td.on'); if (first) first.scrollIntoView({ block: 'center', inline: 'center' }); };
+      refinePage(ay); on(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { refinePage(ay); on(); });
+      return;
+    }
+  }
   if (m) {
     const ay = D.byRef[`${m[1]}:${m[2]}`];
     if (ay) {
@@ -2043,7 +2130,7 @@ function render() {
     else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
     else if (h === 'ex') { nav = 'search'; html = viewEx(); after = exWire; }
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
-    else if (h.startsWith('search/')) { nav = 'search'; const v = decodeURIComponent(h.slice(7)); html = viewSearch(v); after = () => { const q = $('#q'); if (q) { q.value = v; $('#res').innerHTML = searchResults(v); } }; }
+    else if (h.startsWith('search/')) { nav = 'search'; const v = decodeURIComponent(h.slice(7)); html = viewSearch(v); }
     else if (h === 'qg') { nav = 'sarf'; html = viewQG(); after = qgWire; }
     else if (h === 'ws') { html = viewWorksheets(); }
     else if (h === 'amr') { nav = 'sarf'; html = viewAmr(); if (!D.amr) amrLoad(render); else if (D.amrQ) after = () => amrSearch(D.amrQ); }
@@ -2063,11 +2150,18 @@ function setNav(n) { document.querySelectorAll('#nav a').forEach(a => a.classLis
 function wire(nav) {
   const q = $('#q');
   if (q) {
+    let tmr = null;
     q.addEventListener('input', () => {
-      const v = q.value;
-      if (nav === 'search') $('#res').innerHTML = searchResults(v);
-      if (nav === 'codes' || nav === 'sarf') { const tmp = document.createElement('div'); tmp.innerHTML = nav === 'codes' ? viewCodes(v) : viewSarf(v); $('#res').innerHTML = $('#res', tmp).innerHTML; }
+      clearTimeout(tmr);
+      tmr = setTimeout(() => {
+        const v = q.value;
+        if (nav === 'search') { D.sNa = D.sNw = 0; $('#res').innerHTML = searchResults(v); history.replaceState(null, '', v.trim() ? '#search/' + encodeURIComponent(v.trim()) : '#search'); }
+        if (nav === 'codes') { const tmp = document.createElement('div'); tmp.innerHTML = viewCodes(v); $('#res').innerHTML = $('#res', tmp).innerHTML; }
+        if (nav === 'sarf') { D.sarfN = 40; $('#res').innerHTML = sarfList(v); const c = $('#sarfn'); if (c) c.textContent = sarfMatch(v).length + ' roots'; }
+      }, nav === 'codes' ? 120 : 280);
     });
+    if (nav === 'search') $('#res').addEventListener('click', ev => { const b = ev.target.closest('[data-smore]'); if (!b) return; if (b.dataset.smore === 'a') D.sNa = (D.sNa || 30) + 60; else D.sNw = (D.sNw || 100) + 200; $('#res').innerHTML = searchResults(q.value); });
+    if (nav === 'sarf') $('#res').addEventListener('click', ev => { if (!ev.target.closest('[data-sarfmore]')) return; D.sarfN = (D.sarfN || 40) + 80; $('#res').innerHTML = sarfList(q.value); });
     if (nav === 'search') setTimeout(() => q.focus(), 50);
   }
 }
