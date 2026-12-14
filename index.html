@@ -1481,7 +1481,7 @@ function mkFive(root, baab, g) {
     ms = VM_.fill(m, f, e).split('L').join(l);
     if (f === 'ء' && baab === 'افعال') ms = ms.replace(/^اِءْ/, 'اِیْ');
   }
-  const out = [madi, mud, fa, mf, ms].map(w => w ? fx(w.replace(/([ء-يکیہھ])ْ\1/g, '$1ّ')) : '');
+  const out = [madi, mud, fa, mf, ms].map(w => w ? fx(w.replace(/([ء-يکیہھ])ْ\1/g, '$1ّ')).replace(/ِء([ًٌٍ])/g, 'ِئ$1') : '');   // قَارِئٌ
   // step 1: the pattern before any change
   let raw = null;
   if (VM_.BAB[baab]) { const [v1, v2] = VM_.BAB[baab]; raw = [f + 'َ' + e + v1 + l + 'َ', 'یَ' + f + 'ْ' + e + v2 + l + 'ُ', f + 'َا' + e + 'ِ' + l + 'ٌ', 'مَ' + f + 'ْ' + e + 'ُوْ' + l + 'ٌ', '']; }
@@ -1733,7 +1733,7 @@ function gardaanHTML(key, ref, j, src) {
     <div class="gnote">${src && src.made ? 'Made from the rules of the باب. Please check. <span class="ur">باب کے قاعدے سے بنایا گیا</span>' : src ? `${g.jamid ? 'جامد فعل: صرف یہی صیغے آتے ہیں۔ ' : ''}Teal = this صیغہ is in the Quran (×count, first places shown). Other صیغے are made from the rules of the باب: please check.` : `Teal = found in the app's ayat (tap to open). Made by the app from the rules of the baab: please check.`}</div></div>`;
 }
 function gardaanSheet(key, ref, j) {
-  openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Gardaan · <span class="ur">گردان</span></div></div><div class="mt8">${gardaanHTML(key, ref, j)}</div>`);
+  openSheet(`<div class="shead"><button class="ic" id="xs" aria-label="Close">✕</button><div class="ttl" style="font-weight:800;font-size:18px">Gardaan · <span class="ur">گردان</span></div></div><div class="mt8">${gardaanHTML(key, ref, j)}</div>${D.gard[key] && !D.gard[key].jamid ? mkSarfHTML(key.split('|')[0], key.split('|')[1], D.gard[key]) : ''}`);
   $('#xs').onclick = closeSheet;
 }
 $('#sheetbody').addEventListener('click', ev => {
@@ -2065,6 +2065,14 @@ function openSheet(html) {
   $('#sheetbody').scrollTop = 0;
 }
 function closeSheet() { $('#sheet').classList.remove('open'); }
+// the five forms under every verb: its sarf card, or made by the rules of the باب
+function verbOwnCard(c, sf) { const k = gKey(c); if (!k) return true; const b = k.split('|')[1]; return sf.some(e => (BAAB_ALIAS[baabOf(e)] || baabOf(e)) === b); }
+function verbFive(c) {
+  const k = gKey(c), g = k && D.gard && D.gard[k];
+  if (!g || g.jamid) return '';
+  const [root, baab] = k.split('|');
+  try { return mkSarfHTML(root, baab, g); } catch (e) { return ''; }
+}
 function wordSheet(ay, j) {
   const c = ay.cols[j]; if (!c) return;
   const verb = isVerb(c);
@@ -2093,7 +2101,7 @@ function wordSheet(ay, j) {
     ${c.info ? `<div class="box2 info mt12 ${tl}"><div class="h">Note · <span class="ur">نوٹ</span></div><span class="tx">${rich(c.info, !!tl)}</span></div>` : ''}
     ${opts.length ? `<div class="box2 opts mt12 ${tl}"><div class="h">Other options · <span class="ur">دوسری ترکیب</span></div>${opts.map(o => `<div class="o"><span class="tx">${rich(o, !!tl)}</span></div>`).join('')}</div>` : ''}
     ${gKey(c) && D.gard && D.gard[gKey(c)] ? `<div class="lbl">Gardaan · <span class="ur">گردان</span></div>${gardaanHTML(gKey(c), ay.ref, j)}` : ''}
-    ${sf.length ? `<div class="lbl">Sarf · <span class="ur">صرف</span></div><div style="display:flex;flex-direction:column;gap:8px">${sf.map(sarfHTML).join('')}</div>` : ''}
+    ${sf.length ? `<div class="lbl">Sarf · <span class="ur">صرف</span></div><div style="display:flex;flex-direction:column;gap:8px">${sf.map(sarfHTML).join('')}</div>${verbOwnCard(c, sf) ? '' : verbFive(c)}` : verbFive(c)}
     ${occ.length ? `<div class="lbl">Same root ${rootTxt ? `(<span class="ar" style="font-size:16px">${esc(rootTxt)}</span>)` : ''} in other places · ${occ.length}</div>
       <div class="occ">${occ.slice(0, 60).map(o => `<a href="${refHash(o.a.ref, o.i)}"><span class="ar">${esc(o.x.ar)}</span><span class="r">${shortRef(o.a.ref)}</span></a>`).join('')}</div>` : ''}
     ${D.tab !== 'words' && !c.info && !opts.length && !sf.length && !occ.length && !gKey(c) && !gramFor(ay, c) ? `<div class="empty">Everything for this word is in the table.<span class="ur">اس لفظ کی پوری تفصیل جدول میں ہے</span></div>` : ''}
