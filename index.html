@@ -54,7 +54,8 @@
   .seg2 button { flex: 1; padding: 8px 6px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--mut); }
   .seg2 button.on { background: var(--teal); color: #fff; }
   .seg2 .ur { font-size: 14px; }
-  .seg2 .cnt { font-size: 11.5px; opacity: .75; margin-inline-start: 2px; }
+  /* home: both buttons teal while both lists are closed; when one is open, the other is plain */
+  #pmode:not(.open) button { background: var(--teal); color: #fff; }
   .seg2 .chv { display: inline-block; margin-inline-start: 6px; transition: transform .2s; }
   .seg2 button.on .chv { transform: rotate(180deg); }
   .lbl { font-size: 12.5px; font-weight: 700; color: var(--mut); letter-spacing: .03em; text-transform: uppercase; margin: 16px 2px 6px; }
@@ -857,7 +858,7 @@ function viewHome() {
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Any root + باب → امر، نہی، ماضی، مضارع، مجہول</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="card cpcard mt12" href="#ex"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🔎</div><div style="flex:1"><b style="font-size:16px">Find examples</b> <span class="ur" style="font-size:15px">· مثالیں</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Ayat with a باب، مرکبِ جاری، اضافی یا توصیفی</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
-    <div class="seg2" id="pmode"><button data-pm="para" class="${D.pm === 'para' ? 'on' : ''}">Paras · <span class="ur">پارے</span> <span class="cnt">30</span><span class="chv">⌄</span></button><button data-pm="surah" class="${D.pm === 'surah' ? 'on' : ''}">Surahs · <span class="ur">سورتیں</span> <span class="cnt">114</span><span class="chv">⌄</span></button></div>
+    <div class="seg2${D.pm ? ' open' : ''}" id="pmode"><button data-pm="para" class="${D.pm === 'para' ? 'on' : ''}">Paras · <span class="ur">پارے</span><span class="chv">⌄</span></button><button data-pm="surah" class="${D.pm === 'surah' ? 'on' : ''}">Surahs · <span class="ur">سورتیں</span><span class="chv">⌄</span></button></div>
     <div class="card pmlist" data-l="surah" ${D.pm === 'surah' ? '' : 'style="display:none"'}>${surahListHTML(Object.keys(SURA_AR).map(Number))}</div>
     <div class="card pmlist" data-l="para" ${D.pm === 'para' ? '' : 'style="display:none"'}>
       <a class="para" href="#para1"><div class="num">1</div><div style="flex:1"><div class="nm">Para 1 <span class="ar">الٓمّٓ</span></div>
@@ -2562,6 +2563,7 @@ app.addEventListener('click', ev => {
   if (pm) {   // open / close a list in place (no re-render, the page does not jump)
     D.pm = D.pm === pm.dataset.pm ? '' : pm.dataset.pm;
     document.querySelectorAll('#pmode button').forEach(b => b.classList.toggle('on', b.dataset.pm === D.pm));
+    $('#pmode').classList.toggle('open', !!D.pm);
     document.querySelectorAll('.pmlist').forEach(l => l.style.display = l.dataset.l === D.pm ? '' : 'none');
     return; }
   const t = ev.target.closest('[data-i],[data-t],[data-sarf],[data-gk]');
