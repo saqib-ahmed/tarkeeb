@@ -1533,7 +1533,7 @@ function mkMasdar(root) {
   D.ayat.forEach(a => a.cols.forEach(c => { if (!/Masdar/.test(c.t || '') || !c.root || rootKey(c.root) !== k) return;
     const w = c.ar.replace(/^(?:[وفبلك][َِ])?(?:ال|اَل|لْ)/, '').replace(/[ًٌٍَُِ]$/, ''); const n = norm(w);
     if (n.length > 1 && !seen.has(n)) { seen.add(n); quran.push(w); } }));
-  return { card, quran };
+  return { dict: (D.masdar && D.masdar[root]) || [], note: D.masdarNote && D.masdarNote[root], card, quran };
 }
 function mkSarfHTML(root, baab, g) {
   const k = rootKey(root), own = (D.sarf || []).filter(e => e.key === k && (BAAB_ALIAS[baabOf(e)] || baabOf(e)) === baab);
@@ -1543,11 +1543,11 @@ function mkSarfHTML(root, baab, g) {
   const five = mkFive(root, baab, g); if (!five) return '';
   const H = ['ماضی', 'مضارع', 'اسم فاعل', 'اسم مفعول', 'مصدر', 'وزن/تبدیلی'];
   const MS = VM_.BAB[baab] ? mkMasdar(root) : null;
-  if (MS && MS.card.length) five.rows[five.rows.length - 1][4] = MS.card.join(' / ');
+  if (MS && (MS.dict.length || MS.card.length)) five.rows[five.rows.length - 1][4] = (MS.dict.length ? MS.dict.slice(0, 3) : MS.card).join('، ');
   const keep = [0, 1, 2, 3, 4, 5].filter(i => five.rows.some(r => r[i]));
   return head + `<div class="sarf mt8"><div class="h"><span class="ar">${esc(root)}</span> <span class="bab">(${esc(baab)})</span><span class="sp"></span><span class="src">made by the rules</span></div>
     <div class="tw2"><table><tr class="hd">${keep.map(i => `<td>${H[i]}</td>`).join('')}</tr>${five.rows.map(r => `<tr>${keep.map(i => `<td class="${i === 5 ? 'u' : 'ar'}">${esc(r[i] || '')}</td>`).join('')}</tr>`).join('')}</table></div>
-    ${MS ? `<div class="nte"><span class="ur">ثلاثی مجرد کا مصدر سماعی ہے (قاعدے سے نہیں بنتا)، ${MS.card.length ? 'اس لئے ایپ کے صرف والے کارڈ سے لیا گیا۔' : MS.quran.length ? `قرآن میں اس مادے کے مصدر: <span class="ar">${esc(MS.quran.slice(0, 6).join('، '))}</span>` : 'اس مادے کا مصدر قرآن میں نہیں آیا، لغت میں دیکھیں۔'}</span></div>` : ''}
+    ${MS ? `<div class="nte"><span class="ur">ثلاثی مجرد کا مصدر سماعی ہے (قاعدے سے نہیں بنتا)، ${MS.note ? esc(MS.note) + '۔' : MS.dict.length ? `اس لئے لغت (المعجم الوسیط، مختار الصحاح) سے لیا گیا${MS.dict.length > 3 ? `۔ اور بھی: <span class="ar">${esc(MS.dict.slice(3).join('، '))}</span>` : '۔'}` : MS.card.length ? 'اس لئے ایپ کے صرف والے کارڈ سے لیا گیا۔' : MS.quran.length ? `قرآن میں اس مادے کے مصدر: <span class="ar">${esc(MS.quran.slice(0, 6).join('، '))}</span>` : 'اس مادے کا مصدر قرآن میں نہیں آیا، لغت میں دیکھیں۔'}</span></div>` : ''}
     <div class="nte"><span class="ur">باب کے قاعدے سے بنایا گیا، براہِ کرم دیکھ لیں۔</span></div></div>`;
 }
 function makeRes() {
@@ -2625,6 +2625,7 @@ Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gar
   (d.ws || []).forEach(w => w.items.forEach((it, k) => { if (it.cp) { it.ref = `w${w.no}-${k}`; D.colBy[it.ref] = { r: it.ref, s: it.cp.s, L: it.cp.L, ws: 1 }; } }));
   D.gram = gr;
   D.gard = g;
+  D.masdar = d.masdar || {}; D.masdarNote = d.masdarNote || {};
   D.ws = d.ws || []; D.ayat = d.ayat; D.sarf = d.sarf; D.codesList = d.codes; D.extraList = d.extra; D.cnotes = d.cnotes || {};
   d.ayat.forEach(a => D.byRef[a.ref] = a);
   D.duas = d.duas || []; D.duas.forEach(x => x.parts.forEach(a => D.byRef[a.ref] = a));
