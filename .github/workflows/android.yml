@@ -1,0 +1,109 @@
+# Builds the Play Store bundle (.aab) and a test APK, then tests the APK on an Android emulator.
+# Runs on every push to the `android` branch, or by hand (Actions → Android → Run workflow).
+name: Android
+# (copy on main so GitHub shows the "Run workflow" button; it builds the `android` branch)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERSION_CODE: ${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: android }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Generate the Android project (Expo prebuild)
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Upload key (from repository secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TARKEEB_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.TARKEEB_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TARKEEB_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TARKEEB_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            {
+              echo "TARKEEB_KEYSTORE=$RUNNER_TEMP/upload.jks"
+              echo "TARKEEB_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "TARKEEB_KEY_ALIAS=$KEY_ALIAS"
+              echo "TARKEEB_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Signing with the upload key."
+          else
+            echo "::warning::No upload key in the repository secrets: this build is signed with the debug key and cannot go to Play."
+          fi
+      - name: Build .aab (Play Store) and .apk (testing)
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease --no-daemon
+      - name: Collect files
+        run: |
+          V=$(node -p "require('./app.json').expo.version")
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/tarkeeb-$V-$VERSION_CODE.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/tarkeeb-$V-$VERSION_CODE.apk"
+          echo "NAME=tarkeeb-$V-$VERSION_CODE" >> "$GITHUB_ENV"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: tarkeeb-android, path: out/, retention-days: 30 }
+      - name: GitHub release (download the .aab for Play from here)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "android-$VERSION_CODE" out/* --target android \
+            --title "Android $NAME" --notes "Upload the .aab to Google Play. The .apk can be installed on a phone directly for testing." --prerelease
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: android }
+      - uses: actions/download-artifact@v4
+        with: { name: tarkeeb-android, path: out }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Test on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash e2e/run.sh
+      - name: Save the results to the android-results branch
+        if: always()
+        run: |
+          cd e2e-out 2>/dev/null || exit 0
+          git init -q && git checkout -q -b android-results
+          git add -A && git -c user.name=ci -c user.email=ci@noreply commit -qm "E2E results for run ${{ github.run_number }} (${{ github.sha }})"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-results, path: e2e-out/ }
