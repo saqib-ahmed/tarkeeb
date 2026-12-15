@@ -258,7 +258,12 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .exrow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
   .exrow button .ur { font-size: 15px; line-height: 1.9; }
   .mkq { margin: 10px 2px 4px; padding: 8px 10px; border-radius: 12px; background: #0f6b5c0d; border: 1px dashed #0f6b5c55; font-size: 14.5px; line-height: 1.9; }
-  .mkq .exrow { margin: 4px 0 0; } .mkq .n { font-size: 11px; color: var(--mut); } .mkq button.on .n { color: #fff; }
+  .mkq .exrow { margin: 4px 0 0; }
+  .mkql { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .mkqr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mkqr button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font: inherit; }
+  .mkqr button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .mkqf { font-size: 20px; line-height: 1.9; } .mkqf a { color: var(--teal); text-decoration: none; } .mkq .n { font-size: 11px; color: var(--mut); } .mkq button.on .n { color: #fff; }
   #mkall button.inq { border-color: var(--teal); border-width: 2px; } .exrow button .ar { font-size: 20px; line-height: 1.5; }
   .exrow button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .srbar { display: flex; align-items: center; gap: 6px; background: #fff4d6; border: 1px solid #f0d58a; border-radius: 12px; padding: 6px 12px; margin-bottom: 8px; color: #7a3d00; text-decoration: none; font-size: 14px; }
@@ -712,13 +717,20 @@ function sarfFor(c) {
 // every word of the ayah gets its root's sarf, even if the card was first written in an earlier ayah.
 // one card per root + baab: your file first, else the earliest group.
 const baabOf = e => ((e.root.match(/\((.*?)\)/) || [])[1] || '').trim();
+function ayahMade(ay, seen) {   // verbs of this ayah whose root + باب has no sarf card: [col index, root, baab]
+  const have = new Set([...seen.values()].map(e => e.key + '|' + (BAAB_ALIAS[baabOf(e)] || baabOf(e)))), out = new Map();
+  ay.cols.forEach((c, i) => { if (!isVerb(c)) return; const k = gKey(c); if (!k || !D.gard || !D.gard[k] || D.gard[k].jamid) return;
+    const [root, b] = k.split('|'); if (!have.has(rootKey(root) + '|' + (BAAB_ALIAS[b] || b)) && !out.has(k)) out.set(k, [i, root, b]); });
+  return [...out.values()];
+}
 function ayahSarf(ay) {
   const pick = new Map(), better = (a, b) => (a.from === 'your file') !== (b.from === 'your file') ? a.from === 'your file' : a.grp < b.grp;
   const add = e => { const k = e.key + '|' + (BAAB_ALIAS[baabOf(e)] || baabOf(e)); if (!pick.has(k) || better(e, pick.get(k))) pick.set(k, e); };
   D.sarf.forEach(e => { if (e.refs && e.refs.includes(ay.ref)) add(e); });
   ay.cols.forEach(c => {
     let es = sarfFor(c);
-    if (isVerb(c) && c.d) { const b = BAAB_ALIAS[c.d] || c.d, same = es.filter(e => (BAAB_ALIAS[baabOf(e)] || baabOf(e)) === b); if (same.length) es = same; }
+    // a verb gets only its own باب's card (no card → its five forms are made, see ayahMade); never another باب of the root
+    if (isVerb(c) && c.d) { const b = BAAB_ALIAS[c.d] || c.d; es = es.filter(e => (BAAB_ALIAS[baabOf(e)] || baabOf(e)) === b); }
     es.forEach(add);
   });
   return new Map([...pick.values()].map(e => [D.sarf.indexOf(e), e]));
@@ -1115,7 +1127,9 @@ function viewAyah(ay, w, sr) {
       <span class="mid">${valueHTML('t', c.t, isVerb(c))}${c.r ? `<div class="rl">${rich(c.r)}</div>` : ''}</span>${marks[j] ? `<span class="mk">${marks[j]}</span>` : ''}<span style="color:var(--mut)">›</span></button>`).join('');
   // sarf chips for this ayah
   const seen = ayahSarf(ay);
-  const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('');
+  const made = ayahMade(ay, seen);
+  const chips = [...seen.entries()].map(([k, e]) => `<button class="chip" data-sarf="${k}">${esc(e.root)}</button>`).join('') +
+    made.map(([i, r, b]) => `<a class="chip" href="${refHash(ay.ref)}-w${i}">${esc(r)} (${esc(b)})</a>`).join('');
   const backTo = sr ? '#search/' + encodeURIComponent(sr.q) : du ? '#duas' : D.from && D.from === '#surah' + ay.s ? D.from : '#para' + (ay.p || 1);
   const sb = sr ? srBar(sr.kind, sr.i, sr.q) : null;
   return bar(`${back(backTo)}<div><div class="ttl">${refName(ay.ref)}</div>${badge(ay)}</div><span class="sp"></span>
@@ -1129,7 +1143,7 @@ function viewAyah(ay, w, sr) {
     <div class="tabs mt12" id="tabs"><button data-t="page" class="${D.tab === 'page' ? 'on' : ''}">Nahw · <span class="ur">نحو</span></button><button data-t="sarf" class="${D.tab === 'sarf' ? 'on' : ''}">Sarf · <span class="ur">صرف</span></button></div>
     <div id="tview" class="mt8">
       ${D.tab === 'page' ? pageHTML(ay, marks, notes) + `<div class="hint"><span>Tap any word or cell for full details</span><span class="ur">کسی لفظ کو چھوئیں</span></div>`
-      : D.tab === 'sarf' ? gardChips(ay) + (seen.size ? `<div style="display:flex;flex-direction:column;gap:10px">${[...seen.values()].map(sarfHTML).join('')}</div>` : `<div class="empty">No sarf for this ayah yet.<span class="ur">اس آیت کی صرف ابھی نہیں</span></div>`)
+      : D.tab === 'sarf' ? gardChips(ay) + (seen.size || made.length ? `<div style="display:flex;flex-direction:column;gap:10px">${[...seen.values()].map(sarfHTML).join('')}${made.map(([i, r, b]) => { try { return mkSarfHTML(r, b, D.gard[r + '|' + b]); } catch (e) { return ''; } }).join('')}</div>` : `<div class="empty">No sarf for this ayah yet.<span class="ur">اس آیت کی صرف ابھی نہیں</span></div>`)
       : D.tab === 'table' ? `<div class="tw" id="tw"><table class="g ${ay.src === 'teacher' ? 'tl' : ''}">${tbl}</table></div>
         <div class="hint"><span>← swipe for more · tap a word for details</span><span class="ur">کسی لفظ کو چھوئیں</span></div>`
       : `<div class="wl">${words}</div>`}
@@ -1165,7 +1179,13 @@ function viewCodes(q) {
 function sarfMatch(q) {
   const k = rootKey(q || '');
   if (!k) return D.sarf;
-  return D.sarf.filter(e => { if (e._n == null) e._n = norm(e.rows.flat().join(' ')); return e.key.includes(k) || e._n.includes(k); });
+  // a root (و ف ی / وفي) finds only that root; otherwise a word of the cards (not a piece inside another root's word: وفي ≠ خَوْفِ)
+  const exact = D.sarf.filter(e => e.key === k);
+  if (exact.length) return exact;
+  const words = D.sarf.filter(e => { if (e._w == null) e._w = e.rows.flat().join(' ').split(/[\s،,/()←]+/).map(norm).filter(Boolean);
+    return e.key.startsWith(k) || e._w.some(w => w === k || (k.length > 3 && w.startsWith(k))); });
+  if (words.length || k.length < 4) return words;
+  return D.sarf.filter(e => { if (e._n == null) e._n = norm(e.rows.flat().join(' ')); return e._n.includes(k); });   // a longer word inside a step
 }
 function sarfList(q) {
   const list = sarfMatch(q), n = D.sarfN || 40;
@@ -1462,7 +1482,8 @@ function mkRoot(v) {
   return [...String(v || '').replace(/[ً-ْٰٓٔ]/g, '')].filter(ch => /[ء-يکگںھہیۃٱ]/.test(ch)).map(ch => map[ch] || ch).join(' ');
 }
 function mkQBabs(root) {   // {baab: number of times in the Quran}
-  if (!D.rootBab) { D.rootBab = {}; D.ayat.forEach(a => a.cols.forEach(c => { const k = gKey(c); if (!k) return; const [r, b] = k.split('|'); const m = D.rootBab[r] || (D.rootBab[r] = {}); m[b] = (m[b] || 0) + 1; })); }
+  if (!D.rootBab) { D.rootBab = {}; D.rootForms = {}; D.ayat.forEach(a => a.cols.forEach((c, i) => { const k = gKey(c); if (!k) return; const [r, b] = k.split('|'); const m = D.rootBab[r] || (D.rootBab[r] = {}); m[b] = (m[b] || 0) + 1;
+    const f = D.rootForms[k] || (D.rootForms[k] = new Map()), w = c.ar.trim(); if (!f.has(norm(w))) f.set(norm(w), [w, a.ref, i]); })); }
   return D.rootBab[root] || {};
 }
 function mkHint() {
@@ -1471,7 +1492,9 @@ function mkHint() {
   const Q = mkQBabs(root), L = VM_.BAABS.filter(b => Q[b]);
   if (!L.length) return `<div class="mkq ur">یہ مادہ قرآن میں فعل کے طور پر نہیں آیا۔ کوئی بھی باب چنیں۔</div>`;
   return `<div class="mkq"><span class="ur">قرآن میں <span class="ar">${esc(root)}</span> ان ابواب سے آیا ہے (چن کر دیکھیں):</span>
-    <div class="exrow mt8">${L.map(b => `<button class="${D.mk.b === b ? 'on' : ''}" data-mkb="${b}"><span class="bab">${esc(b)}</span> <span class="n">×${Q[b]}</span></button>`).join('')}</div></div>`;
+    <div class="mkql">${L.map(b => { const F = [...(D.rootForms[root + '|' + b] || new Map()).values()];
+      return `<div class="mkqr"><button class="${D.mk.b === b ? 'on' : ''}" data-mkb="${b}"><span class="bab">${esc(b)}</span> <span class="n">×${Q[b]}</span></button>
+        <span class="mkqf ar">${F.slice(0, 6).map(([w, ref, i]) => `<a href="${refHash(ref)}-w${i}">${esc(w)}</a>`).join('، ')}${F.length > 6 ? ` <span class="n">+${F.length - 6}</span>` : ''}</span></div>`; }).join('')}</div></div>`;
 }
 function mkMeaning(key) {
   if (!D.vmean) { D.vmean = {}; D.ayat.forEach(a => a.cols.forEach(c => { const k = gKey(c); if (k && c.c) { const m = D.vmean[k] || (D.vmean[k] = {}); m[c.c] = (m[c.c] || 0) + 1; } })); }
@@ -1512,6 +1535,7 @@ function mkFive(root, baab, g) {
     else if (defect) m = { 'تفعیل': 'تَFْEِیَةٌ', 'مفاعلہ': 'مُFَاEَاةٌ', 'تفعّل': 'تَFَEٍّ', 'تفاعل': 'تَFَاEٍ' }[baab] || tpl.replace('Lٌ', 'ءٌ');
     ms = VM_.fill(m, f, e).split('L').join(l);
     if (f === 'ء' && baab === 'افعال') ms = ms.replace(/^اِءْ/, 'اِیْ');
+    if (f === 'و' && ['افعال', 'استفعال'].includes(baab)) ms = ms.replace('ِوْ', 'ِیْ');   // و ساکن after a زیر becomes ی: اِیْفَاءٌ، اِسْتِیْفَاءٌ
   }
   const out = [madi, mud, fa, mf, ms].map(w => w ? fx(w.replace(/([ء-يکیہھ])ْ\1/g, '$1ّ')).replace(/ِء([ًٌٍ])/g, 'ِئ$1') : '');   // قَارِئٌ
   // step 1: the pattern before any change
@@ -1522,7 +1546,7 @@ function mkFive(root, baab, g) {
   const sk = w => norm(w || '');
   const changed = raw.some((w, i) => w && out[i] && sk(w) !== sk(out[i]));
   const lab = [doubled && 'ادغام', (hollow || defect) && 'حرفِ علت', f === 'و' && VM_.BAB[baab] && !hollow && !defect && sk(out[1])[1] !== 'و' && 'و گر گئی',
-               baab === 'افتعال' && 'وءیتصضطظدذز'.includes(f) && 'افتعال کی ت بدلی'].filter(Boolean).join('، ') || 'تبدیلی';
+               baab === 'افتعال' && 'وءیتصضطظدذز'.includes(f) && 'افتعال کی ت بدلی', f === 'و' && ['افعال', 'استفعال'].includes(baab) && 'و=ی (زیر کے بعد)'].filter(Boolean).join('، ') || 'تبدیلی';
   return { rows: changed ? [raw.concat(''), out.concat(lab)] : [out.concat('')], made: true };
 }
 // ثلاثی مجرد مصدر is سماعی: take it from the app's sarf cards of this root, else from the Quran's مصدر words of this root
