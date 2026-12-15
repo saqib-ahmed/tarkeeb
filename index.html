@@ -835,6 +835,13 @@ if (PWA) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
+    // after the app itself is saved: save the PDFs and books in the background; tell the Android app when offline use is ready
+    navigator.serviceWorker.ready.then(r => { try { r.active.postMessage('warm'); } catch (e) {} });
+    if (IN_APP()) {
+      let n = 0; const ask = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('ready?'));
+      navigator.serviceWorker.addEventListener('message', e => { if (e.data && 'offlineReady' in e.data) { if (e.data.offlineReady) appPost({ type: 'offlineReady' }); else if (++n < 60) setTimeout(ask, 5000); } });
+      ask();
+    }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; pwaCard(); });

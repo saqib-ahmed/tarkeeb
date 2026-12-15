@@ -1,14 +1,20 @@
-// Tarkeeb service worker (made by scripts/build_site.py). Version 1082bd2d8027
-const V = 'tarkeeb-1082bd2d8027';
+// Tarkeeb service worker (made by scripts/build_site.py). Version 8266079bbe7e
+const V = 'tarkeeb-8266079bbe7e';
 const CORE = ["./", "index.html", "manifest.webmanifest", "data.json", "gardaan.json", "gram.json", "colored.json", "qgardaan.json", "qgfull.json", "amr.json", "ui-fonts.css", "quran-font.css", "icons/icon-192-k3.png", "icons/icon-512-k3.png", "icons/maskable-192-k3.png", "icons/maskable-512-k3.png", "icons/apple-touch-icon-k3.png"];
 const PV = 'tarkeeb-pdf-7e336da7c1';  // worksheet PDFs: own cache, kept across app updates
 const PDFS = ["wspdf/All-Worksheets-solved.pdf", "wspdf/Worksheet-1-solved.pdf", "wspdf/Worksheet-10-solved.pdf", "wspdf/Worksheet-11-solved.pdf", "wspdf/Worksheet-12-solved.pdf", "wspdf/Worksheet-13-solved.pdf", "wspdf/Worksheet-14-solved.pdf", "wspdf/Worksheet-15-solved.pdf", "wspdf/Worksheet-16-solved.pdf", "wspdf/Worksheet-17-solved.pdf", "wspdf/Worksheet-18-solved.pdf", "wspdf/Worksheet-19-solved.pdf", "wspdf/Worksheet-2-solved.pdf", "wspdf/Worksheet-20-solved.pdf", "wspdf/Worksheet-21-solved.pdf", "wspdf/Worksheet-22-solved.pdf", "wspdf/Worksheet-23-solved.pdf", "wspdf/Worksheet-24-solved.pdf", "wspdf/Worksheet-25-solved.pdf", "wspdf/Worksheet-26a-solved.pdf", "wspdf/Worksheet-26b-solved.pdf", "wspdf/Worksheet-26c-solved.pdf", "wspdf/Worksheet-27-solved.pdf", "wspdf/Worksheet-28-solved.pdf", "wspdf/Worksheet-29-solved.pdf", "wspdf/Worksheet-3-solved.pdf", "wspdf/Worksheet-30-solved.pdf", "wspdf/Worksheet-31-solved.pdf", "wspdf/Worksheet-32-solved.pdf", "wspdf/Worksheet-33-solved.pdf", "wspdf/Worksheet-34-solved.pdf", "wspdf/Worksheet-35-solved.pdf", "wspdf/Worksheet-36-solved.pdf", "wspdf/Worksheet-37-solved.pdf", "wspdf/Worksheet-38-solved.pdf", "wspdf/Worksheet-39-solved.pdf", "wspdf/Worksheet-4-solved.pdf", "wspdf/Worksheet-40-solved.pdf", "wspdf/Worksheet-41-solved.pdf", "wspdf/Worksheet-42-solved.pdf", "wspdf/Worksheet-43-solved.pdf", "wspdf/Worksheet-45-solved.pdf", "wspdf/Worksheet-5-solved.pdf", "wspdf/Worksheet-6-solved.pdf", "wspdf/Worksheet-7-solved.pdf", "wspdf/Worksheet-8-solved.pdf", "wspdf/Worksheet-9-solved.pdf", "books/index.json", "books/p1.json", "books/p10.json", "books/p11.json", "books/p12.json", "books/p13.json", "books/p14.json", "books/p15.json", "books/p16.json", "books/p17.json", "books/p18.json", "books/p19.json", "books/p2.json", "books/p20.json", "books/p21.json", "books/p22.json", "books/p23.json", "books/p24.json", "books/p25.json", "books/p26.json", "books/p27.json", "books/p28.json", "books/p29.json", "books/p3.json", "books/p30.json", "books/p4.json", "books/p5.json", "books/p6.json", "books/p7.json", "books/p8.json", "books/p9.json"];
+// install = only the app itself (fast, so it works offline as soon as possible);
+// worksheet PDFs and the grammarians' books are saved afterwards in the background (warm), a few at a time
+const warm = () => caches.open(PV).then(c => PDFS.reduce((p, u) => p.then(() => c.match(u).then(h => h || c.add(u).catch(() => {}))), Promise.resolve()));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())
-    .then(() => caches.open(PV)).then(c => Promise.all(PDFS.map(u => c.match(u).then(h => h || c.add(u).catch(() => {}))))));
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== PV).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', e => {
+  if (e.data === 'warm') e.waitUntil(warm());
+  if (e.data === 'ready?') e.waitUntil(caches.open(V).then(c => c.match('index.html').then(h => h && c.match('data.json'))).then(ok => e.source && e.source.postMessage({ offlineReady: !!ok })));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
