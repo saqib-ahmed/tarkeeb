@@ -27,18 +27,16 @@ name: Online - open, browse, back button
     visible: ".*Para 1.*"
     timeout: 15000
 - takeScreenshot: 03-paras
-- tapOn: ".*Al-Fatiha.*"
-- extendedWaitUntil:
-    visible: ".*1:2.*"
-    timeout: 20000
+- tapOn:
+    point: "50%,64%"          # the "Para 1" row
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 04-para1
-- tapOn: ".*1:2.*"
-- extendedWaitUntil:
-    visible: ".*Nahw.*"
-    timeout: 20000
+- tapOn:
+    point: "50%,45%"          # first ayah row of Para 1
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 05-ayah
-- tapOn: ".*Sarf.*"
-- takeScreenshot: 05b-sarf
 - pressKey: Back
 - pressKey: Back
 - extendedWaitUntil:

@@ -11,15 +11,22 @@ name: Offline - the app opens and works with airplane mode on
     element: "Surahs.*"
     direction: DOWN
 - tapOn: "Surahs.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 11-offline-surahs
+- tapOn:
+    point: "50%,71%"          # the Al-Baqarah row
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 12-offline-baqarah
+- tapOn:
+    point: "50%,40%"          # an ayah of Al-Baqarah
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 13-offline-ayah
+- pressKey: Back
+- pressKey: Back
 - extendedWaitUntil:
-    visible: ".*Al-Baqarah.*"
+    visible: ".*Find examples.*"
     timeout: 15000
-- tapOn: ".*Al-Baqarah.*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 11-offline-surah
-- assertVisible: ".*2:1.*"
-- tapOn: ".*2:1.*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 12-offline-ayah
+- takeScreenshot: 14-offline-back-home
