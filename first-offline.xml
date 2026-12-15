@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="7.757" timestamp="2026-12-15T18:31:05">
+    <testcase id="First start without internet - friendly screen, then retry" name="First start without internet - friendly screen, then retry" classname="First start without internet - friendly screen, then retry" file="e2e/first-offline.yaml" time="7.741" timestamp="2026-12-15T18:31:05" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

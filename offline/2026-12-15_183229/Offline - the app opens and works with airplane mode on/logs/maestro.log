@@ -1,0 +1,82 @@
+18:32:38.346 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+18:32:38.350 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+18:32:38.351 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+18:32:38.351 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+18:32:38.352 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Stop com.tarkeeb.ppa RUNNING
+18:32:38.353 [ INFO] maestro.Maestro.stopApp$lambda$7: Stopping app com.tarkeeb.ppa
+18:32:38.401 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Stop com.tarkeeb.ppa COMPLETED
+18:32:38.402 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "com.tarkeeb.ppa" RUNNING
+18:32:39.906 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app com.tarkeeb.ppa
+18:32:39.906 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping com.tarkeeb.ppa app during launch
+18:32:40.445 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "com.tarkeeb.ppa" COMPLETED
+18:32:40.446 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+18:32:45.135 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+18:32:45.136 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 10-offline-home RUNNING
+18:32:45.138 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:32:45.141 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:45.436 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 10-offline-home COMPLETED
+18:32:45.436 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Scrolling DOWN until "Surahs.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled RUNNING
+18:32:45.554 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Scrolling try count: 0, DeviceWidth: 1080, DeviceWidth: 2400
+18:32:45.555 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Element bounds: Bounds(x=546, y=1259, width=488, height=126)
+18:32:45.556 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Visibility Percent: 1.0
+18:32:45.560 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Command centerElement: ScrollUntilVisibleCommand(selector=ElementSelector(textRegex=Surahs.*, idRegex=null, size=null, below=null, above=null, leftOf=null, rightOf=null, containsChild=null, containsDescendants=null, traits=null, index=null, enabled=null, optional=false, selected=null, checked=null, focused=null, childOf=null, css=null), direction=DOWN, scrollDuration=601, visibilityPercentage=100, timeout=20000, waitToSettleTimeoutMs=null, centerElement=false, originalSpeedValue=40, label=null, optional=false).centerElement
+18:32:45.560 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: visibilityPercentageNormalized: 1.0
+18:32:45.561 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Scrolling DOWN until "Surahs.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled COMPLETED
+18:32:45.561 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Surahs.*" RUNNING
+18:32:45.640 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Surahs · سورتیں ⌄, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=true, bounds=[546,1259][1034,1385], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Button, important-for-accessibility=false, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=546, y=1259, width=488, height=126))
+18:32:46.863 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+18:32:46.867 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (790, 1322) using hierarchy based logic for wait
+18:32:48.261 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+18:32:48.262 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Surahs.*" COMPLETED
+18:32:48.262 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+18:32:48.264 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+18:32:48.275 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:48.278 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:48.573 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:48.573 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:49.097 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+18:32:49.097 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 11-offline-surahs RUNNING
+18:32:49.098 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:32:49.099 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:49.263 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 11-offline-surahs COMPLETED
+18:32:49.264 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (50%,71%) RUNNING
+18:32:49.307 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (540, 1704) using hierarchy based logic for wait
+18:32:49.870 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (50%,71%) COMPLETED
+18:32:49.870 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+18:32:49.871 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+18:32:49.871 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:49.871 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:50.230 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:50.230 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:50.734 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+18:32:50.734 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 12-offline-baqarah RUNNING
+18:32:50.735 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:32:50.736 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:50.911 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 12-offline-baqarah COMPLETED
+18:32:50.911 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (50%,40%) RUNNING
+18:32:50.955 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (540, 960) using hierarchy based logic for wait
+18:32:51.841 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+18:32:51.842 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (50%,40%) COMPLETED
+18:32:51.842 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+18:32:51.843 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+18:32:51.843 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:51.843 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:52.287 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+18:32:52.288 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:52.883 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+18:32:52.883 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 13-offline-ayah RUNNING
+18:32:52.884 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:32:52.886 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:53.109 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 13-offline-ayah COMPLETED
+18:32:53.110 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Back key RUNNING
+18:32:53.111 [ INFO] maestro.Maestro.pressKey: Pressing key BACK
+18:32:54.383 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Back key COMPLETED
+18:32:54.383 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Back key RUNNING
+18:32:54.384 [ INFO] maestro.Maestro.pressKey: Pressing key BACK
+18:32:55.184 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Back key COMPLETED
+18:32:55.184 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+18:32:55.416 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+18:32:55.417 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 14-offline-back-home RUNNING
+18:32:55.417 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:32:55.418 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:32:55.619 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 14-offline-back-home COMPLETED
