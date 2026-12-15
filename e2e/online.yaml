@@ -27,7 +27,7 @@ name: Online - open, browse, back button
     visible: ".*Para 1.*"
     timeout: 15000
 - takeScreenshot: 03-paras
-- tapOn: ".*Al-Baqarah 1.141.*"
+- tapOn: ".*Al-Fatiha.*"
 - extendedWaitUntil:
     visible: ".*1:2.*"
     timeout: 20000
