@@ -840,10 +840,21 @@ if (PWA) {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; pwaCard(); });
   window.addEventListener('appinstalled', () => { installEvt = null; pwaCard(); });
 }
+// inside the Android app (React Native WebView): no install card, PDFs are handed to the app, back button asks tkBack()
+const IN_APP = () => !!(window.ReactNativeWebView || window.TARKEEB_APP);
+const appPost = o => { try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); return true; } catch (e) { return false; } };
+window.tkBack = () => {   // 'done' = handled here, 'exit' = nothing left to go back to (the app closes)
+  if ($('#sheet').classList.contains('open')) { closeSheet(); return 'done'; }
+  if ($('#bookv').style.display === 'block') { $('#bookv').style.display = 'none'; return 'done'; }
+  const h = (location.hash || '#home').slice(1);
+  if (h === 'home' || h === '') return 'exit';
+  if (history.length > 1) history.back(); else location.hash = '#home';
+  return 'done';
+};
 const IS_STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function pwaInstallHTML() {
-  if (!PWA || IS_STANDALONE()) return '';
+  if (!PWA || IS_STANDALONE() || IN_APP()) return '';
   if (installEvt) return `<button class="card cpcard mt12 pwacard" onclick="pwaInstall()"><b>📲 Install app</b> <span class="ur">· ایپ انسٹال کریں</span><div class="sub">Works offline, opens like an app, downloads PDFs.</div></button>`;
   if (IS_IOS) return `<div class="card cpcard mt12 pwacard"><b>📲 Install on iPhone</b> <span class="ur">· آئی فون پر انسٹال</span><div class="sub">In Safari tap Share ⬆ then "Add to Home Screen".</div></div>`;
   return '';
@@ -2419,6 +2430,11 @@ function wsDownload(no, ev, file) {
                  : fetch('wspdf/' + name).then(r => { if (!r.ok) throw new Error('file ' + r.status); return r.blob(); });
   const cl = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
   Promise.all([get, cl]).then(([blob, dl]) => {
+    if (IN_APP() && window.ReactNativeWebView) {   // the Android app saves / shares the file itself
+      const fr = new FileReader();
+      fr.onload = () => { appPost({ type: 'savePdf', name, b64: String(fr.result).split(',')[1] }); wsMsg('✓ ' + esc(name)); };
+      fr.readAsDataURL(blob); return;
+    }
     if (!dl) { blobSave(blob); wsMsg('✓ ' + esc(name)); return; }
     return dl.save({ filename: name, data: blob }).then(() => wsMsg('✓ Saved · محفوظ ہو گئی: ' + esc(name)), e => {
       const c = e && e.code;
