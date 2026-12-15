@@ -9,7 +9,7 @@
 
 ## 1. Create the app in Play Console
 - App name: **Tarkeeb · ترکیب**, default language English (add Urdu listing too), App, Free.
-- Package name is fixed by the first upload: `com.tarkeeb.app` (change it in `app.json` *before* the first upload if you want another).
+- Package name is fixed by the first upload: `com.tarkeeb.ppa` (change it in `app.json` *before* the first upload if you want another).
 
 ## 2. Store listing (copy/paste)
 **Short description (max 80):**

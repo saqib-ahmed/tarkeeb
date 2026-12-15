@@ -1,4 +1,4 @@
-appId: com.tarkeeb.app
+appId: com.tarkeeb.ppa
 name: Online - open, browse, back button
 ---
 - launchApp:

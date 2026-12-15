@@ -1,4 +1,4 @@
-appId: com.tarkeeb.app
+appId: com.tarkeeb.ppa
 name: First start without internet - friendly screen, then retry
 ---
 - launchApp:

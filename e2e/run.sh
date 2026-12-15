@@ -17,8 +17,8 @@ adb shell cmd connectivity airplane-mode enable; sleep 5
 maestro test e2e/offline.yaml --format junit --output "$OUT/offline.xml" --test-output-dir "$OUT/offline" || status=1
 adb shell cmd connectivity airplane-mode disable
 adb logcat -d > "$OUT/logcat-full.txt"
-grep -E "ReactNativeJS|chromium|AndroidRuntime|FATAL|com.tarkeeb.app" "$OUT/logcat-full.txt" > "$OUT/logcat-app.txt" || true
-adb shell dumpsys package com.tarkeeb.app | grep -E "versionName|versionCode|targetSdk" > "$OUT/package.txt" || true
+grep -E "ReactNativeJS|chromium|AndroidRuntime|FATAL|com.tarkeeb.ppa" "$OUT/logcat-full.txt" > "$OUT/logcat-app.txt" || true
+adb shell dumpsys package com.tarkeeb.ppa | grep -E "versionName|versionCode|targetSdk" > "$OUT/package.txt" || true
 ls -la "$APK" out/*.aab > "$OUT/sizes.txt"
 find "$OUT" -name "*.png" -exec cp {} "$OUT/" \; 2>/dev/null
 echo "status=$status" > "$OUT/status.txt"

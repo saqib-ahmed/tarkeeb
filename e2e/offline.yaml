@@ -1,4 +1,4 @@
-appId: com.tarkeeb.app
+appId: com.tarkeeb.ppa
 name: Offline - the app opens and works with airplane mode on
 ---
 - stopApp
