@@ -6,9 +6,13 @@ APK=$(ls out/*.apk | head -1)
 adb install -r "$APK" || exit 1
 adb logcat -c
 status=0
+# 1. no internet on the very first start: the app must show its own "connect once" screen
+adb shell cmd connectivity airplane-mode enable; sleep 3
+maestro test e2e/first-offline.yaml --format junit --output "$OUT/first-offline.xml" --test-output-dir "$OUT/first-offline" || status=1
+adb shell cmd connectivity airplane-mode disable; sleep 8
 maestro test e2e/online.yaml --format junit --output "$OUT/online.xml" --test-output-dir "$OUT/online" || status=1
-# give the service worker time to finish saving the app for offline use
-sleep 45
+# wait until the app reports that the website is saved on the phone (service worker), at most 4 minutes
+for i in $(seq 1 48); do adb logcat -d | grep -q TARKEEB_OFFLINE_READY && { echo "offline ready after ~$((i*5))s"; echo "offline-ready ~$((i*5))s" > "$OUT/offline-ready.txt"; break; }; sleep 5; done
 adb shell cmd connectivity airplane-mode enable; sleep 5
 maestro test e2e/offline.yaml --format junit --output "$OUT/offline.xml" --test-output-dir "$OUT/offline" || status=1
 adb shell cmd connectivity airplane-mode disable

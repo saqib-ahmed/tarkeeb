@@ -27,15 +27,18 @@ name: Online - open, browse, back button
     visible: ".*Para 1.*"
     timeout: 15000
 - takeScreenshot: 03-paras
-- tapOn: ".*Para 1.*"
+- tapOn: ".*Al-Baqarah 1.141.*"
 - extendedWaitUntil:
-    visible: ".*Al-Fatiha.*"
+    visible: ".*1:2.*"
     timeout: 20000
 - takeScreenshot: 04-para1
-- tapOn:
-    text: ".*1:2.*"
-    optional: true
+- tapOn: ".*1:2.*"
+- extendedWaitUntil:
+    visible: ".*Nahw.*"
+    timeout: 20000
 - takeScreenshot: 05-ayah
+- tapOn: ".*Sarf.*"
+- takeScreenshot: 05b-sarf
 - pressKey: Back
 - pressKey: Back
 - extendedWaitUntil:

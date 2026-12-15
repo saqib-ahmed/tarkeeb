@@ -68,6 +68,8 @@ function Tarkeeb() {
     if (m?.type === 'back') {
       if (m.r === 'exit') BackHandler.exitApp();
       else if (m.r === 'nav') { if (canBack.current) web.current?.goBack(); else BackHandler.exitApp(); }
+    } else if (m?.type === 'offlineReady') {
+      console.log('TARKEEB_OFFLINE_READY');   // the website is saved on the phone: the app now works without internet
     } else if (m?.type === 'savePdf' && typeof m.b64 === 'string') {
       savePdf(String(m.name || 'worksheet.pdf'), m.b64).catch(() => {});
     }
@@ -110,8 +112,9 @@ function Tarkeeb() {
       onMessage={onMessage}
       onShouldStartLoadWithRequest={onShouldStart}
       onNavigationStateChange={(s: WebViewNavigation): void => { canBack.current = s.canGoBack; }}
-      onLoadEnd={hideSplash}
+      onLoadEnd={e => { hideSplash(); if (/not available|ERR_/i.test(e.nativeEvent.title || '')) setFailed(true); }}
       onError={() => { hideSplash(); setFailed(true); }}
+      renderError={() => { setTimeout(() => setFailed(true), 0); return <View style={[styles.fill, { backgroundColor: PAGE }]} />; }}
       onRenderProcessGone={() => setKey(k => k + 1)}
       javaScriptEnabled
       domStorageEnabled

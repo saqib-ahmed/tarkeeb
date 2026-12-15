@@ -1,0 +1,9 @@
+appId: com.tarkeeb.app
+name: First start without internet - friendly screen, then retry
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*connect to the internet once.*"
+    timeout: 30000
+- takeScreenshot: 00-first-start-offline
