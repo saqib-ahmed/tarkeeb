@@ -4,6 +4,8 @@ set -u
 OUT="$PWD/e2e-out"; mkdir -p "$OUT"
 APK=$(ls out/*.apk | head -1)
 adb install -r "$APK" || exit 1
+if [ "${NAV:-}" = threebutton ]; then adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 3; fi
+adb shell wm size > "$OUT/screen.txt"; adb shell getprop ro.build.version.release >> "$OUT/screen.txt"
 adb logcat -c
 status=0
 # 1. no internet on the very first start: the app must show its own "connect once" screen

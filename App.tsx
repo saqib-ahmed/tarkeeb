@@ -3,8 +3,8 @@
 // Updates: every deploy of the website reaches the app on its next start (no Play Store review).
 // Offline: the website's service worker keeps a full copy on the phone after the first start.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { BackHandler, Keyboard, Linking, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Sharing from 'expo-sharing';
@@ -15,6 +15,7 @@ export const SITE = 'https://tarkeeb.pages.dev/';
 const ORIGIN = 'https://tarkeeb.pages.dev';
 const TEAL = '#0b6b5d';
 const PAGE = '#f6f2e8';
+const NAV = '#ffffff';   // the web app's bottom nav: the strip under it (gesture bar / 3 buttons) has the same colour
 const VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 SplashScreen.preventAutoHideAsync();
@@ -134,17 +135,30 @@ function Tarkeeb() {
   );
 }
 
+// The phone's status bar (top) and gesture bar / buttons (bottom) are kept free; when the keyboard is open the page
+// ends above it, so the search box and its results stay visible.
+function Frame() {
+  const ins = useSafeAreaInsets();
+  const [kb, setKb] = useState(0);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', e => setKb(e.endCoordinates.height));
+    const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return (
+    <View style={[styles.fill, { backgroundColor: TEAL, paddingTop: ins.top }]}>
+      <View style={[styles.fill, { backgroundColor: NAV, paddingBottom: Math.max(ins.bottom, kb), paddingLeft: ins.left, paddingRight: ins.right }]}>
+        <Tarkeeb />
+      </View>
+    </View>
+  );
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
-      <View style={[styles.fill, { backgroundColor: TEAL }]}>
-        <SafeAreaView style={styles.fill} edges={['top']}>
-          <SafeAreaView style={[styles.fill, { backgroundColor: PAGE }]} edges={['bottom', 'left', 'right']}>
-            <Tarkeeb />
-          </SafeAreaView>
-        </SafeAreaView>
-      </View>
+      <Frame />
     </SafeAreaProvider>
   );
 }

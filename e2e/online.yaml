@@ -7,6 +7,16 @@ name: Online - open, browse, back button
     visible: ".*Find examples.*"
     timeout: 90000
 - takeScreenshot: 01-home
+- tapOn: ".*Word, root or code.*"
+- inputText: "KOI"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 01b-keyboard
+- hideKeyboard
+- tapOn: ".*Home.*ہوم.*|^Home$"
+- extendedWaitUntil:
+    visible: ".*Find examples.*"
+    timeout: 15000
 - scrollUntilVisible:
     element: ".*Duas.*"
     direction: DOWN
