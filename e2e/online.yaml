@@ -12,8 +12,7 @@ name: Online - open, browse, back button
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 01b-keyboard
-- pressKey: Back            # closes the keyboard
-- tapOn: ".*Home.*ہوم.*|^Home$"
+- tapOn: ".*Home.*ہوم.*|^Home$"     # the nav stays above the keyboard; going Home closes the keyboard
 - extendedWaitUntil:
     visible: ".*Find examples.*"
     timeout: 15000
