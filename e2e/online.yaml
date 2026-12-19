@@ -12,7 +12,7 @@ name: Online - open, browse, back button
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 01b-keyboard
-- hideKeyboard
+- pressKey: Back            # closes the keyboard
 - tapOn: ".*Home.*ہوم.*|^Home$"
 - extendedWaitUntil:
     visible: ".*Find examples.*"

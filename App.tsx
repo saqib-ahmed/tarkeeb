@@ -3,13 +3,14 @@
 // Updates: every deploy of the website reaches the app on its next start (no Play Store review).
 // Offline: the website's service worker keeps a full copy on the phone after the first start.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Linking, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Dimensions, Keyboard, Linking, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import Constants from 'expo-constants';
+import { NavigationBar } from 'expo-navigation-bar';
 
 export const SITE = 'https://tarkeeb.pages.dev/';
 const ORIGIN = 'https://tarkeeb.pages.dev';
@@ -141,7 +142,11 @@ function Frame() {
   const ins = useSafeAreaInsets();
   const [kb, setKb] = useState(0);
   useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', e => setKb(e.endCoordinates.height));
+    // from the keyboard's top edge to the bottom of the screen (the app draws edge to edge on every Android version)
+    const a = Keyboard.addListener('keyboardDidShow', e => {
+      const fromTop = Dimensions.get('screen').height - e.endCoordinates.screenY;
+      setKb(Math.max(e.endCoordinates.height, fromTop > 0 ? fromTop : 0));
+    });
     const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
     return () => { a.remove(); b.remove(); };
   }, []);
@@ -158,6 +163,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
+      {/* dark system buttons / gesture handle on the white strip under the nav (light icons on teal at the top) */}
+      <NavigationBar style="light" />
       <Frame />
     </SafeAreaProvider>
   );
