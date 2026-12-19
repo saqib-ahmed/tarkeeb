@@ -4,6 +4,8 @@ set -u
 OUT="$PWD/e2e-out"; mkdir -p "$OUT"
 APK=$(ls out/*.apk | head -1)
 adb install -r "$APK" || exit 1
+# the test emulator's own apps (launcher) sometimes freeze on CI: hide Android's "isn't responding" pop-ups
+adb shell settings put global hide_error_dialogs 1 || true
 if [ "${NAV:-}" = threebutton ]; then adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 3; fi
 adb shell wm size > "$OUT/screen.txt"; adb shell getprop ro.build.version.release >> "$OUT/screen.txt"
 adb logcat -c
