@@ -73,7 +73,14 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 35, profile: pixel_6, nav: gesture }        # Android 15, gesture bar
+          - { api: 30, profile: pixel_4, nav: threebutton }    # Android 11, 3-button navigation
+    name: e2e (Android API ${{ matrix.api }}, ${{ matrix.nav }})
     steps:
       - uses: actions/checkout@v4
         with: { ref: android }
@@ -90,20 +97,22 @@ jobs:
       - name: Test on an Android 15 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: ${{ matrix.profile }}
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash e2e/run.sh
+          script: NAV=${{ matrix.nav }} bash e2e/run.sh
       - name: Save the results to the android-results branch
         if: always()
         run: |
           cd e2e-out 2>/dev/null || exit 0
-          git init -q && git checkout -q -b android-results
+          git init -q && git checkout -q -b android-results-${{ matrix.api }}
           git add -A && git -c user.name=ci -c user.email=ci@noreply commit -qm "E2E results for run ${{ github.run_number }} (${{ github.sha }})"
-          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-results
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-results-${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: e2e-results, path: e2e-out/ }
+        with:
+          name: e2e-results-${{ matrix.api }}
+          path: e2e-out/
