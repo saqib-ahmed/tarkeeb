@@ -12,7 +12,10 @@ name: Online - open, browse, back button
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 01b-keyboard
-- tapOn: ".*Home.*ہوم.*|^Home$"     # the nav stays above the keyboard; going Home closes the keyboard
+- tapOn:                     # the app's Home (above its Urdu label), not Android's own Home button
+    text: "Home"
+    above:
+      text: "ہوم"
 - extendedWaitUntil:
     visible: ".*Find examples.*"
     timeout: 15000
