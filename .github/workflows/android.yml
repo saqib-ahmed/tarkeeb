@@ -112,4 +112,6 @@ jobs:
           git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-results-${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: e2e-results-${{ matrix.api }}, path: e2e-out/ }
+        with:
+          name: e2e-results-${{ matrix.api }}
+          path: e2e-out/
