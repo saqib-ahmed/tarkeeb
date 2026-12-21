@@ -260,6 +260,9 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .nt .nn { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 12px; color: var(--red); font-weight: 800; min-width: 14px; }
   .nt .nw { color: var(--teal); font-size: 18px; font-family: 'AlQalam'; }
   .nt .ar { font-size: 17px; }
+  .gnv { display: inline; } .gnv + .gnv::before { content: ' · '; } .gtk { color: var(--teal); font-weight: 700; font-size: .9em; } .gbk { color: var(--mut); font-size: .8em; } .gno { font-family: inherit !important; }
+  .wmn { display: block; font-size: 13px; color: var(--mut); margin-top: 2px; } .wmn .ur { color: #1f5f55; font-size: 15px; } .mean { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .mean .h { font-weight: 800; font-size: 13px; color: var(--teal); } .mean .u { font-size: 18px; } .mean .e { font-size: 14px; color: #333; }
+  .cdl details { background: var(--card, #fff); border-radius: 12px; margin-top: 8px; padding: 6px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .cdl summary { cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: center; } .cdl summary .n { margin-left: auto; color: var(--mut); font-weight: 600; } .cdl .occ { margin-top: 6px; }
   .oo { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 12px; color: #6b4c00; background: var(--gold2); border-radius: 6px; padding: 0 5px; }
   .exrow { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; margin: 4px 0 8px; align-items: center; }
   .exrow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
@@ -694,15 +697,36 @@ function cellHTML(v, key, i, verb) {
 }
 
 /* ---------- notes (footnotes) per ayah ---------- */
+// a word with more than one view in the grammarians' books: all the views in the note, so they show without opening الباحث
+// the same view written twice ("مفعول بہ" and "مُوْسٰی: مفعول بہ") counts once
+const gKeyTxt = t => { const m = /^([^:]{1,40}):\s*/.exec(t); if (m && /[\u064B-\u0652]/.test(m[1])) t = t.slice(m[0].length);
+  return t.split('؛')[0].replace(/[\u064B-\u065F\u0670\s()\-—]/g, '').replace(/ہ/g, 'ه').replace(/ی/g, 'ي').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/,/g, '،'); };
+function gramViews(os) {
+  const out = [];
+  (os || []).forEach(o => { const k = gKeyTxt(o.o), f = out.find(x => x.k === k || k.startsWith(x.k + '،') || x.k.startsWith(k + '،'));
+    if (!f) { out.push({ k, o: o.o, t: o.t, b: [...(o.b || [])] }); return; }
+    if (o.t) f.t = 1; if (o.o.length > f.o.length) f.o = o.o; (o.b || []).forEach(b => { if (!f.b.includes(b)) f.b.push(b); }); });
+  return out;
+}
+const urNum = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+function gramNote(os) {
+  const B = (D.gram && D.gram.books) || {}, NUM = '۱۲۳۴۵۶۷۸۹';
+  return `<span class="oo gno">نحویوں کی آراء · ${urNum(os.length)}</span> ` + os.map((o, k) => `<span class="gnv${o.t ? ' t' : ''}"><b>${NUM[k] || k + 1})</b> ${rich(o.o)}${o.t ? ' <span class="gtk">✓ جدول میں</span>' : ''}${o.b && o.b.length ? ` <span class="gbk">(${o.b.map(b => esc((B[b] || {}).n || b)).join('، ')})</span>` : ''}</span>`).join(' ');
+}
 function ayahNotes(ay) {
   const notes = [], marks = {}, pl = ay.src === 'teacher';
+  const gA = D.gram && D.gram.ayat && D.gram.ayat[ay.ref], gDone = new Set();
+  const gHome = w => { const js = ay.cols.map((x, k) => [x, k]).filter(([x]) => x.w === w); return (js.find(([x]) => !/^(HJ|HA|HN|HQ|H|-ve H|H-Nida|حرف)/.test(x.t || '')) || js[0] || [])[1]; };
   ay.cols.forEach((c, i) => {
     const items = [];
     if (c.info) items.push(['info', c.info]);
     (c.opt ? [].concat(c.opt) : []).forEach(o => items.push(['opt', o]));
+    const gv = gA && c.w != null && !gDone.has(c.w) && gHome(c.w) === i ? gA.w[String(c.w)] : null;
+    const gvs = gv && gramViews(gv.o);
+    if (gvs && gvs.length > 1) { gDone.add(c.w); items.push(['gram', gvs]); }
     if (items.length) {
       marks[i] = notes.length + 1;
-      notes.push({ i, w: c.ar, html: items.map(([k, t]) => (k === 'opt' ? '<span class="oo">Other option</span> ' : '') + rich(t, pl)).join(' · ') });
+      notes.push({ i, w: c.ar, html: items.map(([k, t]) => k === 'gram' ? gramNote(t) : (k === 'opt' ? '<span class="oo">Other option</span> ' : '') + rich(t, pl)).join(' · ') });
     }
   });
   (ay.notes || []).forEach(n => notes.push({ html: rich(n) }));
@@ -1151,8 +1175,8 @@ function viewAyah(ay, w, sr) {
   ['t', 'n', 'g', 'd', 'c', 'r'].forEach((k, r) => {
     tbl += `<tr><td class="rl">${TBL_LABELS[r][0]}<span class="ur">${TBL_LABELS[r][1]}</span></td>` + ay.cols.map((c, j) => cellHTML(c[k], k, j, isVerb(c))).join('') + '</tr>';
   });
-  const words = ay.cols.map((c, j) => `<button class="wi" data-i="${j}"><span class="ar">${esc(c.ar)}</span>
-      <span class="mid">${valueHTML('t', c.t, isVerb(c))}${c.r ? `<div class="rl">${rich(c.r)}</div>` : ''}</span>${marks[j] ? `<span class="mk">${marks[j]}</span>` : ''}<span style="color:var(--mut)">›</span></button>`).join('');
+  const words = ay.cols.map((c, j) => { const mn = wMean(ay, j); return `<button class="wi" data-i="${j}"><span class="ar">${esc(c.ar)}</span>
+      <span class="mid">${valueHTML('t', c.t, isVerb(c))}${c.r ? `<div class="rl">${rich(c.r)}</div>` : ''}${mn ? `<span class="wmn">${mn.ur ? `<span class="ur">${esc(mn.ur)}</span>${mn.en && mn.first ? ' · ' : ''}` : ''}${mn.en && mn.first ? `<bdi dir="ltr">${esc(mn.en)}</bdi>` : ''}</span>` : ''}</span>${marks[j] ? `<span class="mk">${marks[j]}</span>` : ''}<span style="color:var(--mut)">›</span></button>`; }).join('');
   // sarf chips for this ayah
   const seen = ayahSarf(ay);
   const made = ayahMade(ay, seen);
@@ -1184,6 +1208,35 @@ function viewAyah(ay, w, sr) {
   </div>`;
 }
 
+// every table cell that has this code (the whole Quran), by surah
+function codeHit(c, code) {
+  const t = c.t || '', r = c.r || '';
+  if (code === 'Psd') return c.d === 'Psd';
+  if (/\s/.test(code)) return t === code || r === code || r.startsWith(code + ' ') || t.startsWith(code + ' ');
+  const tok = v => v.split(/\s+/).some(x => x === code);
+  return tok(t) || tok(r);
+}
+function codeOcc(code) {
+  D.codeOcc = D.codeOcc || {};
+  if (!D.codeOcc[code]) { const L = []; D.ayat.forEach(a => a.cols.forEach((c, j) => { if (codeHit(c, code)) L.push([a.ref, j, a.s]); })); D.codeOcc[code] = L; }
+  return D.codeOcc[code];
+}
+function codeSurahList(code, s) {
+  return `<div class="occ">${codeOcc(code).filter(x => x[2] === s).map(([ref, j]) => { const c = D.byRef[ref].cols[j];
+    return `<a href="${refHash(ref, j)}"><span class="ar">${esc(c.ar)}</span><span class="r">${shortRef(ref)}${c.r && c.t !== code ? ' · ' + esc(c.r) : c.t && c.r !== code ? ' · ' + esc(c.t) : ''}</span></a>`; }).join('')}</div>`;
+}
+function viewCode(code) {
+  const L = codeOcc(code), by = new Map(); L.forEach(x => by.set(x[2], (by.get(x[2]) || 0) + 1));
+  const nm = D.code[code] || ['', ''];
+  return bar(`${back('#codes')}<div class="ttl"><span class="code">${esc(code)}</span> <span style="font-size:14px">${esc(nm[0])}</span> <span class="ur">· ${rich(nm[1] || '')}</span></div>`) + `
+  <div class="pad"><div class="src" style="margin:8px 2px">${L.length} places in ${by.size} surahs · <span class="ur">پورے قرآن میں ${L.length} جگہ</span>. Tap a surah to see all of them.</div>
+  <div class="cdl" id="cdl" data-code="${esc(code)}">${[...by.entries()].map(([s, n]) => `<details data-s="${s}"><summary><span>${s}. <span class="ar">${esc(SURA_AR[s] || '')}</span></span><span class="n">${n}</span></summary></details>`).join('')}</div></div>`;
+}
+function codeWire() {
+  const box = $('#cdl'); if (!box) return;
+  box.addEventListener('toggle', ev => { const dt = ev.target; if (dt.open && !dt.dataset.done) { dt.dataset.done = 1; dt.insertAdjacentHTML('beforeend', codeSurahList(box.dataset.code, +dt.dataset.s)); } }, true);
+  const f = box.querySelector('details'); if (f && box.children.length <= 3) f.open = true;
+}
 function viewCodes(q) {
   const f = (q || '').trim().toLowerCase();
   const hit = r => !f || r.some(x => String(x).toLowerCase().includes(f));
@@ -1193,7 +1246,7 @@ function viewCodes(q) {
     const head = `<span class="code">${esc(r[0])}</span><span class="en">${esc(r[1])}</span><span class="ur">${rich(r[2])}</span>`;
     return n ? `<details class="gi gd"><summary>${head}<span class="chev">⌄</span></summary><div class="cn">
       <div class="ur ci"><b>پہچان:</b> ${rich(n.i)}</div>${n.e ? `<div class="ce"><span class="ur">مثال:</span> <span class="ar">${esc(n.e)}</span></div>` : ''}
-      ${NOFIND.has(r[0] + '|' + r[1]) ? '' : `<a class="cs" href="#search/${encodeURIComponent(r[0])}">Find in tables ›</a>`}</div></details>` : `<div class="gi">${head}</div>`; };
+      ${NOFIND.has(r[0] + '|' + r[1]) ? '' : `<a class="cs" href="#code/${encodeURIComponent(r[0])}">Find in tables ›</a>`}</div></details>` : `<div class="gi">${head}</div>`; };
   const a = D.codesList.filter(hit).map(row).join(''), b = D.extraList.filter(hit).map(row).join('');
   return bar(`${back('#home')}<div class="ttl">Codes <span class="ur">· علامات</span></div>`) + `
   <div class="pad">
@@ -2180,6 +2233,15 @@ function verbFive(c) {
   const [root, baab] = k.split('|');
   try { return mkSarfHTML(root, baab, g); } catch (e) { return ''; }
 }
+// meaning of a word: Urdu for verbs (row 5), English word-by-word for every Quran word (wbw.json)
+function wMean(ay, j) {
+  const c = ay.cols[j]; if (!c) return null;
+  const gs = wordGroups(ay), gi = gs.findIndex(g => g.idx.includes(j)), W = D.wbw && D.wbw[ay.ref];
+  const en = W && gi >= 0 ? W[gi] : '';
+  let ur = isVerb(c) && c.c ? c.c : '';
+  if (!ur && c.t === 'NF' && c.c && /[\u0600-\u06ff]/.test(c.c) && !/^[RNJ]/.test(c.c)) ur = c.c;
+  return (en || ur) ? { en, ur, first: gs[gi] && gs[gi].idx[0] === j } : null;
+}
 function wordSheet(ay, j) {
   const c = ay.cols[j]; if (!c) return;
   const verb = isVerb(c);
@@ -2203,6 +2265,7 @@ function wordSheet(ay, j) {
     <div class="wd">${c.box ? `<span class="box">refers to: ${esc(c.box)}</span>` : ''}<div class="big ar">${esc(whole.wt)}</div>
       ${whole.idx.length > 1 ? `<div class="ref">this part: <span class="ar" style="font-size:22px;color:var(--teal)">${esc(c.ar)}</span> · ${whole.idx.indexOf(j) + 1} of ${whole.idx.length}</div>` : ''}
       <div class="ref">${refName(ay.ref)} · piece ${j + 1} of ${ay.cols.length}${c.lem ? ` · word: <span class="ar" style="font-size:16px">${esc(c.lem)}</span>` : ''}</div></div>
+    ${(m => m ? `<div class="mean"><div class="h">Meaning · <span class="ur">معنی</span></div>${m.ur ? `<div class="u ur">${esc(m.ur)}</div>` : ''}${m.en ? `<div class="e" dir="ltr">${esc(m.en)}${whole.idx.length > 1 ? ' <span style="color:var(--mut);font-size:12px">(whole word)</span>' : ''}</div>` : ''}</div>` : '')(wMean(ay, j))}
     ${D.tab === 'words' ? (rows ? `<div class="rows">${rows}</div>` : '') : ''}
     ${gramHTML(ay, c)}
     ${c.info ? `<div class="box2 info mt12 ${tl}"><div class="h">Note · <span class="ur">نوٹ</span></div><span class="tx">${rich(c.info, !!tl)}</span></div>` : ''}
@@ -2614,6 +2677,7 @@ function render() {
     else if (h === 'surahs') { nav = 'para1'; html = viewSurahs(); }
     else if (/^surah\d+$/.test(h) && SURA_AR[+h.slice(5)]) { nav = 'para1'; html = viewSurah(+h.slice(5)); }
     else if (h === 'codes') { nav = 'codes'; html = viewCodes(''); }
+    else if (h.startsWith('code/')) { nav = 'codes'; html = viewCode(decodeURIComponent(h.slice(5))); after = codeWire; }
     else if (h === 'sarf') { nav = 'sarf'; html = viewSarf(''); }
     else if (h === 'ex') { nav = 'search'; html = viewEx(); after = exWire; }
     else if (h === 'search') { nav = 'search'; html = viewSearch(''); }
@@ -2689,6 +2753,7 @@ Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gar
   [...d.codes, ...d.extra].forEach(([c, en, ur]) => { if (!D.code[c]) D.code[c] = [en, ur]; });
   render();
   hideSplash();
+  (inl('d-wbw') || fetch('wbw.json').then(r => r.ok ? r.json() : null)).then(w => { if (!w) return; D.wbw = w; if (D.cur) render(); }).catch(() => {});
 }).catch(e => { hideSplash(); app.innerHTML = '<div class="load">Could not load the data. Please reload the page.</div>'; console.error(e); });
 </script>
 </body>
