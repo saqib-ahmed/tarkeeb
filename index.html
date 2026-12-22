@@ -260,6 +260,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .nt .nn { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 12px; color: var(--red); font-weight: 800; min-width: 14px; }
   .nt .nw { color: var(--teal); font-size: 18px; font-family: 'AlQalam'; }
   .nt .ar { font-size: 17px; }
+  .winfo { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .winfo .h { font-weight: 800; font-size: 13px; color: var(--teal); } .winfo .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .winfo .k { min-width: 44px; color: var(--mut); font-size: 15px; }
   .gnv { display: inline; } .gnv + .gnv::before { content: ' · '; } .gtk { color: var(--teal); font-weight: 700; font-size: .9em; } .gbk { color: var(--mut); font-size: .8em; } .gno { font-family: inherit !important; }
   .wmn { display: block; font-size: 13px; color: var(--mut); margin-top: 2px; } .wmn .ur { color: #1f5f55; font-size: 15px; } .mean { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .mean .h { font-weight: 800; font-size: 13px; color: var(--teal); } .mean .u { font-size: 18px; } .mean .e { font-size: 14px; color: #333; }
   .cdl details { background: var(--card, #fff); border-radius: 12px; margin-top: 8px; padding: 6px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .cdl summary { cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: center; } .cdl summary .n { margin-left: auto; color: var(--mut); font-weight: 600; } .cdl .occ { margin-top: 6px; }
@@ -328,7 +329,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   #bookv .x { border: 0; background: rgba(255,255,255,.18); color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
   #bookv .bvt { direction: rtl; padding: 16px 18px 60px; font-size: calc(22px * var(--pz)); line-height: 2.1; max-width: 900px; margin: 0 auto; }
   #bookv .bvt .ur { font-size: 16px; }
-  #bookv mark { background: #ffe58a; border-radius: 4px; }
+  #bookv mark { background: #ffe58a; border-radius: 4px; } #bookv mark.op { background: #bfe8d8; } #bookv .bvn { font-size: 14px; color: var(--mut); margin-bottom: 8px; }
   .gram .bkc.off { cursor: pointer; }
   .sheet.open { display: block; }
   .sheet .bg { position: absolute; inset: 0; background: rgba(20,25,23,.42); }
@@ -785,15 +786,18 @@ function stepClusters(t) {           // [[start, end, base, marks]]
 function stepDiff(a, b) {           // a → b
   const A = stepClusters(a), B = stepClusters(b), n = A.length, m = B.length;
   const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i][2] === B[j][2] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  // a hamza changing its seat (تُؤْ → أْ) is the same letter; a plain alif is not a hamza (اَأْ: the first ا is new)
+  const HZ = /[ءأؤئإ]/, ra = i => a[A[i][0]], rb = j => b[B[j][0]];
+  const eqI = (i, j) => { const h1 = HZ.test(ra(i)), h2 = HZ.test(rb(j)); return h1 || h2 ? h1 && h2 : A[i][2] === B[j][2]; };
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = eqI(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const fal = X => /ف.*ع.*ل/.test(X.map(c => c[2]).join(''));
-  if (fal(A) && !fal(B)) return null;                                            // وزن (تَفْعِلُ) → the word: nothing to mark
+  if (fal(A) !== fal(B)) return null;                                             // وزن ↔ word (a new section starts): nothing to mark                                            // وزن (تَفْعِلُ) → the word: nothing to mark
   if (!n || !m || L[0][0] < Math.max(2, Math.min(n, m) / 2)) return null;    // not the same word
   // walk the two words; a علت letter that turns into another (و → ی، ی → ا …) is a change, not a drop:
   // no stroke, only the new letter is marked
   const ops = []; let i = 0, j = 0;
   while (i < n || j < m) {
-    if (i < n && j < m && A[i][2] === B[j][2]) { ops.push(['=', i, j]); i++; j++; }
+    if (i < n && j < m && eqI(i, j)) { ops.push(['=', i, j]); i++; j++; }
     else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(['+', -1, j]); j++; }
     else { ops.push(['-', i, -1]); i++; }
   }
@@ -1034,48 +1038,82 @@ function gramFor(ay, c) {
 // grammarians' texts stored in the app (books/p<para>.json): read offline
 const BOOKS = {};
 async function loadBooks(p) { if (!BOOKS[p]) BOOKS[p] = await fetch(`books/p${p}.json`).then(r => r.status === 404 ? { b: {}, t: [] } : r.ok ? r.json() : Promise.reject(0)); return BOOKS[p]; }
-function arRx(w) {
-  const parts = String(w).split(/\s+/).map(x => x.replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '')).filter(Boolean);
-  const bare = parts.join('');
+function arRx(w, loose) {
+  const parts = String(w).split(/\s+/).map(x => x.replace(/[^\u0621-\u064A\u0670\u0671-\u06D3]/g, '').replace(/^\u0670+/, '')).filter(Boolean);
+  const bare = parts.join('').replace(/\u0670/g, '');
   if (bare.length < 2) return null;
   const cls = ch => ({ 'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]', 'ی': '[یيى]', 'ي': '[یيى]', 'ى': '[یيىا]', 'ک': '[کك]', 'ك': '[کك]', 'ہ': '[هہة]', 'ه': '[هہة]', 'ة': '[ةهہت]', 'ۃ': '[ةهہت]' }[ch] || ch);
   const M = '[\u064B-\u065F\u0670\u0640]*';
-  return new RegExp(parts.map(p => [...p].map(cls).join(M)).join(M + '\\s*' + M), 'g');   // a header can hold two words (لَّنْ یُّصِیْبَنَاۤ)
+  const one = p => [...p].map(ch => ch === '\u0670' ? '[اى]?' : cls(ch)).join(M);
+  return new RegExp((loose ? '(?:ال)?' + M : '') + parts.map(one).join(M + (loose ? '\\s+' : '\\s*') + M), 'g');   // a header can hold two words (لَّنْ یُّصِیْبَنَاۤ)
 }
-async function openBook(b, ref, wq) {
+// the option (Urdu, as written under the table) → the Arabic i'rab words the books use for it
+const OPT_AR = [[/عطفِ? ?بیان/, ['عطف بيان']], [/بدل/, ['بدل']], [/صفت|نعت/, ['نعت', 'صفة']], [/مبتدا/, ['مبتدأ']], [/خبر/, ['خبر']],
+  [/مفعولِ? ?(بہ|به)/, ['مفعول به']], [/مفعولِ? ?مطلق/, ['مفعول مطلق']], [/مفعولِ? ?(لہ|لاجلہ|لأجلہ)/, ['مفعول لأجله', 'مفعول له']], [/مفعولِ? ?فیہ|ظرف/, ['ظرف', 'مفعول فيه']],
+  [/مفعولِ? ?معہ/, ['مفعول معه']], [/مفعولِ? ?(اوّل|اول)/, ['مفعول أول']], [/مفعولِ? ?ثانی/, ['مفعول ثان']], [/نائبِ? ?فاعل/, ['نائب فاعل', 'نائب الفاعل']],
+  [/(^|[^ب] ?)فاعل/, ['فاعل']], [/حال/, ['حال']], [/تمییز/, ['تمييز']], [/مضافِ? ?الیہ/, ['مضاف إليه']], [/تاکید|توکید/, ['توكيد', 'تأكيد']], [/معطوف/, ['معطوف']],
+  [/منادی/, ['منادى']], [/مستثنی/, ['مستثنى']], [/حرفِ? ?عطف|عاطفہ/, ['عاطفة', 'حرف عطف']], [/استئناف/, ['استئنافية', 'استئناف']], [/حرفِ? ?جر/, ['حرف جر']],
+  [/جار ?(و ?)?مجرور/, ['جار ومجرور', 'الجار والمجرور']], [/متعلق/, ['متعلق']], [/زائدہ/, ['زائدة']], [/مصدری/, ['مصدرية']], [/موصول/, ['موصول']], [/موصوفہ/, ['موصوفة']],
+  [/نافیہ|حرفِ? ?نفی/, ['نافية']], [/شرط/, ['شرط', 'شرطية']], [/جواب/, ['جواب']], [/استفہام/, ['استفهام']], [/مقطعات/, ['مقطعة']], [/قسم/, ['قسم']],
+  [/محلِ? ?رفع/, ['محل رفع']], [/محلِ? ?نصب/, ['محل نصب']], [/محلِ? ?جر/, ['محل جر']], [/دعائیہ/, ['دعاء', 'دعائية']], [/تمنی/, ['تمني']], [/اسمِ? ?اشارہ/, ['اسم إشارة']],
+  [/ضمیر/, ['ضمير']], [/مصدر/, ['مصدر']], [/صلہ/, ['صلة']], [/عائد/, ['عائد']], [/مقول/, ['مقول القول']]];
+function optRx(txt) {
+  const head = String(txt || '').replace(/^[^:]{1,40}:\s*/, '').split('؛')[0];
+  const ws = []; OPT_AR.forEach(([u, a]) => { if (u.test(head)) ws.push(...a); });
+  if (!ws.length) return null;
+  return new RegExp(ws.map(w => arRx(w, true).source).join('|'), 'g');
+}
+// marks the word (yellow) and the option (green) where the book gives this option for this word
+function markBook(t, wrx, krx) {
+  const W = wrx ? [...t.matchAll(wrx)].map(m => [m.index, m.index + m[0].length, 'w']) : [];
+  const K = krx ? [...t.matchAll(krx)].map(m => [m.index, m.index + m[0].length, 'k']) : [];
+  const near = (k, w) => k[0] >= w[1] - 1 && k[0] - w[1] < 90 || (w[0] >= k[1] - 1 && w[0] - k[1] < 12);
+  const KK = W.length ? K.filter(k => W.some(w => near(k, w))) : K;
+  const go = W.find(w => KK.some(k => near(k, w))) || W[0] || KK[0];
+  let h = '', p = 0;
+  [...W, ...KK].sort((a, b) => a[0] - b[0]).forEach(x => { if (x[0] < p) return; h += esc(t.slice(p, x[0])) + `<mark${x[2] === 'k' ? ' class="op"' : ''}${x === go ? ' id="bvm"' : ''}>${esc(t.slice(x[0], x[1]))}</mark>`; p = x[1]; });
+  return (h + esc(t.slice(p))).replace(/\n/g, '<br>');
+}
+async function openBook(b, ref, wq, otx) {
   const v = $('#bookv'); v.style.display = 'block';
   const B = D.gram.books[b], [su, aa] = ref.split(':'), web = `https://tafsir.app/${B.s}/${su}/${aa}`;
   v.innerHTML = `<div class="bvh"><button class="x" aria-label="Close">✕</button><span class="ur" style="font-size:15px">${esc(B.full)}</span><span class="sp"></span><bdi dir="ltr">${esc(ref)}</bdi></div><div class="bvt ar">…</div>`;
   let t;
-  try { const ay = D.byRef[ref], bk = await loadBooks(ay && ay.p || 1); const i = bk.b[b] && bk.b[b][ref]; t = i == null ? null : bk.t[i]; }
+  let from = null;
+  try {
+    const ay = D.byRef[ref], bk = await loadBooks(ay && ay.p || 1); const i = bk.b[b] && bk.b[b][ref]; t = i == null ? null : bk.t[i];
+    // some books explain a few ayat in one passage (الدر المصون on 2:1–2): use the passage that starts a little before
+    for (let k = 1; t == null && k <= 12 && +aa - k >= 1; k++) {
+      const r2 = `${su}:${+aa - k}`, a2 = D.byRef[r2]; if (!a2) break;
+      const bk2 = await loadBooks(a2.p || 1), i2 = bk2.b[b] && bk2.b[b][r2];
+      if (i2 != null) { const t2 = bk2.t[i2]; if (!wq || (arRx(wq) && arRx(wq).test(t2))) { t = t2; from = r2; } break; }
+    }
+  }
   catch (e) { t = undefined; }
   const box = v.querySelector('.bvt');
   const online = `<p class="ur" style="font-size:14px">انٹرنیٹ ہو تو یہاں پڑھیں: <a href="${web}" target="_blank" rel="noopener">الباحث القرآنی (tafsir.app)</a></p>`;
   if (t === undefined) { box.innerHTML = '<p class="ur">کتابیں ابھی اس فون میں محفوظ نہیں ہوئیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔</p>' + online; return; }
   if (t == null) { box.innerHTML = '<p class="ur">اس کتاب کی عبارت ابھی ایپ میں شامل نہیں ہوئی۔</p>' + online; return; }
-  let h = esc(t).replace(/\n/g, '<br>');
-  const rx = wq && arRx(wq); let first = true;
-  if (rx) h = h.replace(rx, m => `<mark${first ? (first = false, ' id="bvm"') : ''}>${m}</mark>`);
-  box.innerHTML = h;
+  box.innerHTML = (from ? `<div class="bvn ur">یہ عبارت آیت <bdi>${from}</bdi> سے شروع ہوتی ہے، اور اس آیت کو بھی ساتھ بیان کرتی ہے۔</div>` : '') + markBook(t, wq && arRx(wq), otx && optRx(otx));
   const m = $('#bvm'); if (m) m.scrollIntoView({ block: 'center' });
 }
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('a.bkc.off'); if (a) { ev.preventDefault(); ev.stopPropagation(); openBook(a.dataset.book, a.dataset.ref, a.dataset.wq); return; }
+  const a = ev.target.closest('a.bkc.off'); if (a) { ev.preventDefault(); ev.stopPropagation(); openBook(a.dataset.book, a.dataset.ref, a.dataset.wq, a.dataset.ot); return; }
   if (ev.target.closest('#bookv .x')) $('#bookv').style.display = 'none';
 }, true);
 function gramHTML(ay, c) {
   const gv = gramFor(ay, c); if (!gv) return '';
   const B = D.gram.books, [su, aa] = ay.ref.split(':');
   const wq = esc(c.wt || (ay.cols.find(x => x.w === c.w) || {}).wt || c.ar || '');
-  const chips = bs => bs.map(b => `<a class="bkc off" href="#" data-book="${b}" data-ref="${ay.ref}" data-wq="${wq}" title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
+  const chips = (bs, ot) => bs.map(b => `<a class="bkc off" href="#" data-book="${b}" data-ref="${ay.ref}" data-wq="${wq}"${ot ? ` data-ot="${esc(ot)}"` : ''} title="${esc(B[b].full)}">${esc(B[b].n)}</a>`).join('');
   const NUM = '۱۲۳۴۵۶۷۸۹';
   const opts = (gv.o || []).map((o, k) => `<div class="go${o.t ? ' t' : ''}">
       <span class="num">${gv.o.length > 1 ? NUM[k] || k + 1 : '✓'}</span>
       <div class="gb"><div class="tx ur">${rich(o.o)}${o.t ? '<span class="tt">جدول میں یہی</span>' : ''}</div>
         ${o.g ? `<div class="who ur">قائل: ${rich(o.g)}</div>` : ''}
-        <div class="bks">${chips(o.b)}</div>
+        <div class="bks">${chips(o.b, o.o)}</div>
         ${o.n ? `<div class="nt ur">${rich(o.n)}</div>` : ''}</div></div>`).join('');
-  const more = (gv.x || []).concat(gv.j || []).map(o => `<div class="gx"><span class="ur">${rich(o.o)}</span><span class="bks">${chips(o.b)}</span></div>`).join('');
+  const more = (gv.x || []).concat(gv.j || []).map(o => `<div class="gx"><span class="ur">${rich(o.o)}</span><span class="bks">${chips(o.b, o.o)}</span></div>`).join('');
   const none = (D.gram.ayat[ay.ref].none || []).map(b => `<span class="bkn">${esc(B[b].n)}</span>`).join('، ');
   return `<div class="lbl">Grammarians · <span class="ur">نحویوں کی آراء</span>${gv.o && gv.o.length > 1 ? ` <bdi dir="ltr">· ${gv.o.length} views</bdi>` : ''}</div>
     <div class="gram">${opts}${more ? `<div class="gmore"><div class="h ur">مزید</div>${more}</div>` : ''}
@@ -1096,7 +1134,7 @@ function rowsHTML(ay, idx, merge) {
     h += '<tr>' + idx.filter(j => (r === 0 || r >= span[j]) && r <= last[j]).map(j => {
       let td = cellHTML(ay.cols[j][k], k, j, isVerb(ay.cols[j]));
       if (r === 0 && span[j] > 1) td = td.replace('<td', `<td rowspan="${span[j]}"`);
-      else if (r === last[j] && last[j] < 5 && r > 0) td = td.replace('<td', `<td rowspan="${6 - r}"`);
+      else if (r === last[j] && last[j] < 5 && r > 0) td = td.replace('<td', `<td rowspan="${6 - r}" style="vertical-align:top;padding-top:10px"`);
       return td;
     }).join('') + '</tr>';
   });
@@ -2242,6 +2280,42 @@ function wMean(ay, j) {
   if (!ur && c.t === 'NF' && c.c && /[\u0600-\u06ff]/.test(c.c) && !/^[RNJ]/.test(c.c)) ur = c.c;
   return (en || ur) ? { en, ur, first: gs[gi] && gs[gi].idx[0] === j } : null;
 }
+// صلہ that the tables give to each verb (root + باب): the HJ marked صلہ after it
+function silaMap() {
+  if (D._sila) return D._sila;
+  const S = {}, bare = x => (x || '').replace(/[\u064B-\u065F\u0670\u06E1-\u06ED]/g, '').replace(/[ىي]/g, 'ی');
+  D.ayat.forEach(a => a.cols.forEach((c, j) => {
+    if (c.t !== 'HJ' || !(c.g === 'صلہ' || /صلہ/.test(c.info || ''))) return;
+    let v = null; for (let k = j - 1; k >= 0 && k >= j - 8; k--) if (isVerb(a.cols[k])) { v = a.cols[k]; break; }
+    if (!v || !v.g) return;
+    const key = v.g + '|' + (v.d || ''), h = bare(c.ar), o = (S[key] = S[key] || {});
+    (o[h] = o[h] || { n: 0, refs: [] }).n++; if (o[h].refs.length < 3) o[h].refs.push([a.ref, j]);
+  }));
+  return (D._sila = S);
+}
+function verbCount(g, d) { D._vc = D._vc || {}; const k = g + '|' + d; if (D._vc[k] == null) { let n = 0; D.ayat.forEach(a => a.cols.forEach(c => { if (isVerb(c) && c.g === g && c.d === d) n++; })); D._vc[k] = n; } return D._vc[k]; }
+// the verb (or the noun made from a verb) in this word: root, باب, meaning, صلہ
+function wordInfoHTML(ay, j) {
+  const whole = wordGroups(ay).find(g => g.idx.includes(j)); if (!whole) return '';
+  const out = [];
+  whole.idx.forEach(k => {
+    const x = ay.cols[k]; let root = '', bab = '', mean = '', kind = '';
+    if (isVerb(x) && x.g) { root = x.g; bab = x.d || ''; mean = x.c || ''; kind = 'فعل · Verb'; }
+    else if (/^NF/.test(x.t || '') && x.root) {
+      const card = sarfFor(x)[0], rb = card && card.root.match(/^(.*?)\s*\((.*?)\)\s*$/);
+      root = rb ? rb[1] : x.root.split('').join(' '); bab = rb ? rb[2] : ''; mean = card && card.m || ''; kind = 'فعل سے بنا اسم · Noun from a verb';
+    } else return;
+    const sl = bab ? silaMap()[root + '|' + bab] : null;
+    const sila = sl ? Object.entries(sl).sort((a, b) => b[1].n - a[1].n).map(([h, o]) => `<span class="ar" style="font-size:20px">${esc(h)}</span> <span style="color:var(--mut);font-size:12px">(${urNum(o.n)})</span> ${o.refs.slice(0, 2).map(([r, i]) => `<a href="${refHash(r, i)}" style="font-size:12px">${shortRef(r)}</a>`).join(' ')}`).join('، ') : '';
+    const n = isVerb(x) && bab ? verbCount(root, bab) : 0;
+    out.push(`<div class="winfo"><div class="h">${kind}: <span class="ar" style="font-size:20px">${esc(x.ar)}</span></div>
+      <div class="r"><span class="k ur">مادّہ</span><span class="ar" style="font-size:20px">${esc(root)}</span></div>
+      ${bab ? `<div class="r"><span class="k ur">باب</span><span class="ur">${esc(bab)}</span>${n ? ` <span style="color:var(--mut);font-size:12px">· Quran ${n}×</span>` : ''}</div>` : ''}
+      ${mean ? `<div class="r"><span class="k ur">معنی</span><span class="ur">${esc(mean)}</span></div>` : ''}
+      ${isVerb(x) ? `<div class="r"><span class="k ur">صلہ</span>${sila || '<span class="ur" style="color:var(--mut)">جدولوں میں اس فعل کا کوئی صلہ نہیں لکھا گیا</span>'}</div>` : ''}</div>`);
+  });
+  return out.join('');
+}
 function wordSheet(ay, j) {
   const c = ay.cols[j]; if (!c) return;
   const verb = isVerb(c);
@@ -2266,6 +2340,7 @@ function wordSheet(ay, j) {
       ${whole.idx.length > 1 ? `<div class="ref">this part: <span class="ar" style="font-size:22px;color:var(--teal)">${esc(c.ar)}</span> · ${whole.idx.indexOf(j) + 1} of ${whole.idx.length}</div>` : ''}
       <div class="ref">${refName(ay.ref)} · piece ${j + 1} of ${ay.cols.length}${c.lem ? ` · word: <span class="ar" style="font-size:16px">${esc(c.lem)}</span>` : ''}</div></div>
     ${(m => m ? `<div class="mean"><div class="h">Meaning · <span class="ur">معنی</span></div>${m.ur ? `<div class="u ur">${esc(m.ur)}</div>` : ''}${m.en ? `<div class="e" dir="ltr">${esc(m.en)}${whole.idx.length > 1 ? ' <span style="color:var(--mut);font-size:12px">(whole word)</span>' : ''}</div>` : ''}</div>` : '')(wMean(ay, j))}
+    ${wordInfoHTML(ay, j)}
     ${D.tab === 'words' ? (rows ? `<div class="rows">${rows}</div>` : '') : ''}
     ${gramHTML(ay, c)}
     ${c.info ? `<div class="box2 info mt12 ${tl}"><div class="h">Note · <span class="ur">نوٹ</span></div><span class="tx">${rich(c.info, !!tl)}</span></div>` : ''}
