@@ -1,0 +1,46 @@
+12-23 08:38:39.111  7783  7783 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 08:38:39.120  7783  7783 I AndroidRuntime: Using default boot image
+12-23 08:38:39.120  7783  7783 I AndroidRuntime: Leaving lock profiling enabled
+12-23 08:38:39.189  7783  7783 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-23 08:38:40.062   495  1979 I ActivityManager: Force stopping com.tarkeeb.ppa appid=10167 user=0: from pid 7828
+12-23 08:38:40.062   495  1979 I ActivityManager: Killing 7057:com.tarkeeb.ppa/u0a167 (adj 0): stop com.tarkeeb.ppa due to from pid 7828
+12-23 08:38:40.067   495  1979 W ActivityTaskManager: Force removing ActivityRecord{5fdc40c u0 com.tarkeeb.ppa/.MainActivity t10 f}}: app died, no saved state
+12-23 08:38:40.078  7116  7116 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 08:38:40.080   495  1979 I ActivityManager: Killing 7116:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i1 (adj 0): isolated not needed
+12-23 08:38:40.105   495  1824 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=47, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ], android.os.BinderProxy@9f3bdc6)
+12-23 08:38:40.105   495  1824 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ], android.os.BinderProxy@dbe5187)
+12-23 08:38:40.108   495   644 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ] (release request)
+12-23 08:38:40.742   495  1821 I ActivityManager: Force stopping com.tarkeeb.ppa appid=10167 user=0: from pid 7860
+12-23 08:38:40.774   495  1780 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.tarkeeb.ppa cmp=com.tarkeeb.ppa/.MainActivity} from uid 10172
+12-23 08:38:40.830   495   535 I ActivityManager: Start proc 7873:com.tarkeeb.ppa/u0a167 for pre-top-activity {com.tarkeeb.ppa/com.tarkeeb.ppa.MainActivity}
+12-23 08:38:40.907  7873  7873 W SoLoader: Recording new base apk path: /data/app/~~-T0mnmVlYL7jYAI37lsxbA==/com.tarkeeb.ppa-ewWBYHbhCFemwLVbo5HiwA==/base.apk
+12-23 08:38:40.907  7873  7873 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~-T0mnmVlYL7jYAI37lsxbA==/com.tarkeeb.ppa-ewWBYHbhCFemwLVbo5HiwA==/base.apk!/lib/x86_64]]
+12-23 08:38:40.910  7873  7873 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~-T0mnmVlYL7jYAI37lsxbA==/com.tarkeeb.ppa-ewWBYHbhCFemwLVbo5HiwA==/lib/x86_64 flags = 0]]
+12-23 08:38:41.094  7873  7898 I ReactNativeJS: Running "main"
+12-23 08:38:41.245  7873  7873 I TetheringManager: registerTetheringEventCallback:com.tarkeeb.ppa
+12-23 08:38:41.262   495   535 I ActivityManager: Start proc 7914:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.tarkeeb.ppa/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 08:38:41.269  7873  7928 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-23 08:38:41.283   495  1780 D ConnectivityService: requestNetwork for uid/pid:10167/7873 NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ]
+12-23 08:38:41.284   495   640 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ] with score 0 and providerId 0
+12-23 08:38:41.284   495   640 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ] with score 0 and providerId 0
+12-23 08:38:41.284  1046  1046 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.tarkeeb.ppa] ] with score 0 and providerId 0
+12-23 08:38:41.654  7914  7960 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-23 08:38:41.664  7914  7960 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-23 08:38:42.382  7873  7898 I ReactNativeJS: TARKEEB_OFFLINE_READY
+12-23 08:38:42.440   495   533 D ArtManagerInternalImpl: /data/misc/iorapd/com.tarkeeb.ppa/13/com.tarkeeb.ppa.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-23 08:38:42.442   495   533 I ActivityTaskManager: Displayed com.tarkeeb.ppa/.MainActivity: +1s604ms
+12-23 08:38:45.223  7795  7823 D UiDevice: Waiting 500ms for window update of package com.tarkeeb.ppa.
+12-23 08:38:45.784  7795  7823 D UiDevice: Waiting 500ms for window update of package com.tarkeeb.ppa.
+12-23 08:38:45.838   426  7869 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.tarkeeb.ppa/13/com.tarkeeb.ppa.MainActivity/raw_traces/1798015125837423488.perfetto_trace.pb
+12-23 08:38:46.631  7873  7973 D ProfileInstaller: Skipping profile installation for com.tarkeeb.ppa
+12-23 08:38:53.176  7981  7981 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 08:38:53.179  7981  7981 I AndroidRuntime: Using default boot image
+12-23 08:38:53.179  7981  7981 I AndroidRuntime: Leaving lock profiling enabled
+12-23 08:38:53.242  7981  7981 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 08:38:53.246  7981  7981 D AndroidRuntime: Shutting down VM
+12-23 08:38:54.086  7994  7994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 08:38:54.087  7994  7994 I AndroidRuntime: Using default boot image
+12-23 08:38:54.087  7994  7994 I AndroidRuntime: Leaving lock profiling enabled
+12-23 08:38:54.151  7994  7994 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 08:38:54.154  7994  7994 D AndroidRuntime: Shutting down VM
+12-23 08:38:56.602  7783  7783 I AndroidRuntime: VM exiting with result code 0.

@@ -1,0 +1,132 @@
+08:37:49.015 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+08:37:49.019 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+08:37:49.020 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+08:37:49.021 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+08:37:49.021 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "com.tarkeeb.ppa" with clear state RUNNING
+08:37:49.023 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state com.tarkeeb.ppa
+08:37:50.004 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app com.tarkeeb.ppa
+08:37:50.005 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping com.tarkeeb.ppa app during launch
+08:37:50.057 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "com.tarkeeb.ppa" with clear state COMPLETED
+08:37:50.058 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+08:37:55.866 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+08:37:55.867 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 01-home RUNNING
+08:37:55.871 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:37:55.875 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:37:56.219 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 01-home COMPLETED
+08:37:56.220 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on ".*Word, root or code.*" RUNNING
+08:37:56.282 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Word, root or code, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[123,616][451,685], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=false, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=123, y=616, width=328, height=69))
+08:37:57.536 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:37:57.540 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (287, 650) using hierarchy based logic for wait
+08:38:01.852 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:01.853 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on ".*Word, root or code.*" COMPLETED
+08:38:01.853 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Input text KOI RUNNING
+08:38:01.854 [ INFO] maestro.Maestro.inputText: Inputting text: KOI
+08:38:04.586 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Input text KOI COMPLETED
+08:38:04.586 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 4000 ms RUNNING
+08:38:04.589 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 4000
+08:38:04.590 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:04.591 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:05.854 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:05.854 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:06.826 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:06.827 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:07.059 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:07.059 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:07.429 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 4000 ms COMPLETED
+08:38:07.429 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 01b-keyboard RUNNING
+08:38:07.430 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:07.431 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:07.658 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 01b-keyboard COMPLETED
+08:38:07.659 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Home", Above "ہوم" RUNNING
+08:38:07.906 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Home, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[46,1356][132,1408], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=false, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=46, y=1356, width=86, height=52))
+08:38:09.424 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:38:09.426 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (89, 1382) using hierarchy based logic for wait
+08:38:11.301 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:11.302 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Home", Above "ہوم" COMPLETED
+08:38:11.302 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+08:38:11.409 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+08:38:11.410 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Scrolling DOWN until ".*Duas.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled RUNNING
+08:38:11.520 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Scrolling try count: 0, DeviceWidth: 1080, DeviceWidth: 2280
+08:38:11.521 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Element bounds: Bounds(x=167, y=1801, width=102, height=75)
+08:38:11.523 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Visibility Percent: 1.0
+08:38:11.527 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Command centerElement: ScrollUntilVisibleCommand(selector=ElementSelector(textRegex=.*Duas.*, idRegex=null, size=null, below=null, above=null, leftOf=null, rightOf=null, containsChild=null, containsDescendants=null, traits=null, index=null, enabled=null, optional=false, selected=null, checked=null, focused=null, childOf=null, css=null), direction=DOWN, scrollDuration=601, visibilityPercentage=100, timeout=20000, waitToSettleTimeoutMs=null, centerElement=false, originalSpeedValue=40, label=null, optional=false).centerElement
+08:38:11.528 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: visibilityPercentageNormalized: 1.0
+08:38:11.528 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Scrolling DOWN until ".*Duas.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled COMPLETED
+08:38:11.528 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on ".*Duas.*" RUNNING
+08:38:11.643 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Duas, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[167,1801][269,1876], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=false, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=167, y=1801, width=102, height=75))
+08:38:12.937 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:38:12.939 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (218, 1838) using hierarchy based logic for wait
+08:38:14.153 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:14.153 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on ".*Duas.*" COMPLETED
+08:38:14.154 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*استخارہ.*" is visible RUNNING
+08:38:14.225 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*استخارہ.*" is visible COMPLETED
+08:38:14.226 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 02-duas RUNNING
+08:38:14.226 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:14.227 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:14.472 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 02-duas COMPLETED
+08:38:14.472 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Back key RUNNING
+08:38:14.473 [ INFO] maestro.Maestro.pressKey: Pressing key BACK
+08:38:15.720 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Back key COMPLETED
+08:38:15.720 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+08:38:15.856 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+08:38:15.856 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Scrolling UP until "Paras.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled RUNNING
+08:38:15.986 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Scrolling try count: 0, DeviceWidth: 1080, DeviceWidth: 2280
+08:38:15.986 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Element bounds: Bounds(x=49, y=1276, width=492, height=132)
+08:38:15.986 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Visibility Percent: 1.0
+08:38:15.986 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Command centerElement: ScrollUntilVisibleCommand(selector=ElementSelector(textRegex=Paras.*, idRegex=null, size=null, below=null, above=null, leftOf=null, rightOf=null, containsChild=null, containsDescendants=null, traits=null, index=null, enabled=null, optional=false, selected=null, checked=null, focused=null, childOf=null, css=null), direction=UP, scrollDuration=601, visibilityPercentage=100, timeout=20000, waitToSettleTimeoutMs=null, centerElement=false, originalSpeedValue=40, label=null, optional=false).centerElement
+08:38:15.986 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: visibilityPercentageNormalized: 1.0
+08:38:15.987 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Scrolling UP until "Paras.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled COMPLETED
+08:38:15.987 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Paras.*" RUNNING
+08:38:16.109 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Paras · پارے⌄, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=true, bounds=[49,1276][541,1408], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Button, important-for-accessibility=false, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=49, y=1276, width=492, height=132))
+08:38:17.348 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:38:17.350 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (295, 1342) using hierarchy based logic for wait
+08:38:18.838 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:18.838 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Paras.*" COMPLETED
+08:38:18.838 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Para 1.*" is visible RUNNING
+08:38:19.002 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Para 1.*" is visible COMPLETED
+08:38:19.003 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 03-paras RUNNING
+08:38:19.003 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:19.004 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:19.202 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 03-paras COMPLETED
+08:38:19.202 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (50%,64%) RUNNING
+08:38:19.246 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (540, 1459) using hierarchy based logic for wait
+08:38:20.591 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:20.591 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (50%,64%) COMPLETED
+08:38:20.592 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+08:38:20.592 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+08:38:20.592 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:20.592 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:20.791 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:20.791 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:21.083 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+08:38:21.084 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 04-para1 RUNNING
+08:38:21.084 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:21.085 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:21.263 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 04-para1 COMPLETED
+08:38:21.263 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (50%,45%) RUNNING
+08:38:21.268 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (540, 1026) using hierarchy based logic for wait
+08:38:22.908 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:38:22.908 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (50%,45%) COMPLETED
+08:38:22.908 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+08:38:22.909 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+08:38:22.909 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:22.909 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:23.126 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+08:38:23.126 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:23.428 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+08:38:23.428 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 05-ayah RUNNING
+08:38:23.429 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:23.430 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:23.581 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 05-ayah COMPLETED
+08:38:23.581 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Back key RUNNING
+08:38:23.581 [ INFO] maestro.Maestro.pressKey: Pressing key BACK
+08:38:24.743 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Back key COMPLETED
+08:38:24.743 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Back key RUNNING
+08:38:24.743 [ INFO] maestro.Maestro.pressKey: Pressing key BACK
+08:38:25.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Back key COMPLETED
+08:38:25.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Find examples.*" is visible RUNNING
+08:38:25.865 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Find examples.*" is visible COMPLETED
+08:38:25.865 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 06-back-home RUNNING
+08:38:25.866 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:38:25.866 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:38:26.072 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 06-back-home COMPLETED
