@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import Constants from 'expo-constants';
 import { NavigationBar } from 'expo-navigation-bar';
+import { useKeepAwake } from 'expo-keep-awake';
 
 export const SITE = 'https://tarkeeb.pages.dev/';
 const ORIGIN = 'https://tarkeeb.pages.dev';
@@ -46,6 +47,7 @@ async function savePdf(name: string, b64: string) {
 }
 
 function Tarkeeb() {
+  useKeepAwake();                  // the screen stays on while the app is open (teachers read from it in class)
   const web = useRef<any>(null);   // WebView instance (goBack, injectJavaScript)
   const canBack = useRef(false);
   const [failed, setFailed] = useState(false);
