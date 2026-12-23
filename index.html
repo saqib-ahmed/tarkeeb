@@ -260,6 +260,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .nt .nn { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 12px; color: var(--red); font-weight: 800; min-width: 14px; }
   .nt .nw { color: var(--teal); font-size: 18px; font-family: 'AlQalam'; }
   .nt .ar { font-size: 17px; }
+  .mean .rt { font-size: 20px; color: #333; white-space: nowrap; }
   .snt { font-size: 15px !important; line-height: 1.7; white-space: normal; color: #6b5a33; }
   .mean .wt { font-size: 15px; color: var(--teal); font-weight: 700; margin-bottom: 2px; } .mean .wt .ar { font-size: 24px; } .mean .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .mean .k { min-width: 44px; color: var(--mut); font-size: 15px; } .mean .bbs { display: flex; flex-wrap: wrap; gap: 6px; } .mean .bb { background: #f3efe2; border-radius: 10px; padding: 0 8px; } .mean .bb.on { background: #d5efe6; outline: 1.5px solid var(--teal); } .mean .mn { color: #555; font-size: .9em; } .mean .wt + .r, .mean .u + .r { margin-top: 4px; }
   .winfo { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .winfo .h { font-weight: 800; font-size: 13px; color: var(--teal); } .winfo .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .winfo .k { min-width: 44px; color: var(--mut); font-size: 15px; }
@@ -2335,15 +2336,15 @@ const NOUN_KIND = { fa: ['اسم الفاعل', "Noun Faa'il", 'کام کرنے 
 // the meaning box: meaning, then the verb's root, all its ابواب, and its صلہ (no counting)
 function meanBoxHTML(ay, j) {
   const m = wMean(ay, j), whole = wordGroups(ay).find(g => g.idx.includes(j)); if (!whole) return '';
-  const parts = [];
+  const parts = []; let root0 = '';
   whole.idx.forEach(k => {
     const x = ay.cols[k];
     if (isVerb(x) && x.g) {
       const sl = x.d ? silaMap()[x.g + '|' + x.d] : null;
       const sila = sl ? Object.entries(sl).sort((a, b) => b[1].n - a[1].n).map(([h, o]) => `<span class="ar" style="font-size:20px">${esc(h)}</span> <a href="${refHash(o.refs[0][0], o.refs[0][1])}" style="font-size:12px">${shortRef(o.refs[0][0])}</a>`).join('، ') : '';
       const babs = rootBabs(x.g).map(([b, mn]) => `<span class="bb${b === x.d ? ' on' : ''}"><span class="ur">${esc(b)}</span>${mn ? ` <span class="ur mn">${esc(mn)}</span>` : ''}</span>`).join('');
+      root0 = root0 || x.g;
       parts.push([`<div class="wt"><span class="ar">${esc(x.ar)}</span> <span class="ur">· فعل</span></div>`, `
-        <div class="r"><span class="k ur">مادّہ</span><span class="ar" style="font-size:20px">${esc(x.g)}</span></div>
         <div class="r"><span class="k ur">ابواب</span><span class="bbs">${babs}</span></div>
         <div class="r"><span class="k ur">صلہ</span>${sila || '<span class="ur" style="color:var(--mut)">کوئی صلہ نہیں</span>'}</div>`]);
     } else if (/^(NF|NMF|N-Masdar)/.test(x.t || '') && x.root) {
@@ -2351,13 +2352,13 @@ function meanBoxHTML(ay, j) {
       const kd = nounKind(x, card) || (x.t === 'NMF' ? 'mf' : x.t === 'NF' ? 'fa' : /Masdar/.test(x.t) ? 'masdar' : null), K = kd && NOUN_KIND[kd];
       parts.push([`<div class="wt"><span class="ar">${esc(x.ar)}</span> <span class="ur">· ${K ? esc(K[0]) : 'اسم'}</span></div>`, `
         ${K ? `<div class="r"><span class="k ur">قسم</span><span><b dir="ltr">${K[1]}</b> · <span class="ur">${esc(K[0])}: ${esc(K[2])}</span></span></div>` : ''}
-        <div class="r"><span class="k ur">مادّہ</span><span class="ar" style="font-size:20px">${esc(rb ? rb[1] : x.root.split('').join(' '))}</span></div>
-        ${rb ? `<div class="r"><span class="k ur">باب</span><span class="ur">${esc(rb[2])}</span>${card.m ? ` <span class="ur mn">${esc(card.m)}</span>` : ''}</div>` : ''}`]);
+        ${rb ? `<div class="r"><span class="k ur">باب</span><span class="ur">${esc(rb[2])}</span>${card.m ? ` <span class="ur mn">${esc(card.m)}</span>` : ''}${m && m.ur ? '' : ` <span class="ar rt">(${esc(rb[1])})</span>`}</div>` : ''}`]);
+      root0 = root0 || (rb ? rb[1] : x.root.split('').join(' '));
     }
   });
   if (!m && !parts.length) return '';
   return `<div class="mean">${parts.length ? parts[0][0] : '<div class="h">Meaning · <span class="ur">معنی</span></div>'}
-    ${m && m.ur ? `<div class="u ur">${esc(m.ur)}</div>` : ''}${m && m.en ? `<div class="e" dir="ltr">${esc(m.en)}</div>` : ''}${parts.map((p, i) => (i ? p[0] : '') + p[1]).join('')}</div>`;
+    ${m && m.ur ? `<div class="u ur">${esc(m.ur)}${root0 ? ` <span class="ar rt">(${esc(root0)})</span>` : ''}</div>` : ''}${m && m.en ? `<div class="e" dir="ltr">${esc(m.en)}</div>` : ''}${parts.map((p, i) => (i ? p[0] : '') + p[1]).join('')}</div>`;
 }
 function wordSheet(ay, j) {
   const c = ay.cols[j]; if (!c) return;
