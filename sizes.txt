@@ -1,0 +1,2 @@
+-rw-r--r-- 1 runner runner 46324997 Dec 23 08:35 out/tarkeeb-1.0.1-13.aab
+-rw-r--r-- 1 runner runner 68246007 Dec 23 08:35 out/tarkeeb-1.0.1-13.apk

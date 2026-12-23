@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="test" tests="1" failures="0" time="25.182" timestamp="2026-12-23T08:39:26">
+    <testcase id="Offline - the app opens and works with airplane mode on" name="Offline - the app opens and works with airplane mode on" classname="Offline - the app opens and works with airplane mode on" file="e2e/offline.yaml" time="25.166" timestamp="2026-12-23T08:39:26" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,15 @@
+08:37:25.180 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+08:37:25.186 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+08:37:25.188 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+08:37:25.188 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+08:37:25.189 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "com.tarkeeb.ppa" with clear state RUNNING
+08:37:25.191 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state com.tarkeeb.ppa
+08:37:27.072 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app com.tarkeeb.ppa
+08:37:27.072 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping com.tarkeeb.ppa app during launch
+08:37:27.975 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "com.tarkeeb.ppa" with clear state COMPLETED
+08:37:27.976 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*connect to the internet once.*" is visible RUNNING
+08:37:32.930 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*connect to the internet once.*" is visible COMPLETED
+08:37:32.931 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 00-first-start-offline RUNNING
+08:37:32.939 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+08:37:32.944 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+08:37:33.693 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 00-first-start-offline COMPLETED
