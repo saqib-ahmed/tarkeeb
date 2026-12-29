@@ -263,6 +263,16 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .mean .rt { font-size: 20px; color: #333; white-space: nowrap; }
   .snt { font-size: 15px !important; line-height: 1.7; white-space: normal; color: #6b5a33; }
   .mean .wt { font-size: 15px; color: var(--teal); font-weight: 700; margin-bottom: 2px; } .mean .wt .ar { font-size: 24px; } .mean .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .mean .k { min-width: 44px; color: var(--mut); font-size: 15px; } .mean .bbs { display: flex; flex-wrap: wrap; gap: 6px; } .mean .bb { background: #f3efe2; border-radius: 10px; padding: 0 8px; } .mean .bb.on { background: #d5efe6; outline: 1.5px solid var(--teal); } .mean .mn { color: #555; font-size: .9em; } .mean .wt + .r, .mean .u + .r { margin-top: 4px; }
+  .btn { display: inline-block; border: 1.5px solid var(--teal); background: #fff; color: var(--teal); border-radius: 12px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; } .btn.pri { background: var(--teal); color: #fff; } .btn:disabled { opacity: .45; cursor: default; }
+  .lstep { display: flex; gap: 10px; align-items: flex-start; } .lno { min-width: 34px; height: 34px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .lrn { display: flex; gap: 10px; align-items: center; padding: 8px 4px; text-decoration: none; color: inherit; border-bottom: 1px solid #eee5d3; } .lrn:last-child { border: 0; } .lrn.lk { opacity: .45; } .lrn .st { width: 24px; text-align: center; } .lrn.dn .st { color: var(--teal); font-weight: 800; }
+  .lbar { height: 8px; background: #e9e2d0; border-radius: 6px; overflow: hidden; } .lbar div { height: 100%; background: var(--teal); }
+  .lex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .lex a { background: #f3efe2; border-radius: 10px; padding: 0 10px; text-decoration: none; color: inherit; } .lsteps { font-size: 16px; line-height: 2; margin: 6px 0 0; padding-right: 22px; }
+  .lopts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; } .lopt { min-width: 64px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #d9cfb7; background: #fff; font-size: 17px; cursor: pointer; } .lopt.ok { background: #d5efe6; border-color: var(--teal); } .lopt.no { background: #f8d7d3; border-color: #c0392b; }
+  .ltwrap { overflow-x: auto; } .ltab, .lgrid { margin-left: auto; } .lcell { min-width: 48px; min-height: 40px; border: 1.5px dashed #c9bd9f; background: #fffdf6; border-radius: 8px; cursor: pointer; padding: 2px 6px; font: inherit; } .lcell .q { color: #b9a77a; font-size: 18px; }
+  .lcell.set { border-style: solid; border-color: #9c8a5b; } .lcell.sel { border: 2px solid var(--teal); background: #e7f6f0; } .lcell.ok { border: 2px solid var(--teal); background: #d5efe6; } .lcell.no { border: 2px solid #c0392b; background: #fbe3e0; }
+  .lpick { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--navh) + 8px); width: min(520px, 94vw); z-index: 40; box-shadow: 0 6px 24px rgba(0,0,0,.18); max-height: 40vh; overflow-y: auto; } #lw { padding-bottom: 150px; }
+  .lright { font-size: 12px; color: var(--teal); border-top: 1px solid #e5c7c2; margin-top: 2px; } .lempty { background: #f6f2e8; } .lhome { border: 2px solid var(--teal); }
   .winfo { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .winfo .h { font-weight: 800; font-size: 13px; color: var(--teal); } .winfo .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .winfo .k { min-width: 44px; color: var(--mut); font-size: 15px; }
   .gnv { display: inline; } .gnv + .gnv::before { content: ' · '; } .gtk { color: var(--teal); font-weight: 700; font-size: .9em; } .gbk { color: var(--mut); font-size: .8em; } .gno { font-family: inherit !important; }
   .wmn { display: block; font-size: 13px; color: var(--mut); margin-top: 2px; } .wmn .ur { color: #1f5f55; font-size: 15px; } .mean { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .mean .h { font-weight: 800; font-size: 13px; color: var(--teal); } .mean .u { font-size: 18px; } .mean .e { font-size: 14px; color: #333; }
@@ -913,6 +923,201 @@ function pwaToast(msg, btn, fn) {
   const t = document.createElement('div'); t.id = 'wsmsg'; t.innerHTML = esc(msg) + ` <button style="position:static;margin-inline-start:10px;background:#fff;color:#1d2b2a;border-radius:8px;padding:4px 10px;font-weight:700">${esc(btn)}</button>`;
   t.querySelector('button').onclick = fn; document.body.appendChild(t);
 }
+/* ---------- Learn · مرحلہ وار: topic of worksheet 1 → worksheet 1 → topic of worksheet 2 … (course.json) ---------- */
+const LKEYS = ['t', 'n', 'g', 'd', 'c', 'r'];
+const LROW = { t: 'قسم', n: 'عدد / فاعل', g: 'جنس / مادہ', d: 'معرفہ نکرہ / باب', c: 'اعراب / معنی', r: 'ترکیب / سوال' };
+function lpGet() { try { return JSON.parse(localStorage.getItem('tk-learn') || '{}'); } catch (e) { return {}; } }
+function lpSet(p) { try { localStorage.setItem('tk-learn', JSON.stringify(p)); } catch (e) {} }
+function lSteps() { return ((D.course && D.course.steps) || []).map(s => Object.assign({ w: D.ws.find(x => x.no === s.ws) }, s)).filter(s => s.w); }
+function lUnits() { const u = []; lSteps().forEach((s, i) => { u.push(['t', i]); u.push(['w', i]); }); return u; }
+function lDone(p, u) { return u[0] === 't' ? !!(p.t || {})[u[1]] : !!((p.w || {})[u[1]] || {}).done; }
+function lOpen(p, u) { if (p.all) return true; const U = lUnits(), k = U.findIndex(x => x[0] === u[0] && x[1] === u[1]); return k <= 0 || lDone(p, U[k - 1]); }
+// a small number from a string, so the same student always sees the same choices
+const lHash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+function lShuffle(a, seed) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+const lInner = (v, k, verb) => cellHTML(v, k, 0, verb).replace(/^<td[^>]*>/, '').replace(/<\/td>$/, '');
+
+function viewLearn() {
+  const p = lpGet(), S = lSteps(), U = lUnits(), done = U.filter(u => lDone(p, u)).length;
+  const row = (s, i) => {
+    const tu = ['t', i], wu = ['w', i], to = lOpen(p, tu), wo = lOpen(p, wu), td = lDone(p, tu), wd = lDone(p, wu), sc = (p.w || {})[i];
+    const it = (u, open, dn, href, label, sub) => `<a class="lrn ${dn ? 'dn' : open ? 'op' : 'lk'}" ${open ? `href="${href}"` : ''}><span class="st">${dn ? '✓' : open ? '▶' : '🔒'}</span><span style="flex:1">${label}<div class="sub">${sub}</div></span>${open ? '<span class="go">›</span>' : ''}</a>`;
+    return `<div class="card mt12 lstep"><div class="lno">${esc(s.ws)}</div><div style="flex:1">
+      ${it(tu, to, td, `#learn-t-${i}`, `<b>سبق ${esc(s.ws)}: <span class="ur">${esc(s.ur)}</span></b>`, esc(s.en))}
+      ${it(wu, wo, wd, `#learn-w-${i}`, `<b>${esc(s.w.title)}</b> <span class="ur">· ورک شیٹ حل کریں</span>`, wd && sc ? `${Math.round((sc.score || 0) * 100)}% boxes right` : `${s.w.items.length} items`)}</div></div>`;
+  };
+  return bar(`${back('#home')}<div class="ttl">Learn · <span class="ur">مرحلہ وار سیکھیں</span></div>`) + `
+  <div class="pad"><div class="src" style="margin:8px 2px">Read the topic, pass its short quiz, then solve the worksheet in the app. The next topic opens when you finish. · <span class="ur">پہلے سبق پڑھیں، پھر ورک شیٹ حل کریں۔</span></div>
+  <div class="lbar"><div style="width:${U.length ? done / U.length * 100 : 0}%"></div></div><div class="sub" style="margin:4px 2px">${done} / ${U.length} done</div>
+  ${S.map(row).join('')}
+  <label class="card mt12" style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" id="lall" ${p.all ? 'checked' : ''}> Teacher: open every step · <span class="ur">استاد: سب کھول دیں</span></label>
+  <button class="btn mt12" id="lreset" style="font-size:13px">Start again (clear progress)</button></div>`;
+}
+function learnListWire() {
+  const a = $('#lall'); if (a) a.onchange = () => { const p = lpGet(); p.all = a.checked ? 1 : 0; lpSet(p); render(); };
+  const r = $('#lreset'); if (r) r.onclick = () => { if (confirm('Clear this student\'s progress?')) { lpSet({}); render(); } };
+}
+
+/* topic: the rule, the steps to fill the boxes, Quran examples, and a short quiz */
+function lCodeField(key) {
+  const [code, en] = key.split('|');
+  if (/^(Singular|Dual|Plural)$/.test(en)) return 'n';
+  if (/^(Male|Female)$/.test(en)) return 'g';
+  if (/^(Proper|Common|Possessed)$/.test(en)) return 'd';
+  if (/^(Raf|Nasb|Jarr)$/.test(en)) return 'c';
+  if (/^Baab/.test(en)) return 'd';
+  if (/^(yes|N of)/.test(code)) return null;
+  return 'tr';
+}
+function lExamples(key, n) {
+  const [code, en] = key.split('|'), f = lCodeField(key), out = [];
+  if (!f) return out;
+  const letter = { Raf: 'R', Nasb: 'N', Jarr: 'J' }[en];
+  // noun features (عدد، جنس، معرفہ، اعراب) are shown on a plain noun that stands alone, as in worksheet 1
+  const plain = c => c.t === 'N' && !(c.wt && c.wt !== c.ar);
+  const hit0 = c => f === 'c' ? ((c.c || '').split('>').pop().trim() === letter) : f === 'tr' ? codeHit(c, code) : f === 'd' && /^Baab/.test(en) ? (isVerb(c) && c.d === code) : c[f] === code;
+  const hit = c => hit0(c) && (f === 'tr' || /^Baab/.test(en) || plain(c));
+  for (const src of ['teacher', 'draft']) for (const a of D.ayat) { if (out.length >= n) break; if (a.src !== src && !(src === 'draft' && a.src !== 'teacher')) continue; if (a.s < 1) continue;
+    a.cols.forEach((c, j) => { if (out.length < n && hit(c) && !out.some(o => o[0] === a.ref)) out.push([a.ref, j]); }); }
+  return out;
+}
+function viewLearnTopic(i) {
+  const s = lSteps()[i]; if (!s) return viewLearn();
+  const p = lpGet(); if (!lOpen(p, ['t', i])) return viewLearn();
+  const cards = s.codes.map(k => {
+    const [code, en] = k.split('|'), nt = D.cnotes[k] || {}, ur = (D.code[code] || [])[1] || '';
+    const ex = lExamples(k, 3);
+    return `<div class="card mt12 ltc"><div><span class="code">${esc(code)}</span> <b style="font-size:14px">${esc(en)}</b> <span class="ur">· ${esc(ur)}</span></div>
+      ${nt.i ? `<div class="ur" style="font-size:16px;margin-top:4px">${esc(nt.i)}</div>` : ''}${nt.e ? `<div class="ar" style="font-size:22px;margin-top:2px">${esc(nt.e)}</div>` : ''}
+      ${ex.length ? `<div class="lex">${ex.map(([r, j]) => `<a href="${refHash(r, j)}"><span class="ar">${esc(D.byRef[r].cols[j].ar)}</span> <span class="sub">${shortRef(r)}</span></a>`).join('')}</div>` : ''}</div>`;
+  }).join('');
+  return bar(`${back('#learn')}<div class="ttl">سبق ${esc(s.ws)} · <span class="ur">${esc(s.ur)}</span></div>`) + `
+  <div class="pad"><div class="card mt12"><div class="sub">${esc(s.en)}</div><div class="ur" style="font-size:18px;line-height:2">${esc(s.intro)}</div>
+    ${s.steps && s.steps.length ? `<ol class="ur lsteps">${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>
+  ${cards}
+  <div class="lbl">Quiz · <span class="ur">چھوٹا امتحان</span></div><div id="lquiz"></div></div>`;
+}
+// which box a code is written in (قسم or ترکیب), from the tables
+function lRowOf(code) {
+  D._lrow = D._lrow || {};
+  if (D._lrow[code] == null) { let t = 0, r = 0; for (const a of D.ayat) { for (const c of a.cols) { const has = v => /\s/.test(code) ? (v || '').startsWith(code) : (v || '').split(/\s+/).includes(code); if (has(c.t)) t++; if (has(c.r)) r++; } if (t + r > 400) break; } D._lrow[code] = t >= r ? 't' : 'r'; }
+  return D._lrow[code];
+}
+function lQuiz(i) {
+  const s = lSteps()[i], qs = [];
+  const taught = lSteps().slice(0, i + 1).flatMap(x => x.codes);
+  s.codes.forEach((k, n) => {
+    const f = lCodeField(k); if (!f) return;
+    const ex = lExamples(k, 6); if (!ex.length) return;
+    const [r, j] = ex[lHash(k) % ex.length], c = D.byRef[r].cols[j], [code, en] = k.split('|');
+    let field = f, right;
+    if (f === 'tr') { const t = c.t || ''; field = (t.split(/\s+/).includes(code) || (/\s/.test(code) && t.startsWith(code))) ? 't' : 'r'; right = code; }
+    else right = f === 'c' ? { Raf: 'R', Nasb: 'N', Jarr: 'J' }[en] : code;
+    const same = taught.filter(x => { const g = lCodeField(x); return g === f && (f !== 'tr' || lRowOf(x.split('|')[0]) === field) && /^Baab/.test(x.split('|')[1]) === /^Baab/.test(en); }).map(x => f === 'c' ? { Raf: 'R', Nasb: 'N', Jarr: 'J' }[x.split('|')[1]] : x.split('|')[0]);
+    const pool = [...new Set(same.filter(x => x && x !== right))];
+    const fill = { n: ['S', 'D', 'P'], g: ['M', 'F'], d: ['Pr', 'C'], c: ['R', 'N', 'J'], tr: field === 't' ? ['N', 'HJ', 'AP', 'NF', 'VM', 'DP'] : ['Psr', 'bc', 'SUB', 'OBJ', 'MB', 'Sifah'] }[f] || [];
+    if (pool.length < 2 && !/^Baab/.test(en)) fill.forEach(x => { if (x !== right && !pool.includes(x)) pool.push(x); });
+    const opts = lShuffle([right, ...lShuffle(pool, lHash(k + r)).slice(0, 3)], lHash(r + k));
+    qs.push({ r, j, word: c.ar, field, right, opts, wt: c.wt || c.ar });
+  });
+  return qs;
+}
+function learnTopicWire(i) {
+  const box = $('#lquiz'); if (!box) return;
+  const qs = lQuiz(i), ans = {};
+  const draw = () => {
+    const all = qs.length && qs.every((q, n) => ans[n] != null), ok = qs.filter((q, n) => ans[n] === q.right).length;
+    box.innerHTML = (qs.length ? qs.map((q, n) => `<div class="card mt12 lq"><div class="sub">${n + 1}. <span class="ur">«${esc(LROW[q.field])}» کے خانے میں کیا آئے گا؟</span> <a href="${refHash(q.r, q.j)}" class="sub">${shortRef(q.r)}</a></div>
+      <div class="ar" style="font-size:30px;text-align:center">${esc(q.wt)}</div>${q.wt !== q.word ? `<div class="sub" style="text-align:center">piece: <span class="ar" style="font-size:20px">${esc(q.word)}</span></div>` : ''}
+      <div class="lopts">${q.opts.map(o => `<button class="lopt${ans[n] == null ? '' : o === q.right ? ' ok' : o === ans[n] ? ' no' : ''}" data-q="${n}" data-v="${esc(o)}"${ans[n] != null ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>`).join('')
+      : '<div class="card mt12 ur">اس سبق میں نیا کوڈ نہیں، پچھلی باتیں دہرائیں۔</div>') +
+      (all || !qs.length ? `<div class="card mt12" style="text-align:center">${qs.length ? `<div style="font-size:18px;font-weight:800">${ok} / ${qs.length}</div>` : ''}
+        ${!qs.length || ok === qs.length ? `<a class="btn pri mt12" href="#learn-w-${i}" id="lgo">Start the worksheet · <span class="ur">ورک شیٹ شروع کریں</span> ›</a>` : `<div class="ur">سب صحیح ہونے پر ورک شیٹ کھلے گی۔ سبق دوبارہ پڑھیں۔</div><button class="btn mt12" id="lagain">Try again · <span class="ur">دوبارہ</span></button>`}</div>` : '');
+    box.querySelectorAll('.lopt').forEach(b => b.onclick = () => { ans[+b.dataset.q] = b.dataset.v; draw(); });
+    const g = $('#lagain'); if (g) g.onclick = () => { qs.forEach((q, n) => delete ans[n]); draw(); };
+    if ((all && ok === qs.length) || !qs.length) { const p = lpGet(); p.t = p.t || {}; if (!p.t[i]) { p.t[i] = 1; lpSet(p); } }
+  };
+  draw();
+}
+
+/* worksheet: the student picks every box, presses Check, sees what was wrong and the solved table */
+function lPool(i, key, verb) {
+  const S = lSteps(), vals = new Set(), add = upto => S.slice(0, upto).forEach(s => s.w.items.forEach(it => (it.cols || []).forEach(c => { const v = c[key]; if (v && v !== '?' && isVerb(c) === verb) vals.add(v); })));
+  add(i + 1);
+  if (vals.size < 4) add(S.length);          // too few choices so far: take them from the later worksheets too
+  return [...vals];
+}
+function lOptions(i, n, j, key, right, verb, pool0) {
+  const pool = (pool0 || lPool(i, key, verb)).filter(v => v !== right);
+  const seed = lHash(`${i}.${n}.${j}.${key}`);
+  return lShuffle([right, ...lShuffle(pool, seed).slice(0, 3)], seed + 1);
+}
+function viewLearnWs(i) {
+  const s = lSteps()[i]; if (!s) return viewLearn();
+  if (!lOpen(lpGet(), ['w', i])) return viewLearn();
+  D.lw = D.lw && D.lw.i === i ? D.lw : { i, n: 0, pick: {}, checked: {}, sel: null };
+  return bar(`${back('#learn')}<div class="ttl">${esc(s.w.title)} · <span class="ur">حل کریں</span></div>`) + `<div class="pad" id="lw"></div>`;
+}
+function lCells(it) {   // [col, key, right] for every box the student fills
+  if (it.grid) { const out = []; it.rows.forEach((r, a) => r.forEach((v, b) => { if (b > 0 && v) out.push([a, b, v]); })); return out; }
+  const out = []; (it.cols || []).forEach((c, j) => LKEYS.forEach(k => { const v = c[k]; if (v && v !== '?') out.push([j, k, v]); })); return out;
+}
+function learnWsDraw() {
+  const box = $('#lw'); if (!box || !D.lw) return;
+  const L = D.lw, s = lSteps()[L.i], items = s.w.items, n = L.n, it = items[n], cells = lCells(it), P = L.pick[n] || (L.pick[n] = {}), chk = L.checked[n];
+  const id = (a, b) => `${a}.${b}`;
+  const btn = (a, b, right, inner) => { const v = P[id(a, b)], sel = L.sel === id(a, b);
+    const cls = chk ? (v === right ? 'ok' : 'no') : sel ? 'sel' : v ? 'set' : '';
+    return `<button class="lcell ${cls}" data-id="${id(a, b)}">${v ? inner(v) : '<span class="q">؟</span>'}${chk && v !== right ? `<div class="lright">${inner(right)}</div>` : ''}</button>`; };
+  let table;
+  if (it.grid) {
+    table = `<table class="pg wsgrid lgrid"><tr>${it.head.map(x => `<td class="u" style="font-weight:700;background:#f3efe2">${esc(x)}</td>`).join('')}</tr>${it.rows.map((r, a) => '<tr>' + r.map((v, b) => b === 0 || !v ? `<td>${HAS_AR.test(v) ? `<span class="ar">${esc(v)}</span>` : esc(v)}</td>` : `<td>${btn(a, b, v, x => HAS_AR.test(x) ? `<span class="ar">${esc(x)}</span>` : `<span class="ur">${esc(x)}</span>`)}</td>`).join('') + '</tr>').join('')}</table>`;
+  } else {
+    const cols = it.cols, rows = LKEYS.filter(k => cols.some(c => c[k]));
+    table = `<table class="pg ltab"><tr class="hw"><td colspan="${cols.length}" class="ar" style="font-size:28px">${esc(it.h)}</td></tr>
+      ${cols.length > 1 ? '<tr>' + cols.map(c => `<td><span class="ar">${esc(c.ar)}</span></td>`).join('') + '</tr>' : ''}
+      ${rows.map(k => '<tr>' + cols.map((c, j) => { const v = c[k]; return !v ? '<td class="lempty"></td>' : v === '?' ? '<td>؟</td>' : `<td>${btn(j, k, v, x => lInner(x, k, isVerb(c)))}</td>`; }).join('') + '</tr>').join('')}
+      ${chk && it.tr ? `<tr class="trr"><td colspan="${cols.length}">${esc(it.tr)}</td></tr>` : ''}</table>`;
+  }
+  // choices for the box the student tapped
+  let pick = '';
+  if (L.sel && !chk) {
+    const [a, b] = L.sel.split('.'), cell = cells.find(x => id(x[0], x[1]) === L.sel);
+    if (cell) {
+      const right = cell[2];
+      let opts, inner;
+      if (it.grid) { const colVals = [...new Set(items.filter(x => x.grid && x.head.length === it.head.length).flatMap(x => x.rows.map(r => r[+b])).filter(Boolean))]; opts = lOptions(L.i, n, L.sel, 'g', right, false, colVals); inner = x => HAS_AR.test(x) ? `<span class="ar">${esc(x)}</span>` : `<span class="ur">${esc(x)}</span>`; }
+      else { const c = it.cols[+a]; opts = lOptions(L.i, n, a, b, right, isVerb(c)); inner = x => lInner(x, b, isVerb(c)); }
+      pick = `<div class="card mt12 lpick"><div class="sub">Choose · <span class="ur">${it.grid ? esc(it.head[+b]) : esc(LROW[b])}</span></div><div class="lopts">${opts.map(o => `<button class="lopt" data-v="${esc(o)}">${inner(o)}</button>`).join('')}</div></div>`;
+    }
+  }
+  const filled = cells.filter(x => P[id(x[0], x[1])]).length, right = cells.filter(x => P[id(x[0], x[1])] === x[2]).length;
+  const doneN = items.filter((_, k) => L.checked[k]).length;
+  box.innerHTML = `<div class="lbar mt12"><div style="width:${doneN / items.length * 100}%"></div></div>
+    <div class="pn mt12"><button class="btn" id="lprev" ${n ? '' : 'disabled'}>‹</button><span><b>${n + 1} / ${items.length}</b></span><button class="btn" id="lnext" ${n + 1 < items.length ? '' : 'disabled'}>›</button></div>
+    <div class="sub" style="margin:6px 2px">Tap a ؟ box and choose. · <span class="ur">؟ والے خانے پر ٹیپ کریں اور صحیح چنیں۔</span></div>
+    <div class="ltwrap">${table}</div>${pick}
+    <div class="card mt12" style="text-align:center">${chk ? `<div style="font-size:18px;font-weight:800">${right} / ${cells.length} <span class="ur" style="font-size:15px">صحیح</span></div>
+      ${n + 1 < items.length ? `<button class="btn pri mt12" id="lnext2">Next · <span class="ur">اگلا</span> ›</button>` : ''}<button class="btn mt12" id="lredo">Try this one again · <span class="ur">دوبارہ</span></button>`
+      : `<button class="btn pri" id="lcheck" ${filled === cells.length ? '' : 'disabled'}>Check · <span class="ur">جانچیں</span> (${filled}/${cells.length})</button>`}</div>
+    ${doneN === items.length ? `<div class="card mt12" style="text-align:center"><div style="font-size:18px;font-weight:800">✓ ${esc(s.w.title)}</div><a class="btn pri mt12" href="#learn">Next topic · <span class="ur">اگلا سبق</span> ›</a> <a class="btn mt12" href="#ws-${s.w.no}">Solved sheet</a></div>` : ''}`;
+  box.querySelectorAll('.lcell').forEach(b => b.onclick = () => { if (chk) return; L.sel = L.sel === b.dataset.id ? null : b.dataset.id; learnWsDraw(); });
+  box.querySelectorAll('.lpick .lopt').forEach(b => b.onclick = () => { P[L.sel] = b.dataset.v;
+    const nx = cells.map(x => id(x[0], x[1])).find(k => !P[k]); L.sel = nx || null; learnWsDraw();
+    const se = $('#lw .lcell.sel'); if (se) { const r = se.getBoundingClientRect(); if (r.bottom > innerHeight * 0.55 || r.top < 60) se.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+  const go = d => { L.n = Math.max(0, Math.min(items.length - 1, L.n + d)); L.sel = null; learnWsDraw(); window.scrollTo(0, 0); };
+  const on = (q, f) => { const e = $(q); if (e) e.onclick = f; };
+  on('#lprev', () => go(-1)); on('#lnext', () => go(1)); on('#lnext2', () => go(1));
+  on('#lredo', () => { L.pick[n] = {}; delete L.checked[n]; L.sel = null; learnWsDraw(); });
+  on('#lcheck', () => {
+    L.checked[n] = { right, total: cells.length }; L.sel = null;
+    const all = items.every((_, k) => L.checked[k]);
+    if (all) { const p = lpGet(); p.w = p.w || {}; const R = Object.values(L.checked).reduce((a, x) => [a[0] + x.right, a[1] + x.total], [0, 0]); p.w[L.i] = { done: 1, score: R[1] ? R[0] / R[1] : 1 }; lpSet(p); }
+    learnWsDraw();
+  });
+  if (!L.sel && !chk) { const nx = cells.map(x => id(x[0], x[1])).find(k => !P[k]); if (nx && filled === 0) { L.sel = nx; learnWsDraw(); } }
+}
+
 function viewHome() {
   const last = recall('last');
   const lastAy = last && D.byRef[last] ? D.byRef[last] : D.ayat[0];
@@ -927,6 +1132,8 @@ function viewHome() {
       <div class="big">${refName(lastAy.ref)}</div><div style="font-size:13px;opacity:.85">${lastAy.dua ? 'Duas' : 'Para ' + (lastAy.p || 1)} · ${lastAy.cols.length} pieces</div></div>
       <div class="go">›</div>
     </a>
+    <a class="card cpcard mt12 lhome" href="#learn"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">🎓</div><div style="flex:1"><b style="font-size:16px">Learn step by step</b> <span class="ur" style="font-size:15px">· مرحلہ وار سیکھیں</span>
+      <div class="sub" style="font-size:12.5px;color:var(--mut)">${(() => { const p = lpGet(), U = lUnits(), k = U.findIndex(u => !lDone(p, u)); return k < 0 ? 'All done ✓' : `Next: ${U[k][0] === 't' ? 'topic' : 'worksheet'} ${esc(lSteps()[U[k][1]].ws)} · ${U.filter(u => lDone(p, u)).length}/${U.length}`; })()}</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
     <a class="search mt12" href="#search">🔍 <span>Word, root or code</span><span class="ur" style="font-size:13px;line-height:1.7">· لفظ، مادہ یا کوڈ</span></a>
     <a class="card cpcard mt12" href="#make"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:26px">✍️</div><div style="flex:1"><b style="font-size:16px">Make a verb</b> <span class="ur" style="font-size:15px">· فعل بنائیں</span>
       <div class="sub" style="font-size:12.5px;color:var(--mut)">Any root + باب → امر، نہی، ماضی، مضارع، مجہول</div></div><div class="go" style="font-size:26px;color:var(--teal)">›</div></div></a>
@@ -2803,6 +3010,9 @@ function render() {
     else if (h === 'qg') { nav = 'sarf'; html = viewQG(); after = qgWire; }
     else if (h === 'make') { nav = 'sarf'; html = viewMake(); after = makeWire; }
     else if (h === 'ws') { html = viewWorksheets(); }
+    else if (h === 'learn') { html = viewLearn(); after = learnListWire; }
+    else if (/^learn-t-\d+$/.test(h)) { const i = +h.slice(8); html = viewLearnTopic(i); after = () => learnTopicWire(i); }
+    else if (/^learn-w-\d+$/.test(h)) { const i = +h.slice(8); html = viewLearnWs(i); after = learnWsDraw; }
     else if (h === 'amr') { nav = 'sarf'; html = viewAmr(); if (!D.amr) amrLoad(render); else if (D.amrQ) after = () => amrSearch(D.amrQ); }
     else if (/^amr-/.test(h)) { nav = 'sarf'; const k = decodeURIComponent(h.slice(4)); html = D.amr ? viewAmrOne(k) : '<div class="pad">Loading…</div>'; if (!D.amr) amrLoad(render); else after = () => { amrStrokes(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(amrStrokes, 50)); }; }
     else if (/^ws-/.test(h)) { html = viewWorksheet(h.slice(3)); after = wsDraw; }
@@ -2859,7 +3069,8 @@ window.addEventListener('hashchange', render);
 const inl = id => { const el = document.getElementById(id); return el ? Promise.resolve(JSON.parse(el.textContent)) : null; };
 const SPLASH_T0 = Date.now();
 function hideSplash() { const el = document.getElementById('splash'); if (!el) return; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, Math.max(0, 1400 - (Date.now() - SPLASH_T0))); }
-Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gard') || fetch('gardaan.json').then(r => r.json()).catch(() => ({})), inl('d-gram') || fetch('gram.json').then(r => r.json()).catch(() => ({ books: {}, ayat: {} })), inl('d-col') || fetch('colored.json').then(r => r.json()).catch(() => null)]).then(([d, g, gr, col]) => {
+Promise.all([inl('d-data') || fetch('data.json').then(r => r.json()), inl('d-gard') || fetch('gardaan.json').then(r => r.json()).catch(() => ({})), inl('d-gram') || fetch('gram.json').then(r => r.json()).catch(() => ({ books: {}, ayat: {} })), inl('d-col') || fetch('colored.json').then(r => r.json()).catch(() => null), inl('d-course') || fetch('course.json').then(r => r.json()).catch(() => null)]).then(([d, g, gr, col, crs]) => {
+  D.course = crs;
   D.col = col; D.colBy = col ? Object.fromEntries(col.ayat.map(a => [a.r, a])) : {};
   (d.ws || []).forEach(w => w.items.forEach((it, k) => { if (it.cp) { it.ref = `w${w.no}-${k}`; D.colBy[it.ref] = { r: it.ref, s: it.cp.s, L: it.cp.L, ws: 1 }; } }));
   D.gram = gr;
