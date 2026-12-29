@@ -1086,7 +1086,7 @@ function learnWsDraw() {
     table = `<table class="pg ltab"><tr class="hw"><td colspan="${cols.length}" class="ar" style="font-size:28px">${esc(it.h)}</td></tr>
       ${cols.length > 1 ? '<tr>' + cols.map(c => `<td><span class="ar">${esc(c.ar)}</span></td>`).join('') + '</tr>' : ''}
       ${rows.map(k => '<tr>' + cols.map((c, j) => { const v = c[k]; return !v ? '<td class="lempty"></td>' : v === '?' ? '<td>؟</td>' : `<td>${btn(j, k, v, x => lInner(x, k, isVerb(c)))}</td>`; }).join('') + '</tr>').join('')}
-      ${chk && it.tr ? `<tr class="trr"><td colspan="${cols.length}">${esc(it.tr)}</td></tr>` : ''}</table>`;
+      ${chk && it.tr ? `<tr class="trr"><td colspan="${cols.length}" style="text-align:center">${rich(it.tr)}</td></tr>` : ''}</table>`;
   }
   // choices for the box the student tapped
   let pick = '';
