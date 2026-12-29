@@ -277,6 +277,7 @@ table.amtab td { text-align:center; padding:6px 8px; }
   .ltwrap { overflow-x: auto; } .ltab, .lgrid { margin-left: auto; } .lcell { min-width: 48px; min-height: 40px; border: 1.5px dashed #c9bd9f; background: #fffdf6; border-radius: 8px; cursor: pointer; padding: 2px 6px; font: inherit; } .lcell .q { color: #b9a77a; font-size: 18px; }
   .lcell.set { border-style: solid; border-color: #9c8a5b; } .lcell.sel { border: 2px solid var(--teal); background: #e7f6f0; } .lcell.ok { border: 2px solid var(--teal); background: #d5efe6; } .lcell.no { border: 2px solid #c0392b; background: #fbe3e0; }
   .lpick { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--navh) + 8px); width: min(520px, 94vw); z-index: 40; box-shadow: 0 6px 24px rgba(0,0,0,.18); max-height: 40vh; overflow-y: auto; } #lw { padding-bottom: 150px; }
+  .lwrong { color: #c0392b; text-decoration-thickness: 2px; } .lmis { text-align: right; border-top: 1px solid #eee5d3; padding: 6px 2px; margin-top: 6px; } .lmis .ur { font-size: 16px; } .lwhy { color: #5b5240; font-size: 14px !important; }
   .lright { font-size: 12px; color: var(--teal); border-top: 1px solid #e5c7c2; margin-top: 2px; } .lempty { background: #f6f2e8; } .lhome { border: 2px solid var(--teal); }
   .winfo { background: var(--card, #fff); border-radius: 12px; padding: 8px 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); } .winfo .h { font-weight: 800; font-size: 13px; color: var(--teal); } .winfo .r { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid #eee5d3; } .winfo .k { min-width: 44px; color: var(--mut); font-size: 15px; }
   .gnv { display: inline; } .gnv + .gnv::before { content: ' · '; } .gtk { color: var(--teal); font-weight: 700; font-size: .9em; } .gbk { color: var(--mut); font-size: .8em; } .gno { font-family: inherit !important; }
@@ -1053,7 +1054,9 @@ function learnTopicWire(i) {
 function lPool(i, key, verb) {
   const S = lSteps(), vals = new Set(), add = upto => S.slice(0, upto).forEach(s => s.w.items.forEach(it => (it.cols || []).forEach(c => { const v = c[key]; if (v && v !== '?' && isVerb(c) === verb) vals.add(v); })));
   add(i + 1);
-  if (vals.size < 4) add(S.length);          // too few choices so far: take them from the later worksheets too
+  // too few choices so far: add only the simple ones of this box (not codes from later lessons)
+  if (!verb && vals.size < 4) ({ n: ['S', 'D', 'P'], g: ['M', 'F'], d: ['Pr', 'C'], c: ['R', 'N', 'J'] }[key] || []).forEach(v => vals.add(v));
+  if (vals.size < 3) add(S.length);
   return [...vals];
 }
 function lOptions(i, n, j, key, right, verb, pool0) {
@@ -1077,7 +1080,8 @@ function learnWsDraw() {
   const id = (a, b) => `${a}.${b}`;
   const btn = (a, b, right, inner) => { const v = P[id(a, b)], sel = L.sel === id(a, b);
     const cls = chk ? (v === right ? 'ok' : 'no') : sel ? 'sel' : v ? 'set' : '';
-    return `<button class="lcell ${cls}" data-id="${id(a, b)}">${v ? inner(v) : '<span class="q">؟</span>'}${chk && v !== right ? `<div class="lright">${inner(right)}</div>` : ''}</button>`; };
+    const wrong = chk && v !== right;
+    return `<button class="lcell ${cls}" data-id="${id(a, b)}">${v ? (wrong ? `<s class="lwrong">${inner(v)}</s>` : inner(v)) : '<span class="q">؟</span>'}${wrong ? `<div class="lright">✓ ${inner(right)}</div>` : ''}</button>`; };
   let table;
   if (it.grid) {
     table = `<table class="pg wsgrid lgrid"><tr>${it.head.map(x => `<td class="u" style="font-weight:700;background:#f3efe2">${esc(x)}</td>`).join('')}</tr>${it.rows.map((r, a) => '<tr>' + r.map((v, b) => b === 0 || !v ? `<td>${HAS_AR.test(v) ? `<span class="ar">${esc(v)}</span>` : esc(v)}</td>` : `<td>${btn(a, b, v, x => HAS_AR.test(x) ? `<span class="ar">${esc(x)}</span>` : `<span class="ur">${esc(x)}</span>`)}</td>`).join('') + '</tr>').join('')}</table>`;
@@ -1107,6 +1111,12 @@ function learnWsDraw() {
     <div class="sub" style="margin:6px 2px">Tap a ؟ box and choose. · <span class="ur">؟ والے خانے پر ٹیپ کریں اور صحیح چنیں۔</span></div>
     <div class="ltwrap">${table}</div>${pick}
     <div class="card mt12" style="text-align:center">${chk ? `<div style="font-size:18px;font-weight:800">${right} / ${cells.length} <span class="ur" style="font-size:15px">صحیح</span></div>
+      ${cells.filter(x => P[id(x[0], x[1])] !== x[2]).map(x => { const v = P[id(x[0], x[1])], k = x[1];
+        const row = it.grid ? it.head[+x[1]] : LROW[k], c = it.grid ? null : it.cols[x[0]];
+        const name = val => { if (it.grid) return `<span class="ar">${esc(val)}</span>`; const m = /^[RNJ]$/.test(val) && k === 'c' ? { R: 'رفع', N: 'نصب', J: 'جر' }[val] : (({ S: 'واحد', D: 'تثنیہ', P: 'جمع', M: 'مذکر', F: 'مؤنث', Pr: 'معرفہ', C: 'نکرہ' })[val] || ((D.code[val] || [])[1] || '')); return `<b dir="ltr">${esc(val)}</b>${m ? ` <span class="ur">(${esc(m)})</span>` : ''}`; };
+        const key = Object.keys(D.cnotes).find(q => { const [cd, en] = q.split('|'); return cd === x[2] && (k !== 'c' || /^(Raf|Nasb|Jarr)$/.test(en)) && (k !== 't' || !/^(Raf|Nasb|Jarr)$/.test(en)); });
+        const why = !it.grid && key && D.cnotes[key].i ? `<div class="ur lwhy">${rich(D.cnotes[key].i)}</div>` : '';
+        return `<div class="lmis"><div class="ur"><b>${esc(row)}</b>${c ? ` · <span class="ar">${esc(c.ar)}</span>` : ''}: آپ نے ${name(v)} چنا، صحیح ${name(x[2])} ہے۔</div>${why}</div>`; }).join('')}
       ${n + 1 < items.length ? `<button class="btn pri mt12" id="lnext2">Next · <span class="ur">اگلا</span> ›</button>` : ''}<button class="btn mt12" id="lredo">Try this one again · <span class="ur">دوبارہ</span></button>`
       : `<button class="btn pri" id="lcheck" ${filled === cells.length ? '' : 'disabled'}>Check · <span class="ur">جانچیں</span> (${filled}/${cells.length})</button>`}</div>
     ${doneN === items.length ? `<div class="card mt12" style="text-align:center"><div style="font-size:18px;font-weight:800">✓ ${esc(s.w.title)}</div><a class="btn pri mt12" href="#learn">Next topic · <span class="ur">اگلا سبق</span> ›</a> <a class="btn mt12" href="#ws-${s.w.no}">Solved sheet</a></div>` : ''}`;
