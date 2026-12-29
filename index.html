@@ -951,7 +951,7 @@ function viewLearn() {
     const tu = ['t', i], wu = ['w', i], to = lOpen(p, tu), wo = lOpen(p, wu), td = lDone(p, tu), wd = lDone(p, wu), sc = (p.w || {})[i];
     const it = (u, open, dn, href, label, sub) => `<a class="lrn ${dn ? 'dn' : open ? 'op' : 'lk'}" ${open ? `href="${href}"` : ''}><span class="st">${dn ? '✓' : open ? '▶' : '🔒'}</span><span style="flex:1">${label}<div class="sub">${sub}</div></span>${open ? '<span class="go">›</span>' : ''}</a>`;
     return `<div class="card mt12 lstep"><div class="lno">${esc(s.ws)}</div><div style="flex:1">
-      ${it(tu, to, td, `#learn-t-${i}`, `<b>سبق ${esc(s.ws)}: <span class="ur">${esc(s.ur)}</span></b>`, esc(s.en))}
+      ${it(tu, to, td, `#learn-t-${i}`, `<b><bdi dir="rtl"><span class="ur">سبق</span> ${esc(s.ws)}: <span class="ur">${rich(s.ur)}</span></bdi></b>`, esc(s.en))}
       ${it(wu, wo, wd, `#learn-w-${i}`, `<b>${esc(s.w.title)}</b> <span class="ur">· ورک شیٹ حل کریں</span>`, wd && sc ? `${Math.round((sc.score || 0) * 100)}% boxes right` : `${s.w.items.length} items`)}</div></div>`;
   };
   return bar(`${back('#home')}<div class="ttl">Learn · <span class="ur">مرحلہ وار سیکھیں</span></div>`) + `
@@ -1001,7 +1001,7 @@ function viewLearnTopic(i) {
       ${nt.i ? `<div class="ur" style="font-size:16px;margin-top:4px">${rich(nt.i)}</div>` : ''}${nt.e ? `<div class="ar" style="font-size:22px;margin-top:2px">${esc(nt.e)}</div>` : ''}
       ${ex.length ? `<div class="lex">${ex.map(([r, j]) => `<span class="lexw"><span class="ar">${esc(D.byRef[r].cols[j].wt || D.byRef[r].cols[j].ar)}</span> <span class="sub">${shortRef(r)}</span></span>`).join('')}</div>` : ''}</div>`;
   }).join('');
-  return bar(`${back('#learn')}<div class="ttl">سبق ${esc(s.ws)} · <span class="ur">${esc(s.ur)}</span></div>`) + `
+  return bar(`${back('#learn')}<div class="ttl"><bdi dir="rtl"><span class="ur">سبق</span> ${esc(s.ws)} · <span class="ur">${rich(s.ur)}</span></bdi></div>`) + `
   <div class="pad"><div class="card mt12"><div class="sub">${esc(s.en)}</div><div class="ur" style="font-size:18px;line-height:2">${rich(s.intro)}</div>
     ${s.steps && s.steps.length ? `<ol class="ur lsteps">${s.steps.map(x => `<li>${rich(x)}</li>`).join('')}</ol>` : ''}</div>
   ${cards}
