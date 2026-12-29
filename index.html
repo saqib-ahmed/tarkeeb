@@ -32,6 +32,9 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: #e7e1d3; }
   @font-face { font-family: 'Jameel Noori Nastaleeq'; src: url(jameel.woff2) format('woff2'); font-display: swap; size-adjust: 125%; }
+  html, body { overflow-x: clip; }
+  .ar.kw { font-size: 1.45em !important; padding: 0 2px; }
+  .ltc .ur .ar, .lsteps .ar, .lstep .ur .ar, .card > .ur .ar { font-size: 1.2em; line-height: 1; }
   body { font-family: 'Baloo 2', system-ui, sans-serif; color: var(--ink); font-size: 15px; }
   button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
   a { color: inherit; text-decoration: none; }
@@ -620,7 +623,9 @@ function trLines(tr) {
 }
 function richWord(w) {
   if (!w.trim()) return w;
-  if (isArWord(w)) return `<span class="ar">${esc(w)}</span>`;
+  const m = /^([^\u064B-\u0652\u0670]*?[ںےۓہھڈڑٹگکیچپژ][^\u064B-\u0652\u0670(]*)([(«\[].*)$/.exec(w);
+  if (m && HAS_AR.test(m[2])) return esc(m[1]) + richWord(m[2]);
+  if (isArWord(w)) return `<span class="ar${w.includes('ـ') ? ' kw' : ''}">${esc(w)}</span>`;   // ـٌ ـُوْنَ: endings on a stretch line, drawn larger
   return esc(w);
 }
 const NORM = { 'ھ': 'ه', 'ہ': 'ه', 'ۃ': 'ة', 'ی': 'ي', 'ى': 'ي', 'ے': 'ي', 'ک': 'ك', 'أ': 'ء', 'إ': 'ء', 'آ': 'ء', 'ؤ': 'ء', 'ئ': 'ء', 'ٱ': 'ا' };
@@ -992,12 +997,12 @@ function viewLearnTopic(i) {
     const [code, en] = k.split('|'), nt = D.cnotes[k] || {}, ur = (D.code[code] || [])[1] || '';
     const ex = lExamples(k, 3);
     return `<div class="card mt12 ltc"><div><span class="code">${esc(code)}</span> <b style="font-size:14px">${esc(en)}</b> <span class="ur">· ${esc(ur)}</span></div>
-      ${nt.i ? `<div class="ur" style="font-size:16px;margin-top:4px">${esc(nt.i)}</div>` : ''}${nt.e ? `<div class="ar" style="font-size:22px;margin-top:2px">${esc(nt.e)}</div>` : ''}
+      ${nt.i ? `<div class="ur" style="font-size:16px;margin-top:4px">${rich(nt.i)}</div>` : ''}${nt.e ? `<div class="ar" style="font-size:22px;margin-top:2px">${esc(nt.e)}</div>` : ''}
       ${ex.length ? `<div class="lex">${ex.map(([r, j]) => `<span class="lexw"><span class="ar">${esc(D.byRef[r].cols[j].wt || D.byRef[r].cols[j].ar)}</span> <span class="sub">${shortRef(r)}</span></span>`).join('')}</div>` : ''}</div>`;
   }).join('');
   return bar(`${back('#learn')}<div class="ttl">سبق ${esc(s.ws)} · <span class="ur">${esc(s.ur)}</span></div>`) + `
-  <div class="pad"><div class="card mt12"><div class="sub">${esc(s.en)}</div><div class="ur" style="font-size:18px;line-height:2">${esc(s.intro)}</div>
-    ${s.steps && s.steps.length ? `<ol class="ur lsteps">${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>
+  <div class="pad"><div class="card mt12"><div class="sub">${esc(s.en)}</div><div class="ur" style="font-size:18px;line-height:2">${rich(s.intro)}</div>
+    ${s.steps && s.steps.length ? `<ol class="ur lsteps">${s.steps.map(x => `<li>${rich(x)}</li>`).join('')}</ol>` : ''}</div>
   ${cards}
   <div class="lbl">Quiz · <span class="ur">چھوٹا امتحان</span></div><div id="lquiz"></div></div>`;
 }
