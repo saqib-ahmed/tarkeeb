@@ -1056,7 +1056,7 @@ function lPool(i, key, verb) {
   add(i + 1);
   // too few choices so far: add only the simple ones of this box (not codes from later lessons)
   if (!verb && vals.size < 4) ({ n: ['S', 'D', 'P'], g: ['M', 'F'], d: ['Pr', 'C'], c: ['R', 'N', 'J'] }[key] || []).forEach(v => vals.add(v));
-  if (vals.size < 3) add(S.length);
+  if (verb && vals.size < 3) add(S.length);
   return [...vals];
 }
 function lOptions(i, n, j, key, right, verb, pool0) {
