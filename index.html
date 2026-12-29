@@ -1067,15 +1067,18 @@ function lOptions(i, n, j, key, right, verb, pool0) {
 function viewLearnWs(i) {
   const s = lSteps()[i]; if (!s) return viewLearn();
   if (!lOpen(lpGet(), ['w', i])) return viewLearn();
-  D.lw = D.lw && D.lw.i === i ? D.lw : { i, n: 0, pick: {}, checked: {}, sel: null };
+  // the student's answers are kept on the device, so after an update or a restart the worksheet goes on where it was left
+  if (!(D.lw && D.lw.i === i)) { const sv = (lpGet().ws || {})[i] || {}; D.lw = { i, n: Math.min(sv.n || 0, s.w.items.length - 1), pick: sv.pick || {}, checked: sv.checked || {}, sel: null }; }
   return bar(`${back('#learn')}<div class="ttl">${esc(s.w.title)} · <span class="ur">حل کریں</span></div>`) + `<div class="pad" id="lw"></div>`;
 }
 function lCells(it) {   // [col, key, right] for every box the student fills
   if (it.grid) { const out = []; it.rows.forEach((r, a) => r.forEach((v, b) => { if (b > 0 && v) out.push([a, b, v]); })); return out; }
   const out = []; (it.cols || []).forEach((c, j) => LKEYS.forEach(k => { const v = c[k]; if (v && v !== '?') out.push([j, k, v]); })); return out;
 }
+function lwSave() { const L = D.lw; if (!L) return; const p = lpGet(); p.ws = p.ws || {}; p.ws[L.i] = { n: L.n, pick: L.pick, checked: L.checked }; lpSet(p); }
 function learnWsDraw() {
   const box = $('#lw'); if (!box || !D.lw) return;
+  lwSave();
   const L = D.lw, s = lSteps()[L.i], items = s.w.items, n = L.n, it = items[n], cells = lCells(it), P = L.pick[n] || (L.pick[n] = {}), chk = L.checked[n];
   const id = (a, b) => `${a}.${b}`;
   const btn = (a, b, right, inner) => { const v = P[id(a, b)], sel = L.sel === id(a, b);
